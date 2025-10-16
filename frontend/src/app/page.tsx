@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
 import {
   Field,
   FieldDescription,
@@ -18,6 +19,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ArrowRightIcon } from 'lucide-react';
+import Link from 'next/link';
 
 export default function Home() {
   return (
@@ -44,6 +46,25 @@ export default function Home() {
         <Button size="md">md</Button>
         <Button size="sm">sm</Button>
       </div>
+
+      <Chip color="primary">Primary</Chip>
+      <Chip color="primary" size="sm">
+        Primary
+      </Chip>
+      <Chip color="red">Red</Chip>
+      <Chip color="green">Green</Chip>
+      <Chip color="blue">Blue</Chip>
+      <Chip color="yellow">Yellow</Chip>
+      <Chip color="yellow" variant="outline" size="sm">
+        Yellow
+      </Chip>
+      <Chip color="purple" rounded="md">
+        Purple
+      </Chip>
+      <Chip color="brown">Brown</Chip>
+      <Chip color="gray">Gray</Chip>
+      <Chip color="black">Black</Chip>
+      <Chip color="white">White</Chip>
 
       <form className="m-8 p-8">
         <FieldGroup>
