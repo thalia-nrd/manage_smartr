@@ -1,0 +1,77 @@
+name: Close parent when all sub-issues closed
+
+on:
+  issues:
+    types: [closed]
+
+jobs:
+  close-parent:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check parent issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue_number = context.issue.number;
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+
+            const timeline = await github.rest.issues.listEventsForTimeline({
+              owner,
+              repo,
+              issue_number,
+              per_page: 100,
+            });
+
+            const parentEvent = timeline.data.find(e =>
+              e.event === 'connected' &&
+              e.source &&
+              e.source.type === 'issue' &&
+              e.source.relationship === 'parent'
+            );
+
+            if (!parentEvent) {
+              console.log('No parent issue linked. Exiting.');
+              return;
+            }
+
+            const parentNumber = parentEvent.source.issue.number;
+
+            const linkedIssues = await github.rest.issues.listEventsForTimeline({
+              owner,
+              repo,
+              issue_number: parentNumber,
+              per_page: 100,
+            });
+
+            const childIssues = linkedIssues.data
+              .filter(e =>
+                e.event === 'connected' &&
+                e.source &&
+                e.source.type === 'issue' &&
+                e.source.relationship === 'child'
+              )
+              .map(e => e.source.issue.number);
+
+            if (childIssues.length === 0) {
+              console.log('No child issues found. Exiting.');
+              return;
+            }
+
+            const statuses = await Promise.all(childIssues.map(num =>
+              github.rest.issues.get({ owner, repo, issue_number: num })
+            ));
+
+            const allClosed = statuses.every(i => i.data.state === 'closed');
+
+            if (allClosed) {
+              await github.rest.issues.update({
+                owner,
+                repo,
+                issue_number: parentNumber,
+                state: 'closed'
+              });
+              console.log(`Parent issue #${parentNumber} closed.`);
+            } else {
+              console.log('Not all child issues closed yet.');
+            }
