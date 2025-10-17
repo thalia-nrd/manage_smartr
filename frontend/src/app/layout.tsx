@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { ReactQueryProvider } from '@/providers/ReactQueryProvider';
 
 export const metadata: Metadata = {
   title: 'ManageSmartr',
@@ -13,10 +14,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="antialiased">
-        <div className="h-dvh overflow-scroll">{children}</div>
-      </body>
-    </html>
+    <ReactQueryProvider>
+      <html lang="en">
+        <body className="antialiased">
+          <div className="h-dvh overflow-scroll">{children}</div>
+        </body>
+      </html>
+    </ReactQueryProvider>
   );
 }
