@@ -22,6 +22,7 @@ const buttonVariants = cva(
           'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
         link: 'text-primary underline-offset-4 hover:underline',
         blue: 'bg-blue-500 text-white hover:bg-blue-500/90',
+        none: 'hover:scale-100 active:scale-100',
       },
       size: {
         // default: "h-9 px-4 py-2 has-[>svg]:px-3",
@@ -38,7 +39,7 @@ const buttonVariants = cva(
     },
     defaultVariants: {
       variant: 'default',
-      size: 'md',
+      size: 'lg',
     },
   }
 );
