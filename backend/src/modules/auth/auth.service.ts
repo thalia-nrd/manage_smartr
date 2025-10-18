@@ -2,7 +2,7 @@ import { supabase } from '../../config/supabase';
 import { prisma } from '../../infrastructure/database/prisma';
 
 export class AuthService {
-  async signup({ email, password, name, companyName, role }: SignUpPayload) {
+  async signup({ email, password, name, companyName, role }: SignUpPayload): Promise<AuthResponse> {
     // 1️⃣ Create user in Supabase Auth
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -24,7 +24,7 @@ export class AuthService {
     }
 
     // 3️⃣ Create user register in Prisma
-    await prisma.user.create({
+    const user = await prisma.user.create({
       data: {
         id: supabaseUser.id, // Supabase ID
         email,
@@ -32,9 +32,27 @@ export class AuthService {
         companyId: company?.id,
         role,
       },
+      include: {
+        company: true,
+      },
     });
 
-    return { message: "User created successfully" };
+    const token = data.session?.access_token || null;
+
+    return {
+      token: token || "",
+      user: {
+        id: user.id,
+        name: user.name || "",
+        email: user.email,
+        phoneNumber: user.phoneNumber || "",
+        address: user.address || "",
+        role: user.role || "",
+        company: user.company
+          ? { id: user.company.id, name: user.company.name }
+          : undefined,
+      },
+    };
   }
 
   async signin({ email, password }: SignInPayload): Promise<AuthResponse> {
