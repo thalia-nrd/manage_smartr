@@ -1,0 +1,39 @@
+import { Request, Response } from 'express';
+import { AuthService } from './auth.service';
+import { env } from '../../config/env';
+
+const authService = new AuthService();
+
+export class AuthController {
+  async signup(req: Request, res: Response) {
+    try {
+      const { email, password, name, companyName } = req.body;
+      const user = await authService.signup({ email, password, name, companyName, role: 'client' });
+      res.status(201).json({ user });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message });
+    }
+  }
+
+  async signin(req: Request, res: Response) {
+    try {
+      const { email, password } = req.body;
+      const { token, user } = await authService.signin({ email, password });
+
+      res.cookie('sb_token', token, {
+        httpOnly: true,
+        secure: env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 3600 * 1000, // 1h
+      });
+
+      res.json({ message: 'Logged in', user });
+    } catch (err: any) {
+      res.status(401).json({ error: err.message });
+    }
+  }
+
+  async me(req: Request, res: Response) {
+    res.json({ user: (req as any).user });
+  }
+}
