@@ -1,5 +1,6 @@
 import { Status } from "@/components/common/Status";
 import { StatusProps } from "@/components/common/Status";
+import { useState } from "react";
 
 const OrderStatusOptions = [
   { value: 'placed', label: 'Order Placed', color: 'gray' as const },
@@ -11,6 +12,21 @@ const OrderStatusOptions = [
   { value: 'rejected', label: 'Order Rejected', color: 'red' as const },
 ];
 
+// interactive
 export function OrderStatus(props: StatusProps) {
-  return <Status {...props} options={OrderStatusOptions} />;
+    const [orderStatus, setOrderStatus] = useState(props.status ?? "placed");
+
+    return (
+        <Status
+        {...props}
+        status={orderStatus}
+        onSelect={(newStatus) => setOrderStatus(newStatus)}
+        options={OrderStatusOptions}
+        />
+    );
+}
+
+// static
+export function OrderStatusClient(props: StatusProps) {
+    return <Status {...props} options={OrderStatusOptions} />;
 }
