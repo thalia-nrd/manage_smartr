@@ -180,21 +180,20 @@ export default function Home() {
             </Button>
           </Field>
           <Field>
-            <OrderStatus status="manufacturing" size="xs" />
-            <OrderStatusClient status="delivering" size="xs" />
+            <OrderStatus status="manufacturing" />
+            <OrderStatusClient status="delivering" />
           </Field>
           <Field>
-            <PDFStatus status="edit_requested" size="xs" />
-            <PDFStatusClient status="ordered" size="xs" />
+            <PDFStatus status="edit_requested" />
+            <PDFStatusClient status="ordered" />
           </Field>
           <Field>
-            <Status status="custom_status" color="purple" size="xs" />
+            <Status status="custom_status" color="purple" />
             <Status
               status="another_status"
               color="blue"
-              size="md"
             />
-            <Status status="default" size="md" flat />
+            <Status status="default" flat />
           </Field>
         </FieldGroup>
       </form>
