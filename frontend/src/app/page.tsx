@@ -1,3 +1,5 @@
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import {
@@ -20,6 +22,9 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { ArrowRightIcon } from 'lucide-react';
 import Link from 'next/link';
+import { OrderStatus, OrderStatusClient } from '@/features/orders/components/display/OrderStatus';
+import { PDFStatus, PDFStatusClient } from '@/features/pdfs/components/display/PdfStatus';
+import { Status } from '@/components/common/Status';
 
 export default function Home() {
   return (
@@ -173,6 +178,23 @@ export default function Home() {
             <Button variant="outline" type="button">
               Cancel
             </Button>
+          </Field>
+          <Field>
+            <OrderStatus status="manufacturing" size="xs" />
+            <OrderStatusClient status="delivering" size="xs" />
+          </Field>
+          <Field>
+            <PDFStatus status="edit_requested" size="xs" />
+            <PDFStatusClient status="ordered" size="xs" />
+          </Field>
+          <Field>
+            <Status status="custom_status" color="purple" size="xs" />
+            <Status
+              status="another_status"
+              color="blue"
+              size="md"
+            />
+            <Status status="default" size="md" flat />
           </Field>
         </FieldGroup>
       </form>
