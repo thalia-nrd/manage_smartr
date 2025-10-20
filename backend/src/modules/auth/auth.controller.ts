@@ -37,4 +37,24 @@ export class AuthController {
   async me(req: Request, res: Response) {
     res.json({ user: (req as any).user });
   }
+  
+  async forgotPassword(req: Request, res: Response) {
+    try {
+      const { email } = req.body;
+      await authService.forgotPassword(email);
+      res.json({ message: 'Password reset email sent' });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message });
+    }
+  }
+
+  async resetPassword(req: Request, res: Response) {
+    try {
+      const { token, newPassword, refreshToken } = req.body;
+      await authService.resetPassword(token, newPassword, refreshToken);
+      res.json({ message: 'Password successfully reset' });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message });
+    }
+  }
 }

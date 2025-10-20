@@ -1,3 +1,4 @@
+import { env } from '../../config/env';
 import { supabase } from '../../config/supabase';
 import { prisma } from '../../infrastructure/database/prisma';
 
@@ -89,5 +90,27 @@ export class AuthService {
           : undefined,
       },
     };
+  }
+
+  async forgotPassword(email: string): Promise<void> {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${env.FRONTEND_URL}/reset-password`,
+    });
+    if (error) throw new Error(error.message);
+  }
+
+  async resetPassword(token: string, newPassword: string, refreshToken: string): Promise<void> {
+    const { error: sessionError } = await supabase.auth.setSession({
+      access_token: token,
+      refresh_token: refreshToken,
+    });
+
+    if (sessionError) throw new Error(sessionError.message);
+
+    // 2️⃣ Update the user's password
+    const { data, error } = await supabase.auth.updateUser({ password: newPassword });
+
+    if (error) throw new Error(error.message);
+    if (!data.user) throw new Error('Failed to reset password');
   }
 }
