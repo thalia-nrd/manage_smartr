@@ -8,6 +8,12 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+enum UserRoleType {
+  admin
+  client
+  employee
+}
+
 model User {
   id           String   @id // same ID from Supabase Auth
   companyId    String?
@@ -15,7 +21,7 @@ model User {
   name         String?
   phoneNumber  String?
   address      String?
-  role         String?  
+  role         UserRoleType?  
   createdAt    DateTime @default(now())
   
   company      Company? @relation(fields: [companyId], references: [id])
@@ -39,6 +45,8 @@ model Project {
   siteAddress  String?
   totalCost    Float
   numberOfPdfs Int      @default(0)
+  startDate    DateTime
+  endDate      DateTime 
   createdAt    DateTime @default(now())
 
   company      Company  @relation(fields: [companyId], references: [id])
@@ -46,10 +54,16 @@ model Project {
   orders       Order[]
 }
 
+enum OrderStatusType {
+  delivery
+  pending
+  ordered
+}
+
 model Order {
   id           String   @id @default(uuid())
   projectId    String
-  status       String
+  status       OrderStatusType @default(delivery)
   orderDate    DateTime @default(now())
   deliveryDate DateTime @default(now())
   createdAt    DateTime @default(now())
@@ -70,12 +84,19 @@ model PdfDocument {
   nextRequests EditRequest[] @relation("NextEditRequests", fields: [], references: [])
 }
 
+enum EditRequestStatusType {
+  requested
+  approved
+  denied
+}
+
 model EditRequest {
   id                     String   @id @default(uuid())
+  mainEditRequest        String?
   previousPdfDocumentId  String
   nextPdfDocumentId      String?
   description            String
-  status                 String
+  status                 EditRequestStatusType @default(requested)
   createdAt              DateTime @default(now())
 
   previousPdfDocument    PdfDocument @relation("PreviousEditRequests", fields: [previousPdfDocumentId], references: [id])
