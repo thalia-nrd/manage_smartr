@@ -9,7 +9,13 @@ export class AuthController {
   async signup(req: Request, res: Response) {
     try {
       const { email, password, name, companyName } = req.body;
-      const user = await authService.signup({ email, password, name, companyName, role: 'client' });
+      const user = await authService.signup({
+        email,
+        password,
+        name,
+        companyName,
+        role: 'client',
+      });
       res.status(201).json({ user });
     } catch (err) {
       res.status(400).json({ error: (err as Error).message });
@@ -37,7 +43,7 @@ export class AuthController {
   async me(req: Request, res: Response) {
     res.json({ user: req.user });
   }
-  
+
   async forgotPassword(req: Request, res: Response) {
     try {
       const { email } = req.body;

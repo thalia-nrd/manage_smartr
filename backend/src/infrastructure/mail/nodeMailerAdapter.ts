@@ -1,14 +1,19 @@
 // nodemailer.adapter.ts
-import nodemailer, { Transporter } from "nodemailer";
-import { EmailOptions, IEmailService } from "../../modules/email/email.service";
+import nodemailer, { Transporter } from 'nodemailer';
+import { EmailOptions, IEmailService } from '../../modules/email/email.service';
 
 export class NodemailerAdapter implements IEmailService {
   private transporter: Transporter;
   private defaultFrom: string;
 
   constructor() {
-    if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS || !process.env.SMTP_FROM) {
-      throw new Error("SMTP configuration is incomplete");
+    if (
+      !process.env.SMTP_HOST ||
+      !process.env.SMTP_USER ||
+      !process.env.SMTP_PASS ||
+      !process.env.SMTP_FROM
+    ) {
+      throw new Error('SMTP configuration is incomplete');
     }
 
     this.defaultFrom = process.env.SMTP_FROM;
@@ -20,7 +25,13 @@ export class NodemailerAdapter implements IEmailService {
     });
   }
 
-  async sendMail({ to, subject, html, text, from }: EmailOptions): Promise<void> {
+  async sendMail({
+    to,
+    subject,
+    html,
+    text,
+    from,
+  }: EmailOptions): Promise<void> {
     if (!to || !subject) {
       throw new Error("Email 'to' and 'subject' are required");
     }
@@ -34,8 +45,8 @@ export class NodemailerAdapter implements IEmailService {
         text,
       });
     } catch (err) {
-      console.error("Failed to send email:", err);
-      throw new Error("Email sending failed");
+      console.error('Failed to send email:', err);
+      throw new Error('Email sending failed');
     }
   }
 }

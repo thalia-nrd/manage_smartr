@@ -1,8 +1,8 @@
-import { supabase } from "../../config/supabase";
-import { PdfFile } from "./pdf.type";
+import { supabase } from '../../config/supabase';
+import { PdfFile } from './pdf.type';
 
 export class PdfService {
-  private readonly bucketName = "pdfs";
+  private readonly bucketName = 'pdfs';
   private readonly signedUrlExpiry = 60; // seconds
 
   /**
@@ -11,8 +11,8 @@ export class PdfService {
    * @returns An object containing the signed URL
    */
   async uploadPdf(file: PdfFile): Promise<{ url: string }> {
-    if (file.mimetype !== "application/pdf") {
-      throw new Error("Only PDF files are allowed");
+    if (file.mimetype !== 'application/pdf') {
+      throw new Error('Only PDF files are allowed');
     }
 
     const fileName = `${Date.now()}_${file.originalName}`;
@@ -22,7 +22,7 @@ export class PdfService {
       .from(this.bucketName)
       .upload(fileName, file.buffer, {
         contentType: file.mimetype,
-        cacheControl: "3600",
+        cacheControl: '3600',
         upsert: false, // evita sobrescrever arquivos existentes
       });
 
@@ -36,7 +36,9 @@ export class PdfService {
       .createSignedUrl(fileName, this.signedUrlExpiry);
 
     if (urlError || !urlData?.signedUrl) {
-      throw new Error(`Failed to create signed URL: ${urlError?.message || "Unknown error"}`);
+      throw new Error(
+        `Failed to create signed URL: ${urlError?.message || 'Unknown error'}`
+      );
     }
 
     return { url: urlData.signedUrl };

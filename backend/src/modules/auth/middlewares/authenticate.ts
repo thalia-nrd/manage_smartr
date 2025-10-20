@@ -4,9 +4,12 @@ import { env } from '../../../config/env';
 import { JwtPayloadType } from '../../../core/types/express';
 
 export function authenticate(req: Request, res: Response, next: NextFunction) {
-  const token = req.cookies?.sb_token || req.headers['authorization']?.replace(/^Bearer\s/, '');
+  const token =
+    req.cookies?.sb_token ||
+    req.headers['authorization']?.replace(/^Bearer\s/, '');
 
-  if (!token) return res.status(401).json({ error: 'Unauthorized: No token provided' });
+  if (!token)
+    return res.status(401).json({ error: 'Unauthorized: No token provided' });
 
   try {
     const decoded = jwt.verify(token, env.SUPABASE_JWT_SECRET, {

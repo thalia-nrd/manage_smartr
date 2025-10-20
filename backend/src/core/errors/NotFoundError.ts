@@ -1,4 +1,4 @@
-import { AppError } from "./ApiError";
+import { AppError } from './ApiError';
 
 export class NotFoundError extends AppError {
   constructor(entity: string) {

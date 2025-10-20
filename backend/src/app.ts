@@ -11,4 +11,4 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.use('/api/auth', authRouter);
-app.use("/api/pdf", pdfRouter);
+app.use('/api/pdf', pdfRouter);

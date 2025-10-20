@@ -4,12 +4,12 @@ export type SignUpPayload = {
   name: string;
   companyName?: string;
   role: string;
-}
+};
 
 export type SignInPayload = {
   email: string;
   password: string;
-}
+};
 
 export type AuthResponse = {
   token: string;
@@ -25,4 +25,4 @@ export type AuthResponse = {
       name: string;
     };
   };
-}
+};
