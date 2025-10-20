@@ -1,6 +1,7 @@
 import { env } from '../../config/env';
 import { supabase } from '../../config/supabase';
 import { prisma } from '../../infrastructure/database/prisma';
+import { AuthResponse, SignInPayload, SignUpPayload } from './auth.type';
 
 export class AuthService {
   async signup({ email, password, name, companyName, role }: SignUpPayload): Promise<AuthResponse> {

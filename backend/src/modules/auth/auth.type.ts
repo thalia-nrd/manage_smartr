@@ -1,4 +1,4 @@
-interface SignUpPayload {
+export type SignUpPayload = {
   email: string;
   password: string;
   name: string;
@@ -6,12 +6,12 @@ interface SignUpPayload {
   role: string;
 }
 
-interface SignInPayload {
+export type SignInPayload = {
   email: string;
   password: string;
 }
 
-interface AuthResponse {
+export type AuthResponse = {
   token: string;
   user: {
     id: string;

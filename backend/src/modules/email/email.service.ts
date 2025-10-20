@@ -3,7 +3,9 @@ export interface EmailOptions {
   subject: string;
   html?: string;
   text?: string;
+  from?: string;
 }
+
 export interface IEmailService {
-  sendMail(options: EmailOptions): Promise<void>;
+  sendMail(_options: EmailOptions): Promise<void>;
 }

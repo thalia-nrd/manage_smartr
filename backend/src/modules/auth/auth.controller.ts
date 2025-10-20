@@ -11,8 +11,8 @@ export class AuthController {
       const { email, password, name, companyName } = req.body;
       const user = await authService.signup({ email, password, name, companyName, role: 'client' });
       res.status(201).json({ user });
-    } catch (err: any) {
-      res.status(400).json({ error: err.message });
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
     }
   }
 
@@ -29,13 +29,13 @@ export class AuthController {
       });
 
       res.json({ message: 'Logged in', user });
-    } catch (err: any) {
-      res.status(401).json({ error: err.message });
+    } catch (err) {
+      res.status(401).json({ error: (err as Error).message });
     }
   }
 
   async me(req: Request, res: Response) {
-    res.json({ user: (req as any).user });
+    res.json({ user: req.user });
   }
   
   async forgotPassword(req: Request, res: Response) {
@@ -43,8 +43,8 @@ export class AuthController {
       const { email } = req.body;
       await authService.forgotPassword(email);
       res.json({ message: 'Password reset email sent' });
-    } catch (err: any) {
-      res.status(400).json({ error: err.message });
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
     }
   }
 
@@ -53,8 +53,8 @@ export class AuthController {
       const { token, newPassword, refreshToken } = req.body;
       await authService.resetPassword(token, newPassword, refreshToken);
       res.json({ message: 'Password successfully reset' });
-    } catch (err: any) {
-      res.status(400).json({ error: err.message });
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
     }
   }
 }

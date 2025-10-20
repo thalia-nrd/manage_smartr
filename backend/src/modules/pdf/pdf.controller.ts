@@ -18,8 +18,8 @@ export class PdfController {
 
       const result = await pdfService.uploadPdf(pdfFile);
       res.json({ message: "PDF uploaded", url: result.url });
-    } catch (err: any) {
-      res.status(500).json({ error: err.message });
+    } catch (err) {
+      res.status(500).json({ error: (err as Error).message });
     }
   }
 }
