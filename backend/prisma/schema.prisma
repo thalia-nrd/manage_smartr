@@ -10,19 +10,85 @@ datasource db {
 
 model User {
   id           String   @id // same ID from Supabase Auth
+  companyId    String?
   email        String   @unique
   name         String?
   phoneNumber  String?
   address      String?
   role         String?  
   createdAt    DateTime @default(now())
-  companyId    String?
+  
   company      Company? @relation(fields: [companyId], references: [id])
+  projects     Project[]
 }
 
 model Company {
   id        String   @id @default(uuid())
   name      String   @unique
   createdAt DateTime @default(now())
+
   users     User[]
+  projects  Project[]
+}
+
+model Project {
+  id           String   @id @default(uuid())
+  companyId    String
+  userId       String
+  name         String
+  siteAddress  String?
+  totalCost    Float
+  numberOfPdfs Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  company      Company  @relation(fields: [companyId], references: [id])
+  user         User     @relation(fields: [userId], references: [id])
+  orders       Order[]
+}
+
+model Order {
+  id           String   @id @default(uuid())
+  projectId    String
+  status       String
+  orderDate    DateTime @default(now())
+  deliveryDate DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  project      Project  @relation(fields: [projectId], references: [id])
+  pdfs         PdfDocument[]
+}
+
+model PdfDocument {
+  id           String   @id @default(uuid())
+  orderId      String
+  pdfNumber    String
+  name         String
+  createdAt    DateTime @default(now())
+  
+  order        Order    @relation(fields: [orderId], references: [id])
+  editRequests EditRequest[] @relation("PreviousEditRequests")
+  nextRequests EditRequest[] @relation("NextEditRequests", fields: [], references: [])
+}
+
+model EditRequest {
+  id                     String   @id @default(uuid())
+  previousPdfDocumentId  String
+  nextPdfDocumentId      String?
+  description            String
+  status                 String
+  createdAt              DateTime @default(now())
+
+  previousPdfDocument    PdfDocument @relation("PreviousEditRequests", fields: [previousPdfDocumentId], references: [id])
+  nextPdfDocument        PdfDocument? @relation("NextEditRequests", fields: [nextPdfDocumentId], references: [id])
+
+  files                  EditRequestFiles[]
+}
+
+model EditRequestFiles {
+  id             String   @id @default(uuid())
+  editRequestId  String
+  fileUrl        String
+  createdAt      DateTime @default(now())
+
+  editRequest    EditRequest @relation(fields: [editRequestId], references: [id])
 }
