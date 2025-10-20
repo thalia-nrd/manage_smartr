@@ -6,9 +6,9 @@ type logoProps = {
 };
 
 const sizeClasses: Record<string, string> = {
-    xl: 'w-48 h-48',
-    sm: 'w-24 h-24',
-    xs: 'w-12 h-12',
+    xl: 'w-[144px] h-[144px]',
+    sm: 'w-[59px] h-[59px]',
+    xs: 'w-[44px] h-[44px]',
 };
 
 export default function Logo( { size, hideBg = true }: logoProps) {
