@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRoleType {
+  admin
+  client
+  driver
+  manufacturer
+  sales
+}
+
+model User {
+  id           String   @id // same ID from Supabase Auth
+  companyName  String?
+  email        String   @unique
+  name         String
+  phoneNumber  String?
+  address      String?
+  role         UserRoleType
+  createdAt    DateTime @default(now())
+  
+  projects     Project[]
+}
+
+model Project {
+  id           String   @id @default(uuid())
+  companyId    String
+  userId       String
+  name         String
+  siteAddress  String?
+  totalCost    Float
+  numberOfPdfs Int      @default(0)
+  startDate    DateTime
+  endDate      DateTime 
+  createdAt    DateTime @default(now())
+
+  user         User     @relation(fields: [userId], references: [id])
+  orders       Order[]
+}
+
+enum OrderStatusType {
+  delivery
+  pending
+  ordered
+}
+
+model Order {
+  id           String   @id @default(uuid())
+  projectId    String
+  status       OrderStatusType @default(delivery)
+  orderDate    DateTime @default(now())
+  deliveryDate DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  project      Project  @relation(fields: [projectId], references: [id])
+  pdfs         PdfDocument[]
+}
+
+model PdfDocument {
+  id           String   @id @default(uuid())
+  orderId      String
+  pdfNumber    String
+  name         String
+  createdAt    DateTime @default(now())
+  
+  order        Order    @relation(fields: [orderId], references: [id])
+  editRequests EditRequest[] @relation("PreviousEditRequests")
+  nextRequests EditRequest[] @relation("NextEditRequests", fields: [], references: [])
+}
+
+enum EditRequestStatusType {
+  requested
+  approved
+  denied
+}
+
+model EditRequest {
+  id                     String   @id @default(uuid())
+  mainEditRequest        String?
+  previousPdfDocumentId  String
+  nextPdfDocumentId      String?
+  description            String
+  status                 EditRequestStatusType @default(requested)
+  createdAt              DateTime @default(now())
+
+  previousPdfDocument    PdfDocument @relation("PreviousEditRequests", fields: [previousPdfDocumentId], references: [id])
+  nextPdfDocument        PdfDocument? @relation("NextEditRequests", fields: [nextPdfDocumentId], references: [id])
+
+  files                  EditRequestFiles[]
+}
+
+model EditRequestFiles {
+  id             String   @id @default(uuid())
+  editRequestId  String
+  fileUrl        String
+  createdAt      DateTime @default(now())
+
+  editRequest    EditRequest @relation(fields: [editRequestId], references: [id])
+}
