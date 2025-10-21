@@ -39,11 +39,11 @@ const SuccessInform = ({
         {/* Action Buttons */}
         <div className="flex gap-4 justify-center items-center">
           {showCancel && (
-            <Button onClick={onCancel} size={'lg'} variant={'ghost'}>
+            <Button onClick={onCancel} size={'xl'} variant={'ghost'}>
               {cancelMsg}
             </Button>
           )}
-          <Button onClick={onConfirm} size={'lg'}>
+          <Button onClick={onConfirm} size={'xl'}>
             {confirmMsg}
           </Button>
         </div>
