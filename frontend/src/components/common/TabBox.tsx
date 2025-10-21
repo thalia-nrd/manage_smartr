@@ -80,7 +80,9 @@ export const TabBox = ({ tabs }: TabBoxProps) => {
               onClick={() => setActiveTab(tab.id)}
               style={{ width: `${100 / tabs.length}%` }}
               className={`px-4 pt-4 pb-8 font-extrabold text-xl transition-all rounded-t-2xl -mb-4 ${
-                isActive ? 'bg-white shadow-sm z-0' : 'bg-transparent'
+                isActive
+                  ? 'bg-white shadow-sm z-0'
+                  : 'bg-transparent cursor-pointer'
               }`}
             >
               <Chip
