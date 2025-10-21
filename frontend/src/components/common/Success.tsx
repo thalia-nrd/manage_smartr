@@ -2,6 +2,7 @@ import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Card } from '../ui/card';
 import { Check } from 'lucide-react';
+import { Button } from '../ui/button';
 
 interface SuccessInformProps {
   title: string;
@@ -38,19 +39,13 @@ const SuccessInform = ({
         {/* Action Buttons */}
         <div className="flex gap-4 justify-center items-center">
           {showCancel && (
-            <button
-              onClick={onCancel}
-              className="px-6 py-3 text-gray-700 font-medium rounded hover:bg-gray-100 transition-colors cursor-pointer"
-            >
+            <Button onClick={onCancel} size={'lg'} variant={'ghost'}>
               {cancelMsg}
-            </button>
+            </Button>
           )}
-          <button
-            onClick={onConfirm}
-            className="px-8 py-3 bg-gray-800 text-white font-medium rounded hover:bg-gray-600 transition-colors cursor-pointer"
-          >
+          <Button onClick={onConfirm} size={'lg'}>
             {confirmMsg}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
