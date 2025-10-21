@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 
 export interface OutlineTabConfig {
   id: string;
@@ -22,21 +23,31 @@ export const OutlineTabBox = ({ tabs }: OutlineTabBoxProps) => {
         {tabs.map((tab, index) => {
           const isActive = activeTabIndex === index;
           return (
-            <div key={tab.id} className="flex-shrink min-w-0">
+            <div key={tab.id} className="relative flex-shrink min-w-0">
               <button
                 onClick={() => setActiveTabIndex(index)}
                 className="w-full px-6 pt-3 transition-colors"
               >
                 <span
-                  className={`inline-flex shrink-0 min-w-0 font-extrabold text-2xl border-b-4 pb-3 ${
-                    isActive
-                      ? 'text-gray-700 border-gray-700'
-                      : 'text-gray-400 border-transparent cursor-pointer'
+                  className={`inline-flex shrink-0 min-w-0 font-extrabold text-2xl pb-3 transition-colors ${
+                    isActive ? 'text-gray-700' : 'text-gray-400 cursor-pointer'
                   }`}
                 >
                   {tab.label}
                 </span>
               </button>
+
+              {isActive && (
+                <motion.div
+                  layoutId="activeTabBorder"
+                  className="absolute bottom-0 left-6 right-6 h-1 bg-gray-700"
+                  transition={{
+                    type: 'tween',
+                    stiffness: 380,
+                    damping: 30,
+                  }}
+                />
+              )}
             </div>
           );
         })}
