@@ -48,7 +48,7 @@ export const TabBox = ({ tabs }: TabBoxProps) => {
                 <Badge
                   color={tab.color}
                   count={tab.count}
-                  className="-top-2 -right-1"
+                  className="absolute -top-2 -right-1"
                 />
               </Chip>
             </button>

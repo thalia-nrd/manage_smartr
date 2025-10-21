@@ -25,11 +25,10 @@ export const Badge = ({ count, color = 'primary', className }: BadgeProps) => {
   return (
     <span
       className={cn(
-        'absolute inline-flex items-center justify-center min-w-6 h-6 px-1.5 text-xs font-bold rounded-full',
+        'inline-flex items-center justify-center min-w-6 h-6 px-1.5 text-xs font-bold rounded-full aspect-square',
         colorClass,
         className
       )}
-      style={{ aspectRatio: '1 / 1' }}
     >
       {count}
     </span>
