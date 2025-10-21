@@ -28,7 +28,7 @@ const PdfChart = ({ darkMode = false }: PdfChartProps) => {
       (pdf) =>
         pdf.status === PDF_STATUS.EDIT_REQUESTED ||
         pdf.status === PDF_STATUS.EDIT_COMPLETED ||
-        pdf.status === PDF_STATUS.ORDER_PENDING
+        pdf.status === PDF_STATUS.ORDER_PENDING,
     );
   }, [pdfs]);
 
@@ -126,7 +126,7 @@ const PdfChartBar = ({
     <div
       className={cn(
         'min-w-22 flex flex-col items-start gap-1 h-20 justify-center overflow-hidden',
-        className
+        className,
       )}
       style={{ width: barWidth }}
     >
@@ -143,7 +143,7 @@ const PdfChartBar = ({
           }}
           className={cn(
             'w-full h-full rounded-full flex items-center justify-start pl-4 text-sm',
-            color
+            color,
           )}
         >
           <motion.span

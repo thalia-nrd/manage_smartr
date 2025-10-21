@@ -24,7 +24,7 @@ export const lineBreak = (text?: string, className?: string) => {
 export const errorRenderer = <T extends FieldValues>(
   form: UseFormReturn<T>,
   key: keyof T,
-  key2?: keyof T
+  key2?: keyof T,
 ) =>
   form.formState.errors[key] && (
     <div className="w-full mt-1 p-3 text-sm bg-error text-error-foreground text-center rounded-lg">
@@ -34,7 +34,7 @@ export const errorRenderer = <T extends FieldValues>(
               ': ' +
               (form.formState.errors[key] as any)?.[key2]?.message) as string)
           : (form.formState.errors[key]?.message as string) ||
-              ((form.formState.errors[key]?.root as any)?.message as string)
+              ((form.formState.errors[key]?.root as any)?.message as string),
       )}
     </div>
   );

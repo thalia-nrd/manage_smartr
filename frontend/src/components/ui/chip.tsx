@@ -58,7 +58,7 @@ function Chip({
         variantClass,
         sizeClass,
         roundedClass,
-        className
+        className,
       )}
       {...props}
     />
