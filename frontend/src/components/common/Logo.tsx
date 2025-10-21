@@ -12,14 +12,14 @@ const sizeClasses = {
         radius: 'rounded-[20px]',
     },
     sm: {
-        bg: 'w-[59px] h-[59px]',
-        logo: 'w-[33.32px] h-[33.32px]',
-        radius: 'rounded-[6.94px]',
+        bg: 'w-[60px] h-[60px]',
+        logo: 'w-[32px] h-[32px]',
+        radius: 'rounded-[6px]',
     },
     xs: {
         bg: 'w-[44px] h-[44px]',
-        logo: 'w-[24.85px] h-[24.85px]',
-        radius: 'rounded-[5.18px]',
+        logo: 'w-[24px] h-[24px]',
+        radius: 'rounded-[4px]',
     },
 } as const;
 
