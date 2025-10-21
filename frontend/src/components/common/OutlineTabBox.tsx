@@ -11,20 +11,20 @@ interface OutlineTabBoxProps {
 }
 
 export const OutlineTabBox = ({ tabs }: OutlineTabBoxProps) => {
-  const [activeTab, setActiveTab] = useState('readyToOrder');
+  const [activeTabIndex, setActiveTabIndex] = useState(0);
 
-  const activeTabData = tabs.find((tab) => tab.id === activeTab);
+  const activeTabData = tabs[activeTabIndex];
 
   return (
     <div className="w-full max-w-6xl mx-auto p-6 bg-transparent">
       {/* tab header */}
       <div className="flex gap-2">
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.id;
+        {tabs.map((tab, index) => {
+          const isActive = activeTabIndex === index;
           return (
             <div key={tab.id} className="flex-shrink min-w-0">
               <button
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => setActiveTabIndex(index)}
                 className="w-full px-6 pt-3 transition-colors"
               >
                 <span

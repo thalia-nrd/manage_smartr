@@ -16,20 +16,20 @@ interface TabBoxProps {
 }
 
 export const TabBox = ({ tabs }: TabBoxProps) => {
-  const [activeTab, setActiveTab] = useState('readyToOrder');
+  const [activeTabIndex, setActiveTabIndex] = useState(0);
 
-  const activeTabData = tabs.find((tab) => tab.id === activeTab);
+  const activeTabData = tabs[activeTabIndex];
 
   return (
     <div className="w-full max-w-6xl mx-auto p-6 bg-transparent">
       {/* tab header */}
       <div className="flex">
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.id;
+        {tabs.map((tab, index) => {
+          const isActive = activeTabIndex === index;
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => setActiveTabIndex(index)}
               style={{ width: `${100 / tabs.length}%` }}
               className={`px-4 pt-4 pb-8 font-extrabold text-xl transition-all rounded-t-2xl -mb-4 ${
                 isActive
