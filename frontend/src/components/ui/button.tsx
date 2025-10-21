@@ -38,7 +38,7 @@ const buttonVariants = cva(
       variant: 'default',
       size: 'lg',
     },
-  }
+  },
 );
 
 function Button({
@@ -75,7 +75,7 @@ function Button({
     icon ? 'flex gap-1.5' : '',
     disabled ? 'opacity-15 cursor-not-allowed' : '',
     href ? 'inline-flex' : '',
-    className
+    className,
   );
 
   return (

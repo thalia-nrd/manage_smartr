@@ -18,7 +18,7 @@ export function ReactQueryProvider({
             staleTime: 1000 * 60,
           },
         },
-      })
+      }),
   );
 
   return (

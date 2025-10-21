@@ -10,7 +10,7 @@ import React, { useEffect } from 'react';
 
 const ProjectSelect = () => {
   const { projects, selectedProject, fetchAll, selectProject } = useStore(
-    (state) => state.project
+    (state) => state.project,
   );
 
   useEffect(() => {

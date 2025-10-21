@@ -15,7 +15,7 @@ const inputVariants = cva(
     defaultVariants: {
       size: 'md',
     },
-  }
+  },
 );
 
 function Input({

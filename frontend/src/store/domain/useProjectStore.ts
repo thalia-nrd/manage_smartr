@@ -17,7 +17,7 @@ export interface ProjectState {
 export const createProjectSlice: StateCreator<Store, [], [], ProjectState> = (
   set,
   get,
-  api
+  api,
 ) => ({
   projects: [],
   selectedProject: null,
