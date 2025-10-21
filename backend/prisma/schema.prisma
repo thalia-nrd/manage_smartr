@@ -8,6 +8,11 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+/**
+#########################################################################
+#################################  USER  ################################
+#########################################################################
+**/
 enum UserRoleType {
   admin
   client
@@ -29,6 +34,11 @@ model User {
   projects     Project[]
 }
 
+/**
+#########################################################################
+#############################  PROJECT  #################################
+#########################################################################
+**/
 model Project {
   id           String   @id @default(uuid())
   companyId    String
@@ -42,9 +52,16 @@ model Project {
   createdAt    DateTime @default(now())
 
   user         User     @relation(fields: [userId], references: [id])
+
   orders       Order[]
+  pdfDocuments PdfDocument[]
 }
 
+/**
+#########################################################################
+#############################  ORDER  ###################################
+#########################################################################
+**/
 enum OrderStatusType {
   delivery
   pending
@@ -63,18 +80,30 @@ model Order {
   pdfs         PdfDocument[]
 }
 
+/**
+#########################################################################
+#############################  PDF  #####################################
+#########################################################################
+**/
 model PdfDocument {
-  id           String   @id @default(uuid())
-  orderId      String
-  pdfNumber    String
+  id           String   @id // come from supabase storage
+  pdfNumber    String @default(uuid())
+  projectId    String? // optional, as a PDF might not be linked to a project yet
+  orderId      String? // optional, as a PDF might not be linked to an order yet
   name         String
   createdAt    DateTime @default(now())
   
-  order        Order    @relation(fields: [orderId], references: [id])
+  order        Order?    @relation(fields: [orderId], references: [id])
+  project      Project?  @relation(fields: [projectId], references: [id])
   editRequests EditRequest[] @relation("PreviousEditRequests")
   nextRequests EditRequest[] @relation("NextEditRequests", fields: [], references: [])
 }
 
+/**
+#########################################################################
+#########################  EDIT REQUEST  ################################
+#########################################################################
+**/
 enum EditRequestStatusType {
   requested
   approved

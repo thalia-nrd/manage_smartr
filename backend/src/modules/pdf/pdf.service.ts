@@ -18,7 +18,7 @@ export class PdfService {
     const fileName = `${Date.now()}_${file.originalName}`;
 
     // Upload PDF to Supabase
-    const { error: uploadError } = await supabase.storage
+    const { data, error: uploadError } = await supabase.storage
       .from(this.bucketName)
       .upload(fileName, file.buffer, {
         contentType: file.mimetype,
