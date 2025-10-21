@@ -1,6 +1,8 @@
 'use client';
 import React, { useState } from 'react';
 import { ColorType } from '@/types/color';
+import { Badge } from './Badge';
+import { Chip } from '../ui/chip';
 
 export interface TabConfig {
   id: string;
@@ -81,25 +83,20 @@ export const TabBox = ({ tabs }: TabBoxProps) => {
                 isActive ? 'bg-white shadow-sm z-0' : 'bg-transparent'
               }`}
             >
-              <span
-                className={`relative px-4 py-2 rounded-xl w-full inline-flex items-center justify-center ${getTabTextColor(
-                  tab.color
-                )} ${
-                  isActive
-                    ? `${getActiveTabBackgroundColor(tab.color)}`
-                    : `opacity-50`
+              <Chip
+                className={`relative px-4 py-2 w-full inline-flex items-center justify-center font-extrabold text-xl ${
+                  !isActive && `opacity-50 bg-transparent`
                 }`}
+                color={tab.color}
+                rounded={'lg'}
               >
                 {tab.label}
-                <span
-                  className={`absolute -top-2 -right-1 inline-flex items-center justify-center min-w-6 h-6 px-1.5 text-xs font-bold text-white rounded-full ${getBadgeColor(
-                    tab.color
-                  )}`}
-                  style={{ aspectRatio: '1 / 1' }}
-                >
-                  {tab.count}
-                </span>
-              </span>
+                <Badge
+                  color={tab.color}
+                  count={tab.count}
+                  className="-top-2 -right-1"
+                />
+              </Chip>
             </button>
           );
         })}
