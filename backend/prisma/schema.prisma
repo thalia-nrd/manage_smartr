@@ -31,7 +31,6 @@ model User {
 
 model Project {
   id           String   @id @default(uuid())
-  companyId    String
   userId       String
   name         String
   siteAddress  String?

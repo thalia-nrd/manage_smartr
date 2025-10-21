@@ -12,20 +12,15 @@ export class ClientService {
     address,
     phoneNumber,
   }: CreateClientPayload): Promise<CreateClientResponse> {
-    // 1️⃣ Create user in Supabase Auth
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-    });
+    const { data, error } = await supabase.auth.signUp({ email, password });
     if (error) throw new Error(error.message);
 
     const supabaseUser = data.user;
     if (!supabaseUser) throw new Error('Failed to create Supabase user');
 
-    // 3️⃣ Create user register in Prisma
     const user = await prisma.user.create({
       data: {
-        id: supabaseUser.id, // Supabase ID
+        id: supabaseUser.id,
         email,
         name,
         companyName,
@@ -34,8 +29,6 @@ export class ClientService {
         address,
       },
     });
-
-    const token = data.session?.access_token || null;
 
     return {
       id: user.id,
@@ -46,5 +39,66 @@ export class ClientService {
       role: user.role,
       companyName: user.companyName || '',
     };
+  }
+
+  async getAllClients(): Promise<CreateClientResponse[]> {
+    const clients = await prisma.user.findMany({
+      where: { role: 'client' },
+    });
+
+    return clients.map((c) => ({
+      id: c.id,
+      name: c.name || '',
+      email: c.email,
+      phoneNumber: c.phoneNumber || '',
+      address: c.address || '',
+      role: c.role,
+      companyName: c.companyName || '',
+    }));
+  }
+
+  async getClientById(clientId: string): Promise<CreateClientResponse | null> {
+    const client = await prisma.user.findUnique({
+      where: { id: clientId },
+    });
+    if (!client) throw new Error('Client not found');
+
+    return {
+      id: client.id,
+      name: client.name || '',
+      email: client.email,
+      phoneNumber: client.phoneNumber || '',
+      address: client.address || '',
+      role: client.role,
+      companyName: client.companyName || '',
+    };
+  }
+
+  async updateClient(
+    clientId: string,
+    data: Partial<CreateClientPayload>
+  ): Promise<CreateClientResponse> {
+    const updated = await prisma.user.update({
+      where: { id: clientId },
+      data,
+    });
+
+    return {
+      id: updated.id,
+      name: updated.name || '',
+      email: updated.email,
+      phoneNumber: updated.phoneNumber || '',
+      address: updated.address || '',
+      role: updated.role,
+      companyName: updated.companyName || '',
+    };
+  }
+
+  async deleteClient(clientId: string): Promise<void> {
+    await prisma.user.delete({
+      where: { id: clientId },
+    });
+
+    await supabase.auth.admin.deleteUser(clientId);
   }
 }

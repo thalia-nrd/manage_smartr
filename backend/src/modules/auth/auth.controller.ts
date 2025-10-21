@@ -5,23 +5,6 @@ import { env } from '../../config/env';
 const authService = new AuthService();
 
 export class AuthController {
-  // This method won't be used in the future, because it must come from /client
-  async signup(req: Request, res: Response) {
-    try {
-      const { email, password, name, companyName } = req.body;
-      const { token, user } = await authService.signup({
-        email,
-        password,
-        name,
-        companyName,
-        role: 'client',
-      });
-      res.status(201).json({ token, user });
-    } catch (err) {
-      res.status(400).json({ error: (err as Error).message });
-    }
-  }
-
   async signin(req: Request, res: Response) {
     try {
       const { email, password } = req.body;
