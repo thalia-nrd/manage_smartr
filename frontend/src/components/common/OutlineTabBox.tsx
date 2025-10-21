@@ -31,7 +31,7 @@ export const OutlineTabBox = ({ tabs }: OutlineTabBoxProps) => {
                   className={`inline-flex shrink-0 min-w-0 font-extrabold text-2xl border-b-4 pb-3 ${
                     isActive
                       ? 'text-gray-700 border-gray-700'
-                      : 'text-gray-400 border-transparent'
+                      : 'text-gray-400 border-transparent cursor-pointer'
                   }`}
                 >
                   {tab.label}
