@@ -11,30 +11,22 @@ datasource db {
 enum UserRoleType {
   admin
   client
-  employee
+  driver
+  manufacturer
+  sales
 }
 
 model User {
   id           String   @id // same ID from Supabase Auth
-  companyId    String?
+  companyName  String?
   email        String   @unique
-  name         String?
+  name         String
   phoneNumber  String?
   address      String?
-  role         UserRoleType?  
+  role         UserRoleType
   createdAt    DateTime @default(now())
   
-  company      Company? @relation(fields: [companyId], references: [id])
   projects     Project[]
-}
-
-model Company {
-  id        String   @id @default(uuid())
-  name      String   @unique
-  createdAt DateTime @default(now())
-
-  users     User[]
-  projects  Project[]
 }
 
 model Project {
@@ -49,7 +41,6 @@ model Project {
   endDate      DateTime 
   createdAt    DateTime @default(now())
 
-  company      Company  @relation(fields: [companyId], references: [id])
   user         User     @relation(fields: [userId], references: [id])
   orders       Order[]
 }

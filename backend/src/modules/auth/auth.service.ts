@@ -21,27 +21,14 @@ export class AuthService {
     const supabaseUser = data.user;
     if (!supabaseUser) throw new Error('Failed to create Supabase user');
 
-    // 2️⃣ Create or get company in Prisma
-    let company = null;
-    if (companyName) {
-      company = await prisma.company.upsert({
-        where: { name: companyName },
-        update: {},
-        create: { name: companyName },
-      });
-    }
-
     // 3️⃣ Create user register in Prisma
     const user = await prisma.user.create({
       data: {
         id: supabaseUser.id, // Supabase ID
         email,
         name,
-        companyId: company?.id,
+        companyName,
         role,
-      },
-      include: {
-        company: true,
       },
     });
 
@@ -55,10 +42,8 @@ export class AuthService {
         email: user.email,
         phoneNumber: user.phoneNumber || '',
         address: user.address || '',
-        role: user.role || '',
-        company: user.company
-          ? { id: user.company.id, name: user.company.name }
-          : undefined,
+        role: user.role,
+        companyName: user.companyName || '',
       },
     };
   }
@@ -78,7 +63,6 @@ export class AuthService {
     // 2️⃣ Search user from Prisma
     const user = await prisma.user.findUnique({
       where: { id: supabaseUser.id },
-      include: { company: true },
     });
     if (!user) throw new Error('User profile not found');
 
@@ -92,9 +76,7 @@ export class AuthService {
         phoneNumber: user.phoneNumber || '',
         address: user.address || '',
         role: user.role || '',
-        company: user.company
-          ? { id: user.company.id, name: user.company.name }
-          : undefined,
+        companyName: user.companyName || '',
       },
     };
   }

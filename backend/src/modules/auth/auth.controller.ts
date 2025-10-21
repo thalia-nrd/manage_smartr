@@ -9,14 +9,14 @@ export class AuthController {
   async signup(req: Request, res: Response) {
     try {
       const { email, password, name, companyName } = req.body;
-      const user = await authService.signup({
+      const { token, user } = await authService.signup({
         email,
         password,
         name,
         companyName,
         role: 'client',
       });
-      res.status(201).json({ user });
+      res.status(201).json({ token, user });
     } catch (err) {
       res.status(400).json({ error: (err as Error).message });
     }
@@ -34,7 +34,7 @@ export class AuthController {
         maxAge: 3600 * 1000, // 1h
       });
 
-      res.json({ message: 'Logged in', user });
+      res.json({ message: 'Logged in', token, user });
     } catch (err) {
       res.status(401).json({ error: (err as Error).message });
     }

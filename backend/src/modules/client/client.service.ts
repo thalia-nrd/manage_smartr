@@ -22,29 +22,16 @@ export class ClientService {
     const supabaseUser = data.user;
     if (!supabaseUser) throw new Error('Failed to create Supabase user');
 
-    // 2️⃣ Create or get company in Prisma
-    let company = null;
-    if (companyName) {
-      company = await prisma.company.upsert({
-        where: { name: companyName },
-        update: {},
-        create: { name: companyName },
-      });
-    }
-
     // 3️⃣ Create user register in Prisma
     const user = await prisma.user.create({
       data: {
         id: supabaseUser.id, // Supabase ID
         email,
         name,
-        companyId: company?.id,
+        companyName,
         role,
         phoneNumber,
         address,
-      },
-      include: {
-        company: true,
       },
     });
 
@@ -56,8 +43,8 @@ export class ClientService {
       email: user.email,
       phoneNumber: user.phoneNumber || '',
       address: user.address || '',
-      role: user.role || '',
-      companyName: user.company?.name || '',
+      role: user.role,
+      companyName: user.companyName || '',
     };
   }
 }

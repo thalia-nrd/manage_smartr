@@ -1,9 +1,11 @@
+import { UserRoleType } from "@prisma/client";
+
 export type SignUpPayload = {
   email: string;
   password: string;
   name: string;
   companyName?: string;
-  role: string;
+  role: UserRoleType;
 };
 
 export type SignInPayload = {
@@ -19,10 +21,7 @@ export type AuthResponse = {
     email: string;
     phoneNumber: string;
     address: string;
-    role: string;
-    company?: {
-      id: string;
-      name: string;
-    };
+    role: UserRoleType;
+    companyName: string;
   };
 };
