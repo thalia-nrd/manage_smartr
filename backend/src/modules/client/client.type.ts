@@ -1,4 +1,4 @@
-import { UserRoleType } from '@prisma/client';
+import { UserRoleType, UserStatusType } from '@prisma/client';
 
 export type CreateClientPayload = {
   email: string;
@@ -18,4 +18,5 @@ export type CreateClientResponse = {
   address?: string;
   companyName?: string;
   role: UserRoleType;
+  status: UserStatusType;
 };

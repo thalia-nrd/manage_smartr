@@ -37,6 +37,7 @@ export class ClientService {
       phoneNumber: user.phoneNumber || '',
       address: user.address || '',
       role: user.role,
+      status: user.status,
       companyName: user.companyName || '',
     };
   }
@@ -44,6 +45,9 @@ export class ClientService {
   async getAllClients(): Promise<CreateClientResponse[]> {
     const clients = await prisma.user.findMany({
       where: { role: 'client' },
+      include: {
+        projects: true,
+      },
     });
 
     return clients.map((c) => ({
@@ -54,6 +58,11 @@ export class ClientService {
       address: c.address || '',
       role: c.role,
       companyName: c.companyName || '',
+      status: c.status,
+      projects: c.projects.map((p) => ({
+        id: p.id,
+        name: p.name,
+      })),
     }));
   }
 
@@ -70,6 +79,7 @@ export class ClientService {
       phoneNumber: client.phoneNumber || '',
       address: client.address || '',
       role: client.role,
+      status: client.status,
       companyName: client.companyName || '',
     };
   }
@@ -90,6 +100,7 @@ export class ClientService {
       phoneNumber: updated.phoneNumber || '',
       address: updated.address || '',
       role: updated.role,
+      status: updated.status,
       companyName: updated.companyName || '',
     };
   }
