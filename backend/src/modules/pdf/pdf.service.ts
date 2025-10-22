@@ -1,4 +1,5 @@
 import { supabase } from '../../config/supabase';
+import { prisma } from '../../infrastructure/database/prisma';
 import { PdfFile } from './pdf.type';
 
 export class PdfService {
@@ -10,7 +11,7 @@ export class PdfService {
    * @param file The PDF file to upload
    * @returns An object containing the signed URL
    */
-  async uploadPdf(file: PdfFile): Promise<{ url: string }> {
+  async uploadPdf(file: PdfFile, orderId?: string, projectId?: string): Promise<{ url: string }> {
     if (file.mimetype !== 'application/pdf') {
       throw new Error('Only PDF files are allowed');
     }
@@ -30,17 +31,33 @@ export class PdfService {
       throw new Error(`Failed to upload PDF: ${uploadError.message}`);
     }
 
+    // Create register in Database
+    await prisma.pdfDocument.create({
+      data: {
+        id: data!.id,
+        ...(orderId ? { orderId } : {}),
+        ...(projectId ? { projectId } : {}),
+        name: fileName,        
+      }
+    });
+
     // Create signed URL
-    const { data: urlData, error: urlError } = await supabase.storage
+    const url = await this._generateSignedUrl(fileName);
+
+    return { url: url };
+  }
+
+  async _generateSignedUrl(fileName: string): Promise<string> {
+    const { data, error } = await supabase.storage
       .from(this.bucketName)
       .createSignedUrl(fileName, this.signedUrlExpiry);
 
-    if (urlError || !urlData?.signedUrl) {
+    if (error || !data?.signedUrl) {
       throw new Error(
-        `Failed to create signed URL: ${urlError?.message || 'Unknown error'}`
+        `Failed to create signed URL: ${error?.message || 'Unknown error'}`
       );
     }
 
-    return { url: urlData.signedUrl };
+    return data.signedUrl;
   }
 }
