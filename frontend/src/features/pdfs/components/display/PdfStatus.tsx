@@ -1,29 +1,28 @@
 import { Status } from "@/components/common/Status";
 import { StatusProps } from "@/components/common/Status";
 import { useState } from "react";
+import { PDF_STATUS } from "../../types/pdf";
 
 const PDFStatusOptions = [
-  { value: 'ready', label: 'Ready to Order', color: 'gray' as const },
-  { value: 'edit_requested', label: 'Edit Requested', color: 'yellow' as const },
-  { value: 'edit_completed', label: 'Edit Completed', color: 'blue' as const },
-  { value: 'ordered', label: 'Ordered', color: 'green' as const },
+  { value: PDF_STATUS.READY, label: 'Ready to Order', color: 'gray' as const },
+  { value: PDF_STATUS.EDIT_REQUESTED, label: 'Edit Requested', color: 'yellow' as const },
+  { value: PDF_STATUS.EDIT_COMPLETED, label: 'Edit Completed', color: 'blue' as const },
+  { value: PDF_STATUS.ORDERED, label: 'Ordered', color: 'green' as const },
 ];
 
 // interactive
-export function PDFStatus(props: StatusProps) {
-  const [pdfStatus, setPdfStatus] = useState(props.status ?? "ready");
+export function PDFStatus({
+  status = PDF_STATUS.READY,
+  ...props
+  }: StatusProps) {
+  const [pdfStatus, setPdfStatus] = useState(status);
 
   return (
     <Status
       {...props}
       status={pdfStatus}
-      onSelect={(newStatus) => setPdfStatus(newStatus)}
+      onSelect={props.onSelect ?? ((newStatus) => setPdfStatus(newStatus))}
       options={PDFStatusOptions}
     />
   );
-}
-
-// static
-export function PDFStatusClient(props: StatusProps) {
-  return <Status {...props} options={PDFStatusOptions} />;
 }
