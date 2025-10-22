@@ -1,32 +1,34 @@
 import { Status } from "@/components/common/Status";
 import { StatusProps } from "@/components/common/Status";
 import { useState } from "react";
+import { ORDER_STATUS } from "../../types/order";
 
 const OrderStatusOptions = [
-  { value: 'placed', label: 'Order Placed', color: 'gray' as const },
-  { value: 'manufacturing', label: 'Order Manufacturing', color: 'brown' as const },
-  { value: 'confirmed', label: 'Order Confirmed', color: 'yellow' as const },
-  { value: 'delivering', label: 'Order Delivering', color: 'blue' as const },
-  { value: 'delivered', label: 'Order Delivered', color: 'green' as const },
-  { value: 'manufactured', label: 'Order Manufactured', color: 'purple' as const },
-  { value: 'rejected', label: 'Order Rejected', color: 'red' as const },
+  { value: 'ORDER_STATUS.PLACED', label: 'Order Placed', color: 'gray' as const },
+  { value: 'ORDER_STATUS.CONFIRMED', label: 'Order Confirmed', color: 'yellow' as const },
+  { value: 'ORDER_STATUS.MANUFACTURING', label: 'Order Manufacturing', color: 'brown' as const },
+  { value: 'ORDER_STATUS.DELIVERING', label: 'Order Delivering', color: 'blue' as const },
+  { value: 'ORDER_STATUS.DELIVERED', label: 'Order Delivered', color: 'green' as const },
+  { value: 'ORDER_STATUS.MANUFACTURED', label: 'Order Manufactured', color: 'purple' as const },
+  { value: 'ORDER_STATUS.REJECTED', label: 'Order Rejected', color: 'red' as const },
 ];
 
-// interactive
-export function OrderStatus(props: StatusProps) {
-    const [orderStatus, setOrderStatus] = useState(props.status ?? "placed");
+interface OrderStatusProps extends StatusProps {
+    interactive?: boolean;
+}
+
+export function OrderStatus({
+    status = ORDER_STATUS.PLACED,
+    ...props
+    }: OrderStatusProps) {
+    const [orderStatus, setOrderStatus] = useState(status);
 
     return (
         <Status
         {...props}
         status={orderStatus}
-        onSelect={(newStatus) => setOrderStatus(newStatus)}
-        options={OrderStatusOptions}
+        onSelect={props.onSelect ?? ((newStatus) => setOrderStatus(newStatus))}
+        options ={OrderStatusOptions}
         />
     );
-}
-
-// static
-export function OrderStatusClient(props: StatusProps) {
-    return <Status {...props} options={OrderStatusOptions} />;
 }
