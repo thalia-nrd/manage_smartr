@@ -1,4 +1,4 @@
-import { UserRoleType } from "@prisma/client";
+import { UserRoleType } from '@prisma/client';
 
 export type SignUpPayload = {
   email: string;
