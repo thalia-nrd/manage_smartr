@@ -18,7 +18,6 @@ export interface ProjectState {
   selectProject: (id: string) => void;
 }
 
-
 export const createProjectSlice: StateCreator<Store, [], [], ProjectState> = (
   set,
   get,
