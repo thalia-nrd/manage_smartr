@@ -82,10 +82,6 @@ const PdfUploadArea = ({
     onUpload(validFiles);
   };
 
-  const handleButtonClick = () => {
-    fileInputRef.current?.click();
-  };
-
   const isVertical = variant === 'vertical';
 
   return (
@@ -116,7 +112,7 @@ const PdfUploadArea = ({
         {!onlyDrag && (
           <div className={'flex flex-col gap-2 items-center w-full'}>
             <Button
-              onClick={handleButtonClick}
+              onClick={() => fileInputRef.current?.click()}
               size={'xl'}
               variant={'blue'}
               className="w-full"
