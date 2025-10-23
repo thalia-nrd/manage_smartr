@@ -11,7 +11,11 @@ export class PdfService {
    * @param file The PDF file to upload
    * @returns An object containing the signed URL
    */
-  async uploadPdf(file: PdfFile, orderId?: string, projectId?: string): Promise<{ url: string }> {
+  async uploadPdf(
+    file: PdfFile,
+    orderId?: string,
+    projectId?: string
+  ): Promise<{ url: string }> {
     if (file.mimetype !== 'application/pdf') {
       throw new Error('Only PDF files are allowed');
     }
@@ -37,8 +41,8 @@ export class PdfService {
         id: data!.id,
         ...(orderId ? { orderId } : {}),
         ...(projectId ? { projectId } : {}),
-        name: fileName,        
-      }
+        name: fileName,
+      },
     });
 
     // Create signed URL
