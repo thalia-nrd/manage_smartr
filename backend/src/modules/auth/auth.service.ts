@@ -2,52 +2,9 @@ import { env } from '../../config/env';
 import { supabase } from '../../config/supabase';
 import { prisma } from '../../infrastructure/database/prisma';
 import { AuthResponse, SignInPayload, SignUpPayload } from './auth.type';
+import jwt from 'jsonwebtoken';
 
 export class AuthService {
-  async signup({
-    email,
-    password,
-    name,
-    companyName,
-    role,
-  }: SignUpPayload): Promise<AuthResponse> {
-    // 1️⃣ Create user in Supabase Auth
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-    });
-    if (error) throw new Error(error.message);
-
-    const supabaseUser = data.user;
-    if (!supabaseUser) throw new Error('Failed to create Supabase user');
-
-    // 3️⃣ Create user register in Prisma
-    const user = await prisma.user.create({
-      data: {
-        id: supabaseUser.id, // Supabase ID
-        email,
-        name,
-        companyName,
-        role,
-      },
-    });
-
-    const token = data.session?.access_token || null;
-
-    return {
-      token: token || '',
-      user: {
-        id: user.id,
-        name: user.name || '',
-        email: user.email,
-        phoneNumber: user.phoneNumber || '',
-        address: user.address || '',
-        role: user.role,
-        companyName: user.companyName || '',
-      },
-    };
-  }
-
   async signin({ email, password }: SignInPayload): Promise<AuthResponse> {
     // 1️⃣ Signin via Supabase Auth
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -61,23 +18,32 @@ export class AuthService {
     const supabaseUser = data.user;
 
     // 2️⃣ Search user from Prisma
-    const user = await prisma.user.findUnique({
+    const dbUser = await prisma.user.findUnique({
       where: { id: supabaseUser.id },
     });
-    if (!user) throw new Error('User profile not found');
+    if (!dbUser) throw new Error('User profile not found');
 
     // 3️⃣ Get all values and map to AuthResponse
-    return {
-      token: data.session.access_token,
-      user: {
-        id: user.id,
-        name: user.name || '',
-        email: user.email,
-        phoneNumber: user.phoneNumber || '',
-        address: user.address || '',
-        role: user.role || '',
-        companyName: user.companyName || '',
+    const user = {
+      id: dbUser.id,
+      name: dbUser.name || '',
+      email: dbUser.email,
+      phoneNumber: dbUser.phoneNumber || '',
+      address: dbUser.address || '',
+      role: dbUser.role || '',
+      companyName: dbUser.companyName || '',
+    };
+    const token = jwt.sign(
+      {
+        id: dbUser.id,
+        userRole: dbUser.role,
       },
+      env.SUPABASE_JWT_SECRET,
+      { expiresIn: '1h' }
+    );
+    return {
+      token: token,
+      user: user,
     };
   }
 

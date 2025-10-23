@@ -21,6 +21,12 @@ enum UserRoleType {
   sales
 }
 
+enum UserStatusType {
+  active
+  onHold
+  inactive
+}
+
 model User {
   id           String   @id // same ID from Supabase Auth
   companyName  String?
@@ -29,6 +35,7 @@ model User {
   phoneNumber  String?
   address      String?
   role         UserRoleType
+  status       UserStatusType @default(active)
   createdAt    DateTime @default(now())
   
   projects     Project[]
@@ -41,7 +48,6 @@ model User {
 **/
 model Project {
   id           String   @id @default(uuid())
-  companyId    String
   userId       String
   name         String
   siteAddress  String?

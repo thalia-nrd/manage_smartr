@@ -5,7 +5,6 @@ import { authenticate } from './middlewares/authenticate';
 const router = Router();
 const authController = new AuthController();
 
-router.post('/signup', authController.signup.bind(authController));
 router.post('/signin', authController.signin.bind(authController));
 router.get('/me', authenticate, authController.me.bind(authController));
 router.post(
