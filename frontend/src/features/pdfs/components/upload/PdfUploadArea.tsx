@@ -103,7 +103,7 @@ const PdfUploadArea = ({
         {/* Drag & Drop Area */}
         <div className={`flex flex-col items-center min-w-40 gap-1`}>
           <h4 className="text-2xl font-extrabold">Drag & Drop</h4>
-          <PdfIcon size={'md'} color="blue" />
+          <PdfIcon size={'md'} />
         </div>
 
         {!onlyDrag && <p className="text-base font-light">or</p>}
