@@ -1,7 +1,7 @@
 'use client';
 
 import { ColorType } from '@/types/color';
-import { Chip } from '../ui/chip';
+import { ColorLabel } from '../ui/color-label';
 import {
   Select,
   SelectTrigger,
@@ -27,74 +27,55 @@ export function Status({
   color,
   size = 'md',
   outline = false,
-  flat = false,
   options,
   onSelect,
   disabled = false,
 }: StatusProps) {
   const selected = options?.find((option) => option.value === status);
-  const chipColor = selected?.color || color || 'gray';
+  const labelColor = selected?.color || color || 'gray';
 
-  const StatusChip = ({ children }: PropsWithChildren) => (
-    <Chip
-      color={chipColor}
+  const StatusColorLabel = ({ children }: PropsWithChildren) => (
+    <ColorLabel
+      color={labelColor}
       variant={outline ? 'outline' : 'default'}
       size={size === 'xs' ? 'sm' : 'md'}
-      className={
-        (flat
-          ? 'rounded-md shadow-none border-none'
-          : 'border-2 border-white shadow-sm rounded-full') +
-        ' max-w-full flex-shrink overflow-hidden text-ellipsis whitespace-nowrap text-base sm:text-sm'
-      }
     >
       {children}
-    </Chip>
+    </ColorLabel>
   );
 
   // interactive mode for admins
-  if (options && onSelect && !disabled) {
+  if (options && onSelect) {
     return (
       <Select value={status} onValueChange={onSelect} disabled={disabled}>
         <SelectTrigger className="bg-transparent w-fit p-0 min-w-0 rounded-full border-none shadow-none cursor-pointer focus-visible:border-none focus-visible:ring-0">
-          <StatusChip>
+          <StatusColorLabel>
             <SelectValue>{selected?.label ?? status}</SelectValue>
-          </StatusChip>
+          </StatusColorLabel>
         </SelectTrigger>
 
         <SelectContent>
-          <div className="flex flex-col gap-1 p-2">
-            {options?.map((option) => (
-              <SelectItem
-                key={option.value}
-                value={option.value}
-                className={
-                  'px-4 py-2 rounded-md font-bold cursor-pointer' +
-                  ` bg-${option.color || chipColor}-50 text-${option.color || chipColor}-500`
-                }
+          {options?.map((option) => (
+            <SelectItem
+              key={option.value}
+              value={option.value}
+              className="hover:[&_[data-slot=ColorLabel]]:outline hover:[&_[data-slot=ColorLabel]]:outline-3 hover:[&_[data-slot=ColorLabel]]:outline-white hover:[&_[data-slot=ColorLabel]]:shadow"
+            >
+              <ColorLabel
+                color={option.color || labelColor}
+                variant={outline ? 'outline' : 'default'}
+                size={size === 'xs' ? 'sm' : 'md'}
+                className="w-full"
               >
                 {option.label}
-              </SelectItem>
-            ))}
-          </div>
+              </ColorLabel>
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
     );
   }
 
   // view-only mode for clients
-  return (
-    <Chip
-      color={chipColor}
-      variant={outline ? 'outline' : 'default'}
-      size={size === 'xs' ? 'sm' : 'md'}
-      className={
-        (flat
-          ? 'rounded-md shadow-none border-none'
-          : 'border-2 border-white shadow-sm rounded-full') +
-        ' w-fit flex-shrink overflow-hidden text-ellipsis whitespace-nowrap text-base sm:text-sm'
-      }
-    >
-      {selected?.label ?? status}
-    </Chip>
-  );
+  return <StatusColorLabel>{selected?.label ?? status}</StatusColorLabel>;
 }

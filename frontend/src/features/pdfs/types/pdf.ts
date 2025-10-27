@@ -9,5 +9,6 @@ export const PDF_STATUS = {
   READY: 'Ready',
   EDIT_REQUESTED: 'Edit Requested',
   EDIT_COMPLETED: 'Edit Completed',
-  ORDERED: 'Ordered',
+  ORDER_PENDING: 'Order Pending',
+  ORDER_COMPLETED: 'Order Completed',
 };

@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { ColorType } from '@/types/color';
 import { Badge } from './Badge';
-import { Chip } from '../ui/chip';
+import { ColorLabel } from '../ui/color-label';
 
 export interface TabConfig {
   id: string;
@@ -37,7 +37,7 @@ export const TabBox = ({ tabs }: TabBoxProps) => {
                   : 'bg-transparent cursor-pointer'
               }`}
             >
-              <Chip
+              <ColorLabel
                 className={`relative px-4 py-2 w-full inline-flex items-center justify-center font-extrabold text-xl ${
                   !isActive && `opacity-50 bg-transparent`
                 }`}
@@ -50,7 +50,7 @@ export const TabBox = ({ tabs }: TabBoxProps) => {
                   count={tab.count}
                   className="absolute -top-2 -right-1"
                 />
-              </Chip>
+              </ColorLabel>
             </button>
           );
         })}

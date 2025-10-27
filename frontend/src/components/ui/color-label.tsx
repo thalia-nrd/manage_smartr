@@ -5,7 +5,7 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { ColorType } from '@/types/color';
 
-function Chip({
+function ColorLabel({
   className,
   variant = 'default',
   color = 'primary',
@@ -51,18 +51,18 @@ function Chip({
 
   return (
     <div
-      data-slot="chip"
+      data-slot="ColorLabel"
       className={cn(
         'inline-flex items-center justify-center bg-border shrink-0 px-4 py-1 font-bold',
         colorClass,
         variantClass,
         sizeClass,
         roundedClass,
-        className,
+        className
       )}
       {...props}
     />
   );
 }
 
-export { Chip };
+export { ColorLabel };

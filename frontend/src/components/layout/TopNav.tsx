@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Logo } from '../common/Logo';
-import { Chip } from '../ui/chip';
+import { ColorLabel } from '../ui/color-label';
 import ProjectSelect from '@/features/projects/components/ProjectSelect';
 import { useStore } from '@/store';
 import Link from 'next/link';
@@ -24,14 +24,14 @@ const TopNav = () => {
         </span>
 
         {selectedProject && (
-          <Chip
+          <ColorLabel
             className="text-sm py-1.5 px-6"
             color="white"
             variant="default"
             size="md"
           >
             {selectedProject.clientName}
-          </Chip>
+          </ColorLabel>
         )}
 
         <ProjectSelect />

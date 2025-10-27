@@ -3,50 +3,51 @@ import { StatusProps } from '@/components/common/Status';
 import { useState } from 'react';
 import { ORDER_STATUS } from '../../types/order';
 
-const OrderStatusOptions = [
+const orderStatusOptions: StatusProps['options'] = [
   {
-    value: 'ORDER_STATUS.PLACED',
+    value: ORDER_STATUS.PLACED,
     label: 'Order Placed',
-    color: 'gray' as const,
+    color: 'gray',
   },
   {
-    value: 'ORDER_STATUS.CONFIRMED',
+    value: ORDER_STATUS.CONFIRMED,
     label: 'Order Confirmed',
-    color: 'yellow' as const,
+    color: 'yellow',
   },
   {
-    value: 'ORDER_STATUS.MANUFACTURING',
+    value: ORDER_STATUS.MANUFACTURING,
     label: 'Order Manufacturing',
-    color: 'brown' as const,
+    color: 'brown',
   },
   {
-    value: 'ORDER_STATUS.DELIVERING',
+    value: ORDER_STATUS.DELIVERING,
     label: 'Order Delivering',
-    color: 'blue' as const,
+    color: 'blue',
   },
   {
-    value: 'ORDER_STATUS.DELIVERED',
+    value: ORDER_STATUS.DELIVERED,
     label: 'Order Delivered',
-    color: 'green' as const,
+    color: 'green',
   },
   {
-    value: 'ORDER_STATUS.MANUFACTURED',
+    value: ORDER_STATUS.MANUFACTURED,
     label: 'Order Manufactured',
-    color: 'purple' as const,
+    color: 'purple',
   },
   {
-    value: 'ORDER_STATUS.REJECTED',
+    value: ORDER_STATUS.REJECTED,
     label: 'Order Rejected',
-    color: 'red' as const,
+    color: 'red',
   },
 ];
 
 interface OrderStatusProps extends StatusProps {
-  interactive?: boolean;
+  isEditable?: boolean;
 }
 
 export function OrderStatus({
   status = ORDER_STATUS.PLACED,
+  isEditable = false,
   ...props
 }: OrderStatusProps) {
   const [orderStatus, setOrderStatus] = useState(status);
@@ -55,8 +56,19 @@ export function OrderStatus({
     <Status
       {...props}
       status={orderStatus}
-      onSelect={props.onSelect ?? ((newStatus) => setOrderStatus(newStatus))}
-      options={OrderStatusOptions}
+      color={
+        orderStatusOptions?.find((option) => option.value === orderStatus)
+          ?.color ?? 'gray'
+      }
+      onSelect={
+        isEditable
+          ? (newStatus) => {
+              setOrderStatus(newStatus);
+              props.onSelect?.(newStatus);
+            }
+          : undefined
+      }
+      options={isEditable ? orderStatusOptions : undefined}
     />
   );
 }
