@@ -37,16 +37,15 @@ const PdfUploadInfo = ({
 
   return (
     <>
-      <div className="flex items-center justify-between gap-4 px-6 py-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-        <div className="flex flex-col">
+      <div className="flex items-center gap-6 sm:gap-3 px-4 sm:px-6 py-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+        <div className="flex-1 min-w-0">
           <PdfInfoLine
             fileName={fileName}
             status={status}
             progress={progress}
           />
         </div>
-
-        <div className="inline-flex flex-wrap items-center gap-4">
+        <div className="flex items-center sm:flex-col flex-shrink-0">
           <div
             className={
               status === 'success' && previewMode ? 'cursor-pointer' : ''
@@ -60,7 +59,12 @@ const PdfUploadInfo = ({
               onPreviewClick={previewMode ? handleStatusClick : undefined}
             />
           </div>
-          <Button onClick={onDelete} variant={'ghost'} aria-label="Delete file">
+          <Button
+            onClick={onDelete}
+            variant={'ghost'}
+            aria-label="Delete file"
+            className="flex-shrink-0"
+          >
             <Trash2 className="w-5 h-5" />
           </Button>
         </div>
