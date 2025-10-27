@@ -45,7 +45,9 @@ const StatusBadge = ({
       );
     case 'uploading':
       return (
-        <span className="text-sm font-medium text-blue-500">{progress}%</span>
+        <span className="text-sm font-medium text-blue-500 px-6">
+          {progress}%
+        </span>
       );
     default:
       return null;

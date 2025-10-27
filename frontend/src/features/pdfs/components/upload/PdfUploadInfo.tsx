@@ -59,14 +59,16 @@ const PdfUploadInfo = ({
               onPreviewClick={previewMode ? handleStatusClick : undefined}
             />
           </div>
-          <Button
-            onClick={onDelete}
-            variant={'ghost'}
-            aria-label="Delete file"
-            className="flex-shrink-0"
-          >
-            <Trash2 className="w-5 h-5" />
-          </Button>
+          {status !== 'uploading' && (
+            <Button
+              onClick={onDelete}
+              variant={'ghost'}
+              aria-label="Delete file"
+              className="flex-shrink-0"
+            >
+              <Trash2 className="w-5 h-5" />
+            </Button>
+          )}
         </div>
       </div>
       {/* TODO:implement PdfViewerDialog component
