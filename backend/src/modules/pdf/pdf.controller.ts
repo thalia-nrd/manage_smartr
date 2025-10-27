@@ -8,7 +8,7 @@ export class PdfController {
   async upload(req: Request, res: Response) {
     try {
       const file = req.file;
-      const { orderId, projectId } = req.body;
+      const { projectId } = req.params;
       if (!file) return res.status(400).json({ message: 'No file uploaded' });
 
       const pdfFile: PdfFile = {
@@ -17,7 +17,7 @@ export class PdfController {
         mimetype: file.mimetype,
       };
 
-      const result = await pdfService.uploadPdf(pdfFile, orderId, projectId);
+      const result = await pdfService.uploadPdf(pdfFile, projectId);
       res.json({ message: 'PDF uploaded', url: result.url });
     } catch (err) {
       res.status(500).json({ error: (err as Error).message });
