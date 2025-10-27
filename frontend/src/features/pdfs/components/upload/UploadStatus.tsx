@@ -20,7 +20,7 @@ const StatusBadge = ({
           variant={'none'}
           onClick={onPreviewClick}
           disabled={!onPreviewClick}
-          className="flex items-center gap-2 text-green-600 hover:text-green-700 disabled:cursor-default group"
+          className="flex items-center gap-2 text-green-600 hover:text-green-700 disabled:cursor-default group px-0 has-[>svg]:px-0"
         >
           <CheckCircle2 className="w-5 h-5" />
           <span className="text-sm font-medium underline decoration-green-600/50 group-hover:decoration-green-700 underline-offset-2">
