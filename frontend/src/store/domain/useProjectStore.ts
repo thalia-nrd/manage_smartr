@@ -4,7 +4,11 @@ import { Store } from '../index';
 // TODO: REPLACE DUMMY TYPE & FETCH FUNCTION
 type ProjectType = any;
 const fetchProjects = async () => {
-  return [];
+  return [
+    { id: '1', name: 'Project Alpha', clientName: 'Client A' },
+    { id: '2', name: 'Project Beta', clientName: 'Client B' },
+    { id: '3', name: 'Project Gamma', clientName: 'Client C' },
+  ];
 };
 
 export interface ProjectState {
