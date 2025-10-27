@@ -6,12 +6,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useStore } from '@/store';
-import React, { useEffect } from 'react';
+import React, { PropsWithChildren, useEffect } from 'react';
 import { cn } from '@/lib/utils';
+import { ColorLabel } from '@/components/ui/color-label';
 
 const ProjectSelect = () => {
   const { projects, selectedProject, fetchAll, selectProject } = useStore(
-    (state) => state.project,
+    (state) => state.project
   );
 
   useEffect(() => {
@@ -26,14 +27,29 @@ const ProjectSelect = () => {
       >
         <SelectTrigger
           className={cn(
-            'w-fit px-3 min-w-0 rounded-full border-none shadow-none focus-visible:ring-0 cursor-pointer',
-            selectedProject && 'bg-transparent',
+            'gap-4 w-fit p-0 min-w-0 rounded-full border-none shadow-none focus-visible:ring-0 cursor-pointer',
+            selectedProject && 'bg-transparent'
           )}
         >
-          {!selectedProject && (
+          {selectedProject ? (
+            <>
+              <span className="font-extrabold text-xl text-primary">
+                {selectedProject?.name}
+              </span>
+
+              <ColorLabel
+                className="text-sm"
+                color="white"
+                variant="default"
+                size="md"
+              >
+                {selectedProject.clientName}
+              </ColorLabel>
+            </>
+          ) : (
             <SelectValue
               placeholder="Select a project"
-              className="bg-transparent px-2 min-w-0 rounded-full border-none shadow-none cursor-pointer focus-visible:ring-0"
+              className="bg-transparent min-w-0 rounded-full border-none shadow-none cursor-pointer focus-visible:ring-0"
             />
           )}
         </SelectTrigger>
@@ -43,7 +59,7 @@ const ProjectSelect = () => {
             <SelectItem
               key={project.id}
               value={project.id}
-              className="cursor-pointer py-2 border-b last:border-b-0"
+              className="cursor-pointer border-b last:border-b-0"
             >
               <div className="flex flex-col">
                 <span className="text-sm font-semibold">{project.name}</span>

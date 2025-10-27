@@ -1,4 +1,5 @@
 import Sidebar from '@/components/layout/Sidebar';
+import TopNav from '@/components/layout/TopNav';
 import {
   BriefcaseBusinessIcon,
   HomeIcon,
@@ -38,9 +39,12 @@ const adminMenu = [
 
 const AdminLayout = ({ children }: PropsWithChildren) => {
   return (
-    <div>
-      <Sidebar items={adminMenu} />
-      {children}
+    <div className="px-12 py-8 space-y-8">
+      <TopNav />
+      <div className="flex gap-12">
+        <Sidebar items={adminMenu} />
+        <div className="w-full px-8">{children}</div>
+      </div>
     </div>
   );
 };

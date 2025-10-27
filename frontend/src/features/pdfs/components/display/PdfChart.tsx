@@ -55,7 +55,7 @@ const PdfChart = ({ darkMode = false }: PdfChartProps) => {
   }, []);
 
   return (
-    <div className="flex items-center gap-8 pb-12">
+    <div className="flex items-center gap-14 pb-12">
       <div className="relative w-full flex items-center gap-4">
         {/* Bars */}
         <PdfChartBar
@@ -125,7 +125,7 @@ const PdfChartBar = ({
   return (
     <div
       className={cn(
-        'min-w-22 flex flex-col items-start gap-1 h-20 justify-center overflow-hidden',
+        'min-w-22 flex flex-col items-start gap-1 h-18 justify-center overflow-hidden',
         className
       )}
       style={{ width: barWidth }}
@@ -163,7 +163,7 @@ const PdfChartCurve = () => {
   return (
     <div className="flex gap-4">
       <svg
-        className="absolute top-[100%] left-0 w-[68%] h-20 -z-10"
+        className="absolute top-[100%] left-0 w-[68%] h-18 -z-10"
         viewBox="0 0 100 20"
         preserveAspectRatio="xMinYMin meet"
       >

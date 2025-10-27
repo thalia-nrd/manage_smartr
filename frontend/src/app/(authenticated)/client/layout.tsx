@@ -1,4 +1,5 @@
 import Sidebar from '@/components/layout/Sidebar';
+import TopNav from '@/components/layout/TopNav';
 import { CopyIcon, HomeIcon, ReceiptTextIcon, TruckIcon } from 'lucide-react';
 import { PropsWithChildren } from 'react';
 
@@ -27,9 +28,12 @@ const clientMenu = [
 
 const ClientLayout = ({ children }: PropsWithChildren) => {
   return (
-    <div>
-      <Sidebar items={clientMenu} />
-      {children}
+    <div className="px-12 py-8 space-y-8">
+      <TopNav />
+      <div className="flex gap-12">
+        <Sidebar items={clientMenu} />
+        <div className="w-full px-8">{children}</div>
+      </div>
     </div>
   );
 };

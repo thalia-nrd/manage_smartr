@@ -12,14 +12,15 @@ interface SidebarProps {
     icon: React.ReactNode;
     href: string;
   }[];
+  className?: string;
 }
 
-const Sidebar = ({ items }: SidebarProps) => {
+const Sidebar = ({ items, className }: SidebarProps) => {
   const pathname = usePathname();
   const active = items.find((item) => item.href === pathname)?.href;
 
   return (
-    <div className="flex flex-col gap-2 relative w-52 p-2">
+    <div className={cn('flex flex-col gap-2 relative w-52', className)}>
       {items.map((item) => (
         <Button
           variant="none"

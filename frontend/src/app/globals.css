@@ -139,6 +139,7 @@
     font-family: var(--font-sans);
     background: linear-gradient(-180deg, #f8f8f8 0%, #e6e9ef 100%);
     color: var(--color-primary);
+    letter-spacing: -0.02em;
     @apply text-foreground;
   }
 
