@@ -2,9 +2,7 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import dynamic from "next/dynamic";
-
-const { Document, Page, pdfjs } = await import("react-pdf");
+import { Document, Page, pdfjs } from "react-pdf";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
