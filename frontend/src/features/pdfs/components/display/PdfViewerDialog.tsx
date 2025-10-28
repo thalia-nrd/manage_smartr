@@ -56,23 +56,23 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
         </div>
 
         {buttons || (
-          <div className="flex gap-6 mt-4">
+          <div className="flex items-center gap-6 mt-4">
             <DialogClose asChild>
-              <Button variant="ghost">Close</Button>
+              <Button variant="ghost" size="xl">Close</Button>
             </DialogClose>
 
-            <Button variant="outline" className="flex-1">
+            <Button variant="outline" size="xl" className="flex-1">
               <EditIcon className="mr-2 h-4 w-4" />
               Edit Request
             </Button>
 
-            <Button variant="default" className="flex-1">
+            <Button variant="default" className="flex-1" size="xl">
               + Add to Next Delivery
             </Button>
           </div>
         )}
       </DialogContent>
-    </Dialog>
+    </Dialog >
   );
 };
 

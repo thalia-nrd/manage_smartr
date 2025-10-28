@@ -85,7 +85,7 @@ const PdfViewer = React.forwardRef<HTMLDivElement, PdfViewerProps>(
             <Button
               onClick={zoomOut}
               variant="outline"
-              size="sm"
+              size="md"
               aria-label="Zoom out"
             >
               − Zoom
@@ -93,7 +93,7 @@ const PdfViewer = React.forwardRef<HTMLDivElement, PdfViewerProps>(
             <Button
               onClick={zoomIn}
               variant="outline"
-              size="sm"
+              size="md"
               aria-label="Zoom in"
             >
               + Zoom
@@ -101,7 +101,7 @@ const PdfViewer = React.forwardRef<HTMLDivElement, PdfViewerProps>(
             <Button
               onClick={fitToWidth}
               variant="outline"
-              size="sm"
+              size="md"
               aria-label="Fit to width"
             >
               Fit Width
@@ -152,7 +152,7 @@ const PdfViewer = React.forwardRef<HTMLDivElement, PdfViewerProps>(
             onClick={goToPrevPage}
             disabled={pageNumber <= 1}
             variant="outline"
-            size="sm"
+            size="md"
             aria-label="Previous page"
           >
             Prev
@@ -161,7 +161,7 @@ const PdfViewer = React.forwardRef<HTMLDivElement, PdfViewerProps>(
             onClick={goToNextPage}
             disabled={numPages ? pageNumber >= numPages : true}
             variant="outline"
-            size="sm"
+            size="md"
             aria-label="Next page"
           >
             Next
