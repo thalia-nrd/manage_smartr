@@ -24,22 +24,26 @@ interface PdfViewerDialogProps {
   children?: React.ReactNode;
 }
 
-const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({ file, name, buttons, children }) => {
+const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
+  file,
+  name,
+  buttons,
+  children,
+}) => {
   const pdfFile = file || '/dummy.pdf';
   // todo: replace the dummy URL with real PDF from backend
 
   const displayName =
     name ||
-    (file instanceof File ? file.name : pdfFile.toString().split('/').pop() || 'PDF Viewer');
+    (file instanceof File
+      ? file.name
+      : pdfFile.toString().split('/').pop() || 'PDF Viewer');
 
   return (
     <Dialog>
       <DialogTrigger asChild>
-        {children || (
-          <Button variant="outline">Open PDF Viewer</Button>
-        )}
+        {children || <Button variant="outline">Open PDF Viewer</Button>}
       </DialogTrigger>
-
 
       <DialogContent className="max-w-6xl w-full max-h-[80vh] overflow-auto p-6 flex flex-col gap-4 bg-white justify-self-center rounded-xl">
         <div className="flex justify-between items-center">
