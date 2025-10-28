@@ -1,0 +1,79 @@
+'use client';
+
+import React from 'react';
+import dynamic from 'next/dynamic';
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { EditIcon } from 'lucide-react';
+
+// lazy load
+const PdfViewer = dynamic(() => import('./PdfViewer'), {
+  ssr: false,
+  loading: () => <p className="text-center py-6">Loading PDF viewer...</p>,
+});
+
+interface PdfViewerDialogProps {
+  file?: File | string;
+  name?: string;
+  buttons?: React.ReactNode;
+  children?: React.ReactNode;
+}
+
+const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
+  file,
+  name,
+  buttons,
+  children,
+}) => {
+  const pdfFile = file || '/dummy.pdf';
+  // todo: replace the dummy URL with real PDF from backend
+
+  const displayName =
+    name ||
+    (file instanceof File
+      ? file.name
+      : pdfFile.toString().split('/').pop() || 'PDF Viewer');
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        {children || <Button variant="outline">Open PDF Viewer</Button>}
+      </DialogTrigger>
+
+      <DialogContent className="max-w-6xl w-full max-h-[80vh] overflow-auto p-6 flex flex-col gap-4 bg-white justify-self-center rounded-xl">
+        <div className="flex justify-between items-center">
+          <h2 className="text-lg font-semibold">{displayName}</h2>
+          <DialogClose />
+        </div>
+
+        <div className="bg-gray-50 rounded-xl flex-1 overflow-auto py-4">
+          <PdfViewer file={pdfFile} />
+        </div>
+
+        {buttons || (
+          <div className="flex items-center gap-6 mt-4">
+            <DialogClose asChild>
+              <Button variant="ghost" size="xl">Close</Button>
+            </DialogClose>
+
+            <Button variant="outline" size="xl" className="flex-1">
+              <EditIcon className="mr-2 h-4 w-4" />
+              Edit Request
+            </Button>
+
+            <Button variant="default" className="flex-1" size="xl">
+              + Add to Next Delivery
+            </Button>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog >
+  );
+};
+
+export default PdfViewerDialog;
