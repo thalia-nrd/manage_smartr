@@ -37,5 +37,11 @@ router.delete(
   authorize(UserRoleType.admin),
   clientController.delete.bind(clientController)
 );
+router.put(
+  '/status/:clientId',
+  authenticate,
+  authorize(UserRoleType.sales),
+  clientController.updateStatus.bind(clientController)
+);
 
 export { router as clientRouter };

@@ -52,6 +52,16 @@ export class ClientController {
     }
   }
 
+  async updateStatus(req: Request, res: Response) {
+    try {
+      const clientId = req.params.clientId;
+      const updated = await clientService.updateClient(clientId, { status: req.body.status });
+      res.status(200).json(updated);
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
+    }
+  }
+
   async delete(req: Request, res: Response) {
     try {
       const clientId = req.params.clientId;

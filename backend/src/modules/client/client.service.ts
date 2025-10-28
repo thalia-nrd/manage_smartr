@@ -1,6 +1,6 @@
 import { supabase } from '../../config/supabase';
 import { prisma } from '../../infrastructure/database/prisma';
-import { CreateClientPayload, CreateClientResponse } from './client.type';
+import { ClientPayload, ClientResponse } from './client.type';
 
 export class ClientService {
   async createClient({
@@ -11,7 +11,7 @@ export class ClientService {
     role,
     address,
     phoneNumber,
-  }: CreateClientPayload): Promise<CreateClientResponse> {
+  }: ClientPayload): Promise<ClientResponse> {
     const { data, error } = await supabase.auth.signUp({ email, password });
     if (error) throw new Error(error.message);
 
@@ -42,7 +42,7 @@ export class ClientService {
     };
   }
 
-  async getAllClients(): Promise<CreateClientResponse[]> {
+  async getAllClients(): Promise<ClientResponse[]> {
     const clients = await prisma.user.findMany({
       where: { role: 'client' },
       include: {
@@ -66,7 +66,7 @@ export class ClientService {
     }));
   }
 
-  async getClientById(clientId: string): Promise<CreateClientResponse | null> {
+  async getClientById(clientId: string): Promise<ClientResponse | null> {
     const client = await prisma.user.findUnique({
       where: { id: clientId },
     });
@@ -86,8 +86,8 @@ export class ClientService {
 
   async updateClient(
     clientId: string,
-    data: Partial<CreateClientPayload>
-  ): Promise<CreateClientResponse> {
+    data: Partial<ClientPayload>
+  ): Promise<ClientResponse> {
     const updated = await prisma.user.update({
       where: { id: clientId },
       data,
