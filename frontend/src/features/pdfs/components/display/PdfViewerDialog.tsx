@@ -25,7 +25,7 @@ interface PdfViewerDialogProps {
 }
 
 const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({ file, name, buttons, children }) => {
-  const pdfFile = file || 'https://example.com/dummy.pdf';
+  const pdfFile = file || '/dummy.pdf';
   // todo: replace the dummy URL with real PDF from backend
 
   const displayName =
@@ -35,7 +35,9 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({ file, name, buttons, 
   return (
     <Dialog>
       <DialogTrigger asChild>
-        {children} {/* todo: implement future trigger for the dialog => has to be a single element*/}
+        {children || (
+          <Button variant="outline">Open PDF Viewer</Button>
+        )}
       </DialogTrigger>
 
 
