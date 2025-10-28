@@ -1,8 +1,10 @@
 import { Request, Response } from 'express';
 import { PdfService } from './pdf.service';
 import { PdfFile } from './pdf.type';
+import { ProjectService } from '../project/project.service';
 
 const pdfService = new PdfService();
+const projectService = new ProjectService();
 
 export class PdfController {
   async upload(req: Request, res: Response) {
@@ -17,9 +19,43 @@ export class PdfController {
         mimetype: file.mimetype,
       };
 
-      const result = await pdfService.uploadPdf(pdfFile, projectId);
-      res.json({ message: 'PDF uploaded', url: result.url });
+      const pdfResult = await pdfService.uploadPdf(pdfFile);
+      await projectService.registerPdf(projectId, pdfResult.id, pdfResult.fileName);
+      res.json({ message: 'PDF uploaded', ...pdfResult });
     } catch (err) {
+      await pdfService.deletePdfByStorage((req.file as Express.Multer.File).originalname);
+      res.status(500).json({ error: (err as Error).message });
+    }
+  }
+
+  async get(req: Request, res: Response) {
+    try {
+      const { id } = req.params;
+      const project = await pdfService.get(id);
+      res.json(project);
+    } catch (err) {
+      res.status(404).json({ error: (err as Error).message });
+    }
+  }
+
+  async getAll(req: Request, res: Response) {
+    try {
+      const { projectId } = req.params;
+      const project = await pdfService.getAllByProject(projectId);
+      res.json(project);
+    } catch (err) {
+      res.status(404).json({ error: (err as Error).message });
+    }
+  }
+
+  async delete(req: Request, res: Response) {
+    try {
+      const { id } = req.params;
+
+      await pdfService.deletePdf(id);
+      res.json({ message: 'PDF uploaded'});
+    } catch (err) {
+      await pdfService.deletePdfByStorage((req.file as Express.Multer.File).originalname);
       res.status(500).json({ error: (err as Error).message });
     }
   }

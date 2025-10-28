@@ -10,11 +10,31 @@ const upload = multer({ storage: multer.memoryStorage() });
 const controller = new PdfController();
 
 router.post(
-  '/project/:projectId/upload',
+  '/:projectId/upload',
   authenticate,
   authorize(UserRoleType.admin),
   upload.single('file'),
   controller.upload.bind(controller)
+);
+router.get(
+  '/:projectId/',
+  authenticate,
+  authorize(UserRoleType.admin),
+  controller.getAll.bind(controller)
+);
+
+router.get(
+  '/:projectId/:id',
+  authenticate,
+  authorize(UserRoleType.admin),
+  controller.get.bind(controller)
+);
+
+router.delete(
+  '/:projectId/:id',
+  authenticate,
+  authorize(UserRoleType.admin),
+  controller.delete.bind(controller)
 );
 
 export { router as pdfRouter };

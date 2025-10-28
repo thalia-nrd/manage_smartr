@@ -1,3 +1,4 @@
+import { PdfDocument } from '@prisma/client';
 import { supabase } from '../../config/supabase';
 import { prisma } from '../../infrastructure/database/prisma';
 import { PdfFile } from './pdf.type';
@@ -7,16 +8,120 @@ export class PdfService {
   private readonly signedUrlExpiry = 60; // seconds
 
   /**
+   * Retrieves a PDF document by its ID.
+   * @param id - PDF Document ID
+   * @returns 
+   */
+  async get(id: string) {
+    const pdfDocument = prisma.pdfDocument.findUnique({
+      where: { id },
+    });
+
+    return {
+      ...pdfDocument,
+      url: await this._generateSignedUrl((await pdfDocument)?.name || ''),
+    }
+  }
+
+  /**
+   * Retrieves all PDFs associated with a specific project.
+   * For each unique pdfNumber, only the latest approved version is returned.
+   * If no approved version exists for a pdfNumber, the original version is returned.
+   * 
+   * @param projectId - The ID of the project to fetch PDFs for.
+   * @returns An array of PdfDocument objects.
+   */
+  async getAllByProject(projectId?: string) {
+    if (!projectId) return { ready: [], request: [], changed: [], ordered: [] };
+
+    // 1️⃣ Fetch all PDFs with their relations
+    const pdfs = await prisma.pdfDocument.findMany({
+      where: { projectId },
+      include: {
+        editRequests: { select: { status: true, previousPdfDocumentId: true, nextPdfDocumentId: true } },
+        nextRequests: { select: { status: true, previousPdfDocumentId: true, nextPdfDocumentId: true } },
+        order: { select: { id: true, status: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    // 2️⃣ Group PDFs by pdfNumber
+    const grouped = pdfs.reduce((acc, pdf) => {
+      if (!acc[pdf.pdfNumber]) acc[pdf.pdfNumber] = [];
+      acc[pdf.pdfNumber].push(pdf);
+      return acc;
+    }, {} as Record<string, typeof pdfs>);
+
+    // 3️⃣ Prepare result categories
+    const result = {
+      ready: [] as PdfDocument[],
+      request: [] as PdfDocument[],
+      changed: [] as PdfDocument[],
+      ordered: [] as PdfDocument[],
+    };
+
+    // 4️⃣ Evaluate each pdfNumber group
+    for (const group of Object.values(grouped)) {
+      // Sort oldest → newest for backtracking logic
+      group.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+
+      // Merge statuses across all EditRequests
+      const allStatuses = group.flatMap(pdf => [
+        ...pdf.editRequests.map(r => r.status),
+        ...pdf.nextRequests.map(r => r.status),
+      ]);
+
+      // Find the most recent approved PDF
+      const lastApproved = [...group]
+        .reverse()
+        .find(pdf =>
+          pdf.editRequests.some(r => r.status === 'approved') ||
+          pdf.nextRequests.some(r => r.status === 'approved')
+        );
+
+      // Determine the latest PDF (newest one)
+      const latest = group[group.length - 1];
+
+      const hasRequested = allStatuses.includes('requested');
+      const hasChanged = allStatuses.includes('changed');
+      const hasOrder = !!latest.order;
+
+      // 🧠 Classification priority (mutually exclusive)
+      if (hasOrder) {
+        result.ordered.push(latest);
+      } else if (hasChanged) {
+        result.changed.push(latest);
+      } else if (hasRequested) {
+        result.request.push(latest);
+      } else {
+        // 🧩 READY CASE
+        // If everything was denied → fallback to the most recent approved version or the original
+        const onlyDenied = allStatuses.length > 0 && allStatuses.every(s => s === 'denied');
+
+        if (onlyDenied) {
+          // Use last approved if it exists, otherwise the first original version
+          result.ready.push(lastApproved ?? group[0]);
+        } else {
+          // Normal ready case (no EditRequest or all approved)
+          result.ready.push(lastApproved ?? latest);
+        }
+      }
+    }
+
+    return result;
+  }
+
+  /**
    * Uploads a PDF file to Supabase storage and returns a signed URL.
    */
-  async uploadPdf(file: PdfFile, projectId: string): Promise<{ url: string }> {
+  async uploadPdf(file: PdfFile): Promise<{ id: string, fileName: string, url: string }> {
     if (file.mimetype !== 'application/pdf') {
       throw new Error('Only PDF files are allowed');
     }
 
-    const fileName = `${Date.now()}_${file.originalName}`;
+    const fileName = `${file.originalName.replace(/\s+/g, '_')}_${Date.now()}.pdf`;
 
-    // 1️⃣ Upload PDF to Supabase Storage
+    // Upload PDF to Supabase Storage
     const { data, error: uploadError } = await supabase.storage
       .from(this.bucketName)
       .upload(fileName, file.buffer, {
@@ -29,28 +134,33 @@ export class PdfService {
       throw new Error(`Failed to upload PDF: ${uploadError.message}`);
     }
 
-    try {
-      // 2️⃣ Register PDF in the database
-      await prisma.pdfDocument.create({
-        data: {
-          id: data!.id,
-          projectId,
-          name: fileName,
-        },
-      });
+    // Signed URL
+    const url = await this._generateSignedUrl(fileName);
 
-      // 3️⃣ Signed URL
-      const url = await this._generateSignedUrl(fileName);
-
-      return { url };
-    } catch (err) {
-      // ⚠️ Delete file from supabase if any error occurs.
-      await this.deletePdf(fileName);
-      throw err;
-    }
+    return { id: data.id, fileName, url };
   }
 
-  async deletePdf(fileName: string): Promise<void> {
+  async deletePdf(id: string): Promise<void> {
+    const pdf = await prisma.pdfDocument.findUnique({
+      where: { id },
+    });
+
+    if (!pdf) {
+      throw new Error('PDF not found');
+    }
+
+    await prisma.pdfDocument.delete({
+      where: { id },
+    });
+
+    await this.deletePdfByStorage(pdf.name);
+  }
+
+  /**
+   * Delete File from supabase storage
+   * @param fileName 
+   */
+  async deletePdfByStorage(fileName: string): Promise<void> {
     const { error } = await supabase.storage
       .from(this.bucketName)
       .remove([fileName]);

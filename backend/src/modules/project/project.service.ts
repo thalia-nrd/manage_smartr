@@ -66,6 +66,16 @@ export class ProjectService {
     });
   }
 
+  async registerPdf(projectId:string, pdfId: string, fileName: string) {
+    return prisma.pdfDocument.create({
+      data: {
+        id: pdfId,
+        projectId,
+        name: fileName,
+      },
+    });
+  }
+
   async delete(projectId: string) {
     const project = await prisma.project.findUnique({
       where: { id: projectId },
