@@ -63,7 +63,7 @@ export const PdfListContext = () => {
             <div className="flex flex-col bg-white border-2 border-gray-50 pl-6 px-2 py-2 rounded-md shadow-md w-fit">
                 {pdfsSampleData.map((pdf, index) => (
                     <div key={index} className="flex flex-row justify-between gap-3 items-center my-2">
-                        <PdfIcon size="sm"/>
+                        <PdfIcon size="sm" className="text-red-500"/>
                         <p className="text-sm text-gray-700">{pdf.name}</p>
                         {pdf.size && <p className="text-sm text-gray-500">{pdf.size} MB</p>}
                         
