@@ -1,7 +1,10 @@
 'use client';
 
 import React from "react";
-import { Document, Page, pdfjs } from "react-pdf";
+import { Button } from "@/components/ui/button";
+import dynamic from "next/dynamic";
+
+const { Document, Page, pdfjs } = await import("react-pdf");
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
@@ -14,14 +17,28 @@ interface PdfViewerProps {
   showControls?: boolean;
 }
 
-const PdfViewer: React.FC<PdfViewerProps> = ({
-  file,
-  initialScale = 1.0,
-  showControls = true,
-}) => {
+const PdfViewer = React.forwardRef<HTMLDivElement, PdfViewerProps>(
+  ({ file, initialScale = 1.0, showControls = true }, ref) => {
   const [numPages, setNumPages] = React.useState<number | null>(null);
   const [pageNumber, setPageNumber] = React.useState(1);
   const [scale, setScale] = React.useState(initialScale);
+  const [isVisible, setIsVisible] = React.useState(false);
+
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting) {
+            setIsVisible(true);
+            observer.disconnect();
+          }
+        },
+        { threshold: 0.1 }
+      );
+      if (containerRef.current) observer.observe(containerRef.current);
+      return () => observer.disconnect();
+    }, []);
 
   const pdfSource = React.useMemo(() => {
     if (typeof file === "string") return file;
@@ -41,54 +58,102 @@ const PdfViewer: React.FC<PdfViewerProps> = ({
   const zoomOut = () => setScale((prev) => Math.max(prev - 0.2, 0.2));
   const fitToWidth = () => setScale(1.0);
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.key === "ArrowRight") goToNextPage();
+      if (e.key === "ArrowLeft") goToPrevPage();
+      if (e.key === "+") zoomIn();
+      if (e.key === "-") zoomOut();
+    };
+
   return (
-    <div className="flex flex-col items-center w-full">
-      {showControls && (
-        <div className="flex flex-wrap gap-2 mb-4 justify-center">
-          <button onClick={zoomOut} className="px-3 py-1 border rounded text-sm">
-            - Zoom
-          </button>
-          <button onClick={zoomIn} className="px-3 py-1 border rounded text-sm">
-            + Zoom
-          </button>
-          <button onClick={fitToWidth} className="px-3 py-1 border rounded text-sm">
-            Fit Width
-          </button>
-        </div>
-      )}
-
-      <Document
-        file={pdfSource}
-        onLoadSuccess={onDocumentLoadSuccess}
-        onLoadError={(error) => console.error("PDF load error:", error)}
+      <div
+        ref={(el) => {
+          containerRef.current = el;
+          if (typeof ref === "function") ref(el);
+          else if (ref) ref.current = el;
+        }}
+        className="flex flex-col items-center w-full focus:outline-none"
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+        aria-label="PDF viewer"
+        role="region"
       >
-        <Page pageNumber={pageNumber} scale={scale} />
-      </Document>
+        {showControls && (
+          <div
+            className="flex flex-wrap gap-2 mb-4 justify-center"
+            role="toolbar"
+            aria-label="PDF zoom controls"
+          >
+            <Button onClick={zoomOut} variant="outline" size="sm" aria-label="Zoom out">
+              − Zoom
+            </Button>
+            <Button onClick={zoomIn} variant="outline" size="sm" aria-label="Zoom in">
+              + Zoom
+            </Button>
+            <Button onClick={fitToWidth} variant="outline" size="sm" aria-label="Fit to width">
+              Fit Width
+            </Button>
+          </div>
+        )}
 
-      <div className="flex flex-wrap gap-2 justify-center my-4">
-            <button
-                  onClick={goToPrevPage}
-                  disabled={pageNumber <= 1}
-                  className="px-3 py-1 border rounded text-sm"
-                >
-                  Prev
-                </button>
-                <button
-                  onClick={goToNextPage}
-                  disabled={numPages ? pageNumber >= numPages : true}
-                  className="px-3 py-1 border rounded text-sm"
-                >
-                  Next
-                </button>
+        {isVisible ? (
+          <React.Suspense fallback={<p className="text-sm text-muted-foreground">Loading PDF...</p>}>
+            <Document
+              file={pdfSource}
+              onLoadSuccess={onDocumentLoadSuccess}
+              onLoadError={(error) => console.error("PDF load error:", error)}
+              loading={<p className="text-sm text-muted-foreground">Loading PDF...</p>}
+              aria-label="PDF document"
+            >
+              <Page
+                pageNumber={pageNumber}
+                scale={scale}
+                renderAnnotationLayer={false}
+                renderTextLayer={false}
+                loading={<p className="text-sm text-muted-foreground">Rendering page...</p>}
+              />
+            </Document>
+          </React.Suspense>
+        ) : (
+          <div className="flex justify-center items-center min-h-[200px] text-sm text-muted-foreground">
+            Loading viewer...
+          </div>
+        )}
+
+        <div
+          className="flex flex-wrap gap-2 justify-center my-4"
+          role="toolbar"
+          aria-label="PDF page navigation"
+        >
+          <Button
+            onClick={goToPrevPage}
+            disabled={pageNumber <= 1}
+            variant="outline"
+            size="sm"
+            aria-label="Previous page"
+          >
+            Prev
+          </Button>
+          <Button
+            onClick={goToNextPage}
+            disabled={numPages ? pageNumber >= numPages : true}
+            variant="outline"
+            size="sm"
+            aria-label="Next page"
+          >
+            Next
+          </Button>
+        </div>
+
+        {numPages && (
+          <p className="text-sm text-muted-foreground" aria-live="polite" aria-atomic="true">
+            Page {pageNumber} of {numPages}
+          </p>
+        )}
       </div>
+    );
+  }
+);
 
-      {numPages && (
-        <p className="text-sm text-gray-500">
-          Page {pageNumber} of {numPages}
-        </p>
-      )}
-    </div>
-  );
-};
-
+PdfViewer.displayName = "PdfViewer";
 export default PdfViewer;
