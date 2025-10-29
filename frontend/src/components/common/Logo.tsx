@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 import React from 'react';
 
 type logoProps = {
-  size: 'xl' | 'sm' | 'xs';
+  size: keyof typeof sizeClasses;
   hideBg?: boolean;
 };
 
@@ -10,6 +10,11 @@ const sizeClasses = {
   xl: {
     bg: 'w-36 h-36',
     logo: 'w-24 h-24',
+    radius: 'rounded-lg',
+  },
+  lg: {
+    bg: 'w-24 h-24',
+    logo: 'w-16 h-16',
     radius: 'rounded-lg',
   },
   sm: {

@@ -1,6 +1,5 @@
-import { redirect } from 'next/navigation';
-
 export default function Home() {
-  // Redirect user based on their role
-  return redirect('/client');
+  // Middleware handles redirects based on authentication and role
+  // This component should rarely be reached
+  return null;
 }
