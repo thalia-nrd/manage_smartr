@@ -25,7 +25,7 @@ export const Badge = ({ count, color = 'primary', className }: BadgeProps) => {
   return (
     <span
       className={cn(
-        'inline-flex items-center justify-center min-w-6 h-6 px-1.5 text-xs font-bold rounded-full aspect-square',
+        'inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-2xs font-bold rounded-full aspect-square',
         colorClass,
         className
       )}

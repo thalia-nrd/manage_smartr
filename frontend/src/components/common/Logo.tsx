@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import React from 'react';
 
 type logoProps = {
@@ -7,19 +8,19 @@ type logoProps = {
 
 const sizeClasses = {
   xl: {
-    bg: 'w-[144px] h-[144px]',
-    logo: 'w-[96px] h-[96px]',
-    radius: 'rounded-[20px]',
+    bg: 'w-36 h-36',
+    logo: 'w-24 h-24',
+    radius: 'rounded-lg',
   },
   sm: {
-    bg: 'w-[60px] h-[60px]',
-    logo: 'w-[32px] h-[32px]',
-    radius: 'rounded-[6px]',
+    bg: 'w-15 h-15',
+    logo: 'w-8 h-8',
+    radius: 'rounded-md',
   },
   xs: {
-    bg: 'w-[44px] h-[44px]',
-    logo: 'w-[24px] h-[24px]',
-    radius: 'rounded-[4px]',
+    bg: 'w-11 h-11',
+    logo: 'w-6 h-6',
+    radius: 'rounded-sm',
   },
 } as const;
 
@@ -28,10 +29,12 @@ export function Logo({ size, hideBg }: logoProps) {
 
   return (
     <div
-      className={`flex flex-col items-center justify-center 
-            ${hideBg ? '' : 'bg-primary'} 
-            ${current.radius} 
-            ${current.bg}`}
+      className={cn(
+        'flex flex-col items-center justify-center',
+        hideBg ? '' : 'bg-primary',
+        current.radius,
+        current.bg
+      )}
     >
       <img src="/logo.png" alt="Logo" className={current.logo} />
     </div>

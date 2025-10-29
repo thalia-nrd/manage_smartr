@@ -20,7 +20,7 @@ const PdfChart = ({ darkMode = false }: PdfChartProps) => {
 
   // Get pdfs by status
   const inventory = useMemo(() => {
-    return pdfs.filter((pdf) => pdf.status === 'READY');
+    return pdfs.filter((pdf) => pdf.status === PDF_STATUS.READY);
   }, [pdfs]);
 
   const editing = useMemo(() => {
@@ -28,7 +28,7 @@ const PdfChart = ({ darkMode = false }: PdfChartProps) => {
       (pdf) =>
         pdf.status === PDF_STATUS.EDIT_REQUESTED ||
         pdf.status === PDF_STATUS.EDIT_COMPLETED ||
-        pdf.status === PDF_STATUS.ORDER_PENDING,
+        pdf.status === PDF_STATUS.ORDER_PENDING
     );
   }, [pdfs]);
 
@@ -55,7 +55,7 @@ const PdfChart = ({ darkMode = false }: PdfChartProps) => {
   }, []);
 
   return (
-    <div className="flex items-center gap-8">
+    <div className="flex items-center gap-14 pb-12">
       <div className="relative w-full flex items-center gap-4">
         {/* Bars */}
         <PdfChartBar
@@ -125,8 +125,8 @@ const PdfChartBar = ({
   return (
     <div
       className={cn(
-        'min-w-22 flex flex-col items-start gap-1 h-20 justify-center overflow-hidden',
-        className,
+        'min-w-22 flex flex-col items-start gap-1 h-18 justify-center overflow-hidden',
+        className
       )}
       style={{ width: barWidth }}
     >
@@ -143,7 +143,7 @@ const PdfChartBar = ({
           }}
           className={cn(
             'w-full h-full rounded-full flex items-center justify-start pl-4 text-sm',
-            color,
+            color
           )}
         >
           <motion.span
@@ -163,7 +163,7 @@ const PdfChartCurve = () => {
   return (
     <div className="flex gap-4">
       <svg
-        className="absolute top-[100%] left-0 w-[68%] h-20"
+        className="absolute top-[100%] left-0 w-[68%] h-18 -z-10"
         viewBox="0 0 100 20"
         preserveAspectRatio="xMinYMin meet"
       >

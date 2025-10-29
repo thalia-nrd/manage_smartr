@@ -21,7 +21,7 @@ export interface ProjectState {
 export const createProjectSlice: StateCreator<Store, [], [], ProjectState> = (
   set,
   get,
-  api,
+  api
 ) => ({
   projects: [],
   selectedProject: null,
@@ -29,7 +29,11 @@ export const createProjectSlice: StateCreator<Store, [], [], ProjectState> = (
     const res = await fetchProjects();
     set((state: Store) => ({
       ...state,
-      project: { ...state.project, projects: res },
+      project: {
+        ...state.project,
+        projects: res,
+        selectedProject: res[0] ?? null,
+      },
     }));
   },
   selectProject: (id) =>
