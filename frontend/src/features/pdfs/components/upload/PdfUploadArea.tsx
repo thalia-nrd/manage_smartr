@@ -3,7 +3,7 @@ import React, { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { PdfIcon } from '@/components/common/PdfIcon';
 interface PdfUploadAreaProps {
-  onUpload: (files: File[]) => void;
+  onUpload: (files: File[], id?: string) => void;
   maxFiles?: number;
   maxFileSize?: number;
   onlyDrag?: boolean;
