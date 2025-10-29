@@ -117,13 +117,14 @@ model PdfDocument {
 **/
 enum EditRequestStatusType {
   requested
+  changed
   approved
   denied
 }
 
 model EditRequest {
   id                     String   @id @default(uuid())
-  mainEditRequest        String?
+  pdfNumber              String
   previousPdfDocumentId  String
   nextPdfDocumentId      String?
   description            String
