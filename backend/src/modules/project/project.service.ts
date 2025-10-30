@@ -34,6 +34,7 @@ export class ProjectService {
       include: {
         user: true,
         orders: true,
+        pdfDocuments: true
       },
     });
 

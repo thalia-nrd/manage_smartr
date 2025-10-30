@@ -22,4 +22,10 @@ export class OrderService {
 
     return updatedOrder;
   }
+
+  async getById(orderId: string): Promise<Order | null> {
+    return prisma.order.findUnique({
+      where: { id: orderId },
+    });
+  }
 }
