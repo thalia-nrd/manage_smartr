@@ -10,7 +10,7 @@ export class PdfService {
   /**
    * Retrieves a PDF document by its ID.
    * @param id - PDF Document ID
-   * @returns 
+   * @returns
    */
   async get(id: string) {
     const pdfDocument = prisma.pdfDocument.findUnique({
@@ -20,14 +20,14 @@ export class PdfService {
     return {
       ...pdfDocument,
       url: await this._generateSignedUrl((await pdfDocument)?.name || ''),
-    }
+    };
   }
 
   /**
    * Retrieves all PDFs associated with a specific project.
    * For each unique pdfNumber, only the latest approved version is returned.
    * If no approved version exists for a pdfNumber, the original version is returned.
-   * 
+   *
    * @param projectId - The ID of the project to fetch PDFs for.
    * @returns An array of PdfDocument objects.
    */
@@ -38,19 +38,34 @@ export class PdfService {
     const pdfs = await prisma.pdfDocument.findMany({
       where: { projectId },
       include: {
-        editRequests: { select: { status: true, previousPdfDocumentId: true, nextPdfDocumentId: true } },
-        nextRequests: { select: { status: true, previousPdfDocumentId: true, nextPdfDocumentId: true } },
+        editRequests: {
+          select: {
+            status: true,
+            previousPdfDocumentId: true,
+            nextPdfDocumentId: true,
+          },
+        },
+        nextRequests: {
+          select: {
+            status: true,
+            previousPdfDocumentId: true,
+            nextPdfDocumentId: true,
+          },
+        },
         order: { select: { id: true, status: true } },
       },
       orderBy: { createdAt: 'desc' },
     });
 
     // 2️⃣ Group PDFs by pdfNumber
-    const grouped = pdfs.reduce((acc, pdf) => {
-      if (!acc[pdf.pdfNumber]) acc[pdf.pdfNumber] = [];
-      acc[pdf.pdfNumber].push(pdf);
-      return acc;
-    }, {} as Record<string, typeof pdfs>);
+    const grouped = pdfs.reduce(
+      (acc, pdf) => {
+        if (!acc[pdf.pdfNumber]) acc[pdf.pdfNumber] = [];
+        acc[pdf.pdfNumber].push(pdf);
+        return acc;
+      },
+      {} as Record<string, typeof pdfs>
+    );
 
     // 3️⃣ Prepare result categories
     const result = {
@@ -66,17 +81,18 @@ export class PdfService {
       group.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
 
       // Merge statuses across all EditRequests
-      const allStatuses = group.flatMap(pdf => [
-        ...pdf.editRequests.map(r => r.status),
-        ...pdf.nextRequests.map(r => r.status),
+      const allStatuses = group.flatMap((pdf) => [
+        ...pdf.editRequests.map((r) => r.status),
+        ...pdf.nextRequests.map((r) => r.status),
       ]);
 
       // Find the most recent approved PDF
       const lastApproved = [...group]
         .reverse()
-        .find(pdf =>
-          pdf.editRequests.some(r => r.status === 'approved') ||
-          pdf.nextRequests.some(r => r.status === 'approved')
+        .find(
+          (pdf) =>
+            pdf.editRequests.some((r) => r.status === 'approved') ||
+            pdf.nextRequests.some((r) => r.status === 'approved')
         );
 
       // Determine the latest PDF (newest one)
@@ -96,7 +112,8 @@ export class PdfService {
       } else {
         // 🧩 READY CASE
         // If everything was denied → fallback to the most recent approved version or the original
-        const onlyDenied = allStatuses.length > 0 && allStatuses.every(s => s === 'denied');
+        const onlyDenied =
+          allStatuses.length > 0 && allStatuses.every((s) => s === 'denied');
 
         if (onlyDenied) {
           // Use last approved if it exists, otherwise the first original version
@@ -114,7 +131,9 @@ export class PdfService {
   /**
    * Uploads a PDF file to Supabase storage and returns a signed URL.
    */
-  async uploadPdf(file: PdfFile): Promise<{ id: string, fileName: string, url: string }> {
+  async uploadPdf(
+    file: PdfFile
+  ): Promise<{ id: string; fileName: string; url: string }> {
     if (file.mimetype !== 'application/pdf') {
       throw new Error('Only PDF files are allowed');
     }
@@ -158,7 +177,7 @@ export class PdfService {
 
   /**
    * Delete File from supabase storage
-   * @param fileName 
+   * @param fileName
    */
   async deletePdfByStorage(fileName: string): Promise<void> {
     const { error } = await supabase.storage

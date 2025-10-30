@@ -76,16 +76,27 @@ export class ProjectController {
       const { projectId } = req.params;
       const project = await projectService.getById(projectId);
       const pdfs = await pdfService.getAllByProject(projectId);
-      const totalPdfs = pdfs.ready.length + pdfs.request.length + pdfs.changed.length + pdfs.ordered.length;
+      const totalPdfs =
+        pdfs.ready.length +
+        pdfs.request.length +
+        pdfs.changed.length +
+        pdfs.ordered.length;
 
       const totalCompleted = pdfs.ordered
-        .filter(async pdf => pdf.orderId != null)
-        .filter(async pdf => (await orderService.getById(pdf.orderId!))?.status != OrderStatusType.pending).length;
-      const totalEditing = pdfs.request.length + pdfs.changed.length + (pdfs.ordered.length - totalCompleted);
+        .filter(async (pdf) => pdf.orderId != null)
+        .filter(
+          async (pdf) =>
+            (await orderService.getById(pdf.orderId!))?.status !=
+            OrderStatusType.pending
+        ).length;
+      const totalEditing =
+        pdfs.request.length +
+        pdfs.changed.length +
+        (pdfs.ordered.length - totalCompleted);
 
       const calcPercentage = (count: number) => {
         return totalPdfs > 0 ? (count / totalPdfs) * 100 : 0;
-      }
+      };
 
       res.json({
         totalCost: project.totalCost,

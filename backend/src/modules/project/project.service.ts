@@ -1,21 +1,15 @@
 import { PrismaClient, UserRoleType } from '@prisma/client';
-import {
-  CreateProjectDTO,
-  ShortGetProjectResponse,
-  UpdateProjectDTO,
-} from './project.type';
+import { CreateProjectDTO, UpdateProjectDTO } from './project.type';
 
 const prisma = new PrismaClient();
 
 export class ProjectService {
-  async getAll(
-    role: UserRoleType,
-    userId: string
-  ): Promise<ShortGetProjectResponse[]> {
+  async getAll(role: UserRoleType, userId: string) {
     if (role === UserRoleType.admin) {
       return prisma.project.findMany({
         include: {
           user: true,
+          salesPerson: true,
         },
       });
     }
@@ -24,6 +18,7 @@ export class ProjectService {
       where: { userId },
       include: {
         user: true,
+        salesPerson: true,
       },
     });
   }
@@ -34,7 +29,8 @@ export class ProjectService {
       include: {
         user: true,
         orders: true,
-        pdfDocuments: true
+        pdfDocuments: { select: { id: true } },
+        salesPerson: true,
       },
     });
 
@@ -67,7 +63,7 @@ export class ProjectService {
     });
   }
 
-  async registerPdf(projectId:string, pdfId: string, fileName: string) {
+  async registerPdf(projectId: string, pdfId: string, fileName: string) {
     return prisma.pdfDocument.create({
       data: {
         id: pdfId,
