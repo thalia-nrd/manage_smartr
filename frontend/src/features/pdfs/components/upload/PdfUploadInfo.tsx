@@ -1,7 +1,7 @@
 'use client';
 import PdfInfoLine from '../display/PdfInfoLine';
 import StatusBadge from './UploadStatus';
-import { Trash2 } from 'lucide-react';
+import { Trash2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface PdfUploadInfoProps {
@@ -10,6 +10,7 @@ interface PdfUploadInfoProps {
   progress?: number;
   uploadedUrl?: string;
   previewMode?: boolean;
+  isDeleting?: boolean;
   onDelete: () => void;
   onRetry: () => void;
 }
@@ -20,6 +21,7 @@ const PdfUploadInfo = ({
   progress = 0,
   uploadedUrl,
   previewMode = false,
+  isDeleting = false,
   onDelete,
   onRetry,
 }: PdfUploadInfoProps) => {
@@ -56,7 +58,11 @@ const PdfUploadInfo = ({
               aria-label="Delete file"
               className="flex-shrink-0"
             >
-              <Trash2 className="w-5 h-5" />
+              {isDeleting ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <Trash2 className="w-5 h-5" />
+              )}
             </Button>
           )}
         </div>
