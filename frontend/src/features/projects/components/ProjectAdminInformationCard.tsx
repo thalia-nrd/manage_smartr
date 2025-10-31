@@ -19,11 +19,10 @@ const ProjectAdminInfoCard = () => {
   if (isLoading) return <div>Loading...</div>;
   if (error) return <div>Error loading project data</div>;
   if (!data || data.length === 0)
-  return <div>No project information available.</div>;
+    return <div>No project information available.</div>;
 
   return (
     <div className="bg-white/50 rounded-xl p-8 shadow-xs flex flex-col gap-6 w-full">
-
       {data.map((project: Project) => (
         <div key={project.id}>
           <h4 className="font-bold text-lg">{project.name}</h4>
