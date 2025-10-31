@@ -8,7 +8,6 @@ interface StatusBadgeProps {
   fileName?: string;
   fileUrl?: string;
   onRetry: () => void;
-  onPreviewClick?: () => void;
 }
 const StatusBadge = ({
   status,
@@ -16,15 +15,12 @@ const StatusBadge = ({
   fileName,
   fileUrl,
   onRetry,
-  onPreviewClick,
 }: StatusBadgeProps) => {
   switch (status) {
     case 'success':
       const previewButton = (
         <Button
           variant={'none'}
-          onClick={onPreviewClick}
-          disabled={!onPreviewClick}
           className="flex items-center gap-2 text-green-600 hover:text-green-700 disabled:cursor-default group px-0 has-[>svg]:px-0"
         >
           <CheckCircle2 className="w-5 h-5" />

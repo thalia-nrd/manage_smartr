@@ -2,7 +2,6 @@
 import PdfInfoLine from '../display/PdfInfoLine';
 import StatusBadge from './UploadStatus';
 import { Trash2 } from 'lucide-react';
-import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 interface PdfUploadInfoProps {
@@ -24,15 +23,7 @@ const PdfUploadInfo = ({
   onDelete,
   onRetry,
 }: PdfUploadInfoProps) => {
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-
   const fileName = file.name;
-
-  const handleStatusClick = () => {
-    if (status === 'success' && previewMode) {
-      setIsPreviewOpen(true);
-    }
-  };
 
   return (
     <>
@@ -49,7 +40,6 @@ const PdfUploadInfo = ({
             className={
               status === 'success' && previewMode ? 'cursor-pointer' : ''
             }
-            onClick={handleStatusClick}
           >
             <StatusBadge
               status={status}
@@ -57,7 +47,6 @@ const PdfUploadInfo = ({
               fileName={fileName}
               fileUrl={uploadedUrl}
               onRetry={onRetry}
-              onPreviewClick={previewMode ? handleStatusClick : undefined}
             />
           </div>
           {status !== 'uploading' && (
