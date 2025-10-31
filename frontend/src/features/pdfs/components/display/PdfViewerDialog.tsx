@@ -7,6 +7,8 @@ import {
   DialogTrigger,
   DialogContent,
   DialogClose,
+  DialogHeader,
+  DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { EditIcon } from 'lucide-react';
@@ -47,8 +49,11 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
 
       <DialogContent className="max-w-6xl w-full max-h-[80vh] overflow-auto p-6 flex flex-col gap-4 bg-white justify-self-center rounded-xl">
         <div className="flex justify-between items-center">
-          <h2 className="text-lg font-semibold">{displayName}</h2>
-          <DialogClose />
+          <DialogHeader>
+            <DialogTitle className='className="text-lg font-semibold'>
+              {displayName}
+            </DialogTitle>
+          </DialogHeader>
         </div>
 
         <div className="bg-gray-50 rounded-xl flex-1 overflow-auto py-4">
@@ -58,7 +63,9 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
         {buttons || (
           <div className="flex items-center gap-6 mt-4">
             <DialogClose asChild>
-              <Button variant="ghost" size="xl">Close</Button>
+              <Button variant="ghost" size="xl">
+                Close
+              </Button>
             </DialogClose>
 
             <Button variant="outline" size="xl" className="flex-1">
@@ -72,7 +79,7 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
           </div>
         )}
       </DialogContent>
-    </Dialog >
+    </Dialog>
   );
 };
 
