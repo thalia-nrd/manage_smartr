@@ -29,18 +29,16 @@ const ClientAdminInfoCard = () => {
           className="grid grid-cols-[120px_minmax(0,1fr)] gap-y-2 text-gray-700"
         >
           <p className="font-semibold text-gray-900">Client Name:</p>
-          <p className="text-gray-700 wrap-break-word">{client.name}</p>
+          <p className="wrap-break-word">{client.name}</p>
 
           <p className="font-semibold text-gray-900">Phone:</p>
-          <p className="text-gray-700 wrap-break-word">{client.phone}</p>
+          <p className="wrap-break-word">{client.phone}</p>
 
           <p className="font-semibold text-gray-900">Email:</p>
-          <p className="text-gray-700 break-all">{client.email}</p>
+          <p className="wrap-break-word">{client.email}</p>
 
           <p className="font-semibold text-gray-900">Address:</p>
-          <p className="text-gray-700 leading-relaxed wrap-break-word">
-            {client.address}
-          </p>
+          <p className="wrap-break-word">{client.address}</p>
         </div>
       ))}
 
