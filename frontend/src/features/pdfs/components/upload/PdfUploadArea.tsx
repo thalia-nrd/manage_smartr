@@ -67,7 +67,7 @@ const PdfUploadArea = ({
 
   return (
     <div
-      className={`border-2 border-dashed rounded-lg py-8 transition-colors ${
+      className={`border-2 border-dashed rounded-lg py-5 w-full transition-colors ${
         isDragging
           ? `border-blue-500 ${colorClass?.active}`
           : `border-blue-300 ${colorClass?.default}`
