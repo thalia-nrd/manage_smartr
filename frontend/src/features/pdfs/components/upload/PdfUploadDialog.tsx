@@ -18,6 +18,7 @@ import {
 } from '../../services/uploadService';
 import { useStore } from '@/store';
 import { useRouter } from 'next/navigation';
+import { SuccessDialog } from '@/components/common/Success';
 
 type UploadStatus = 'success' | 'failed' | 'uploading';
 
@@ -34,6 +35,9 @@ interface PdfUploadDialogProps {
   title?: string;
   buttonLabel?: string;
   successRoute?: string;
+  isDialog?: boolean;
+  successConfirmMsg?: string;
+  successTitle?: string;
 }
 
 const PdfUploadDialog = ({
@@ -42,6 +46,9 @@ const PdfUploadDialog = ({
   isOpen,
   onOpenChange,
   successRoute = '/success',
+  isDialog = false,
+  successConfirmMsg = 'Go Back',
+  successTitle = 'PDF Saved',
 }: PdfUploadDialogProps & {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
@@ -52,6 +59,7 @@ const PdfUploadDialog = ({
     []
   );
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
+  const [isSuccess, setIsSuccess] = useState<boolean>(false);
 
   const MAX_FILE_SIZE = 15; // MB
   const MAX_FILE_NUMBER = 15;
@@ -66,6 +74,7 @@ const PdfUploadDialog = ({
       setFiles([]);
       setValidationErrors([]);
       setDeletingIds(new Set());
+      setIsSuccess(false);
     }
   }, [isOpen]);
 
@@ -279,61 +288,81 @@ const PdfUploadDialog = ({
   };
 
   const handleFinish = (): void => {
-    onOpenChange(false);
-    router.push(successRoute);
+    if (!isDialog && successRoute) {
+      router.push(successRoute);
+      return;
+    }
+    setIsSuccess(true);
   };
 
   const isUploading = files.some((f) => f.status === 'uploading');
   const hasSuccessfulUploads = files.some((f) => f.status === 'success');
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white max-w-2xl w-full">
-        <DialogHeader>
-          <DialogTitle className="text-left">{title}</DialogTitle>
-        </DialogHeader>
-        <div className="flex flex-col gap-8">
-          <PdfUploadArea
-            onUpload={handleUpload}
-            maxFileSize={MAX_FILE_SIZE}
-            maxFiles={MAX_FILE_NUMBER}
-            variant="vertical"
-          />
-          <ValidationErrorAlert
-            errors={validationErrors}
-            onDismiss={dismissError}
-            onDismissAll={dismissAllErrors}
-          />
-          {files.length > 0 && (
-            <ul className="space-y-2 max-h-96 overflow-y-auto">
-              {files.map((item) => (
-                <PdfUploadInfo
-                  key={item.id}
-                  file={item.file}
-                  status={item.status}
-                  progress={item.progress}
-                  uploadedUrl={item.uploadedUrl}
-                  previewMode={true}
-                  onDelete={() => handleDelete(item.id)}
-                  onRetry={() => retryUpload(item.id)}
-                  isDeleting={deletingIds.has(item.id)}
-                />
-              ))}
-            </ul>
-          )}
-          <Button
-            onClick={
-              isUploading || !hasSuccessfulUploads ? undefined : handleFinish
-            }
-            size={'xl'}
-            variant={'secondary'}
-            disabled={isUploading || !hasSuccessfulUploads}
-          >
-            {buttonLabel}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <>
+      {!isSuccess ? (
+        <Dialog open={isOpen} onOpenChange={onOpenChange}>
+          <DialogContent className="bg-white max-w-2xl w-full max-h-5/6 overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="text-left">{title}</DialogTitle>
+            </DialogHeader>
+            <div className="flex flex-col gap-8 max-w-xl w-full mx-auto">
+              <PdfUploadArea
+                onUpload={handleUpload}
+                maxFileSize={MAX_FILE_SIZE}
+                maxFiles={MAX_FILE_NUMBER}
+                variant="vertical"
+              />
+              <ValidationErrorAlert
+                errors={validationErrors}
+                onDismiss={dismissError}
+                onDismissAll={dismissAllErrors}
+              />
+              {files.length > 0 && (
+                <ul className="space-y-2 max-h-96 overflow-y-auto">
+                  {files.map((item) => (
+                    <PdfUploadInfo
+                      key={item.id}
+                      file={item.file}
+                      status={item.status}
+                      progress={item.progress}
+                      uploadedUrl={item.uploadedUrl}
+                      previewMode={true}
+                      onDelete={() => handleDelete(item.id)}
+                      onRetry={() => retryUpload(item.id)}
+                      isDeleting={deletingIds.has(item.id)}
+                    />
+                  ))}
+                </ul>
+              )}
+              <Button
+                onClick={
+                  isUploading || !hasSuccessfulUploads
+                    ? undefined
+                    : handleFinish
+                }
+                size={'xl'}
+                variant={'secondary'}
+                disabled={isUploading || !hasSuccessfulUploads}
+              >
+                {buttonLabel}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      ) : (
+        <SuccessDialog
+          isOpen={isOpen}
+          onOpenChange={onOpenChange}
+          title={successTitle}
+          onConfirm={() => onOpenChange(false)}
+          showCancel={false}
+          confirmMsg={successConfirmMsg}
+          className="bg-white max-w-2xl w-full overflow-y-hidden"
+        />
+      )}
+      ;
+    </>
   );
 };
 
