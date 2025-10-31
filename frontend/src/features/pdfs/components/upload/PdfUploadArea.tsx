@@ -54,39 +54,20 @@ const PdfUploadArea = ({
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     handleFiles(files);
+    e.target.value = '';
   };
 
   const handleFiles = (files: File[]) => {
-    const pdfFiles = files.filter((file) => file.type === 'application/pdf');
+    if (files.length === 0) return;
 
-    if (pdfFiles.length === 0) {
-      alert('Please select PDF files');
-      return;
-    }
-
-    const validFiles = pdfFiles.filter((file) => {
-      const sizeInMB = file.size / (1024 * 1024);
-      return sizeInMB <= maxFileSize;
-    });
-
-    if (validFiles.length !== pdfFiles.length) {
-      alert(`File size must be ${maxFileSize}MB or less`);
-      return;
-    }
-
-    if (validFiles.length > maxFiles) {
-      alert(`You can upload up to ${maxFiles} files at once`);
-      return;
-    }
-
-    onUpload(validFiles);
+    onUpload(files);
   };
 
   const isVertical = variant === 'vertical';
 
   return (
     <div
-      className={`border-2 border-dashed rounded-lg px-20 py-10 transition-colors ${
+      className={`border-2 border-dashed rounded-lg py-8 transition-colors ${
         isDragging
           ? `border-blue-500 ${colorClass?.active}`
           : `border-blue-300 ${colorClass?.default}`
@@ -97,7 +78,7 @@ const PdfUploadArea = ({
     >
       <div
         className={`flex w-full ${
-          isVertical ? 'flex-col gap-3' : 'flex-row gap-5'
+          isVertical ? 'flex-col gap-3 mx-auto' : 'flex-row gap-5'
         } justify-center items-center`}
       >
         {/* Drag & Drop Area */}
@@ -115,7 +96,7 @@ const PdfUploadArea = ({
               onClick={() => fileInputRef.current?.click()}
               size={'xl'}
               variant={'blue'}
-              className="w-full"
+              className="max-w-80 w-full"
             >
               Upload PDF
             </Button>
