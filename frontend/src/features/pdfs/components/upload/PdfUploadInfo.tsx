@@ -4,7 +4,6 @@ import StatusBadge from './UploadStatus';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-// import PdfViewerDialog from '../display/PdfViewerDialog';
 
 interface PdfUploadInfoProps {
   file: File | { name: string };
@@ -55,6 +54,8 @@ const PdfUploadInfo = ({
             <StatusBadge
               status={status}
               progress={progress}
+              fileName={fileName}
+              fileUrl={uploadedUrl}
               onRetry={onRetry}
               onPreviewClick={previewMode ? handleStatusClick : undefined}
             />
@@ -71,15 +72,6 @@ const PdfUploadInfo = ({
           )}
         </div>
       </div>
-      {/* TODO:implement PdfViewerDialog component
-      {previewMode && uploadedUrl && (
-        <PdfViewerDialog
-          open={isPreviewOpen}
-          onOpenChange={setIsPreviewOpen}
-          fileName={fileName}
-          pdfUrl={uploadedUrl}
-        />
-      )} */}
     </>
   );
 };

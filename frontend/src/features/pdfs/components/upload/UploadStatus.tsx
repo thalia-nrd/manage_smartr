@@ -1,21 +1,26 @@
 import { CheckCircle2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import PdfViewerDialog from '../display/PdfViewerDialog';
 
 interface StatusBadgeProps {
   status: 'success' | 'failed' | 'uploading';
   progress: number;
+  fileName?: string;
+  fileUrl?: string;
   onRetry: () => void;
   onPreviewClick?: () => void;
 }
 const StatusBadge = ({
   status,
   progress,
+  fileName,
+  fileUrl,
   onRetry,
   onPreviewClick,
 }: StatusBadgeProps) => {
   switch (status) {
     case 'success':
-      return (
+      const previewButton = (
         <Button
           variant={'none'}
           onClick={onPreviewClick}
@@ -28,6 +33,17 @@ const StatusBadge = ({
           </span>
         </Button>
       );
+
+      if (fileName && fileUrl) {
+        return (
+          <PdfViewerDialog name={fileName} file={fileUrl}>
+            {previewButton}
+          </PdfViewerDialog>
+        );
+      }
+
+      return previewButton;
+
     case 'failed':
       return (
         <div className="flex flex-col items-end gap-1">
@@ -35,12 +51,13 @@ const StatusBadge = ({
             <X className="w-5 h-5" />
             <span className="text-sm font-medium">Failed</span>
           </div>
-          <button
+          <Button
+            variant={'none'}
             onClick={onRetry}
             className="px-3 py-1 text-sm font-medium text-white bg-red-500 rounded hover:bg-red-600 transition-colors"
           >
             Retry
-          </button>
+          </Button>
         </div>
       );
     case 'uploading':
