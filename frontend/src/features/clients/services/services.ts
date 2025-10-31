@@ -13,6 +13,7 @@ async function fetchClients(id?: string) {
 export function useClients(id?: string) {
   return useQuery({
     queryKey: ['clients', id],
-    queryFn: () => fetchClients(id)
+    queryFn: () => fetchClients(id),
+    staleTime: 0,
   });
 }

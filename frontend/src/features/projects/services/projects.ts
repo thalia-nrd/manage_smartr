@@ -14,5 +14,6 @@ export function useProjects(id?: string) {
   return useQuery({
     queryKey: ['projects', id],
     queryFn: () => fetchProjects(id),
+    staleTime: 0,
   });
 }
