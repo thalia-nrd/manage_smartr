@@ -46,4 +46,20 @@ export class AuthController {
       res.status(400).json({ error: (err as Error).message });
     }
   }
+
+  async signout(req: Request, res: Response) {
+    try {
+      await authService.signout(req.user?.id);
+
+      res.clearCookie('sb_token', {
+        httpOnly: true,
+        secure: env.NODE_ENV === 'production',
+        sameSite: 'lax',
+      });
+
+      res.json({ message: 'Logged out successfully' });
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
+    }
+  }
 }

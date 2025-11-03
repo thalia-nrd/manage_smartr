@@ -74,4 +74,9 @@ export class AuthService {
     if (error) throw new Error(error.message);
     if (!data.user) throw new Error('Failed to reset password');
   }
+
+  async signout(userId?: string): Promise<void> {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw new Error(error.message);
+  }
 }
