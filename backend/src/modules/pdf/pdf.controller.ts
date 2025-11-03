@@ -20,10 +20,16 @@ export class PdfController {
       };
 
       const pdfResult = await pdfService.uploadPdf(pdfFile);
-      await projectService.registerPdf(projectId, pdfResult.id, pdfResult.fileName);
+      await projectService.registerPdf(
+        projectId,
+        pdfResult.id,
+        pdfResult.fileName
+      );
       res.json({ message: 'PDF uploaded', ...pdfResult });
     } catch (err) {
-      await pdfService.deletePdfByStorage((req.file as Express.Multer.File).originalname);
+      await pdfService.deletePdfByStorage(
+        (req.file as Express.Multer.File).originalname
+      );
       res.status(500).json({ error: (err as Error).message });
     }
   }
@@ -53,9 +59,11 @@ export class PdfController {
       const { id } = req.params;
 
       await pdfService.deletePdf(id);
-      res.json({ message: 'PDF uploaded'});
+      res.json({ message: 'PDF uploaded' });
     } catch (err) {
-      await pdfService.deletePdfByStorage((req.file as Express.Multer.File).originalname);
+      await pdfService.deletePdfByStorage(
+        (req.file as Express.Multer.File).originalname
+      );
       res.status(500).json({ error: (err as Error).message });
     }
   }
