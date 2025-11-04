@@ -9,8 +9,9 @@ import { ProjectType } from '@/features/projects/types/project';
 import { cn } from '@/lib/utils';
 import { useStore } from '@/store';
 import { CircleIcon, MailIcon } from 'lucide-react';
-import { PropsWithChildren } from 'react';
+import React, { PropsWithChildren, useMemo } from 'react';
 import dayjs from 'dayjs';
+import { Calendar } from '@/components/ui/calendar';
 
 const ClinetHomePage = () => {
   const { selectedProject } = useStore((state) => state.project);
@@ -151,13 +152,43 @@ const ProjectCard = ({ project }: { project: ProjectType }) => {
 };
 
 const DeliveryCard = ({ project }: { project: ProjectType }) => {
+  const orders = useMemo(
+    () =>
+      project?.orders
+        ?.toSorted((a, b) => dayjs(a.deliveryDate).diff(b.deliveryDate))
+        .slice(0, 3) || [],
+    [project?.orders]
+  );
+
   return (
     <ClientHomeCard>
       <CardHeader>
-        <ClientHomeTitle>Project 1</ClientHomeTitle>
+        <ClientHomeTitle>Delivery Update</ClientHomeTitle>
       </CardHeader>
-      <CardContent>
-        <p>Project 1 description</p>
+      <CardContent className="min-w-80 space-y-4">
+        <Calendar
+          mode="multiple"
+          selected={orders.map((order) => new Date(order.deliveryDate))}
+          className="w-full rounded-md border shadow-sm"
+          captionLayout="dropdown"
+          onSelect={() => {}}
+        />
+        <div className="flex gap-4 px-2">
+          {orders.map((order) => (
+            <div key={order.id} className="w-full">
+              <p className="text-sm font-bold">Order No.</p>
+              <p className="font-light">{order.id}</p>
+            </div>
+          ))}
+          {orders.map((order) => (
+            <div key={order.id} className="w-full">
+              <p className="text-sm font-bold">Order Date</p>
+              <p className="font-light">
+                {order.deliveryDate?.toLocaleDateString()}
+              </p>
+            </div>
+          ))}
+        </div>
       </CardContent>
     </ClientHomeCard>
   );
