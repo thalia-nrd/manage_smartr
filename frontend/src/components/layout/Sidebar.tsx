@@ -1,10 +1,11 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { logout } from '@/features/auth/services/logout';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { BellIcon, LogOutIcon, UserCog2Icon } from 'lucide-react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import React from 'react';
 
 interface SidebarProps {
@@ -17,11 +18,13 @@ interface SidebarProps {
 }
 
 const Sidebar = ({ items, className }: SidebarProps) => {
+  const router = useRouter();
   const pathname = usePathname();
   const active = items.find((item) => item.href === pathname)?.href;
 
-  const signOut = () => {
-    alert('WIP. Clear cookie manually for now.');
+  const logoutHandler = async () => {
+    await logout();
+    router.push('/auth');
   };
 
   return (
@@ -74,7 +77,7 @@ const Sidebar = ({ items, className }: SidebarProps) => {
           <Button
             variant="none"
             className="w-full justify-start"
-            onClick={() => signOut()}
+            onClick={logoutHandler}
           >
             <LogOutIcon className="w-4 h-4" strokeWidth={2.5} />
             Logout
