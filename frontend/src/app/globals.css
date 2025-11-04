@@ -144,7 +144,7 @@
   }
 
   h1 {
-    @apply text-5xl font-extrabold;
+    @apply text-5xl font-black;
   }
   h2 {
     @apply text-4xl font-extrabold;
@@ -161,6 +161,10 @@
 
   * {
     @apply border-border outline-ring/50;
+  }
+
+  input::placeholder {
+    @apply opacity-60;
   }
 }
 
