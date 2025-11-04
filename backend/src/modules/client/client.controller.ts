@@ -1,14 +1,18 @@
 import { Request, Response } from 'express';
 import { ClientService } from './client.service';
+import { ClientResponse } from './client.type';
 
 const clientService = new ClientService();
 
 export class ClientController {
   async create(req: Request, res: Response) {
+    var user: ClientResponse | undefined;
+    var fileName: string | undefined;
     try {
+      const file = req.file;
       const { email, password, name, companyName, address, phoneNumber } =
         req.body;
-      const user = await clientService.createClient({
+      user = await clientService.createClient({
         email,
         password,
         name,
@@ -17,8 +21,25 @@ export class ClientController {
         address,
         phoneNumber,
       });
-      res.status(201).json(user);
+      var url;
+      const fileExt = file?.originalname.split('.').pop();
+      fileName = `${Date.now()}.${fileExt}`;
+      if(file) {
+        const profileImage = await clientService.uploadProfileImage(fileName, file, user.id);
+        url = profileImage.url;
+      }
+
+      res.status(201).json({
+        ...user,
+        profileUrl: file ? url : undefined,
+      });
     } catch (err) {
+      if(user) {
+        await clientService.deleteClient(user.id);
+      }
+      if(fileName) {
+        await clientService.deleteProfileImage(fileName);
+      }
       res.status(400).json({ error: (err as Error).message });
     }
   }
@@ -43,11 +64,36 @@ export class ClientController {
   }
 
   async set(req: Request, res: Response) {
+    var fileName: string | undefined;
     try {
+      const file = req.file;
       const clientId = req.params.clientId;
-      const updated = await clientService.updateClient(clientId, req.body);
-      res.status(200).json(updated);
+      const fileExt = file?.originalname.split('.').pop();
+      fileName = `${Date.now()}.${fileExt}`;
+
+      // get the client info before change
+      const previousClient = await clientService.getClientById(clientId);
+
+      var profileUrl: string | undefined;
+      if(file) {
+        //generate the new file
+        const profileImage = await clientService.uploadProfileImage(fileName, file, clientId);
+        profileUrl = profileImage.url;
+      }
+
+      const user = await clientService.updateClient(clientId, { ...req.body, profileUrl });
+
+      //delete the previous file
+      if(previousClient?.profileUrl) {
+        const fileName = new URL(previousClient.profileUrl).pathname.split("/").pop();
+        await clientService.deleteProfileImage(fileName!);
+      }
+
+      res.status(200).json(user);
     } catch (err) {
+      if(fileName) {
+        await clientService.deleteProfileImage(fileName);
+      }
       res.status(400).json({ error: (err as Error).message });
     }
   }
@@ -67,6 +113,11 @@ export class ClientController {
   async delete(req: Request, res: Response) {
     try {
       const clientId = req.params.clientId;
+      const client = await clientService.getClientById(clientId);
+      if(client?.profileUrl) {
+        const fileName = new URL(client.profileUrl).pathname.split("/").pop();
+        await clientService.deleteProfileImage(fileName!);
+      }
       await clientService.deleteClient(clientId);
       res.status(204).send();
     } catch (err) {

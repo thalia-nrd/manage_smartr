@@ -3,19 +3,13 @@ import { prisma } from '../../infrastructure/database/prisma';
 import { ClientPayload, ClientResponse } from './client.type';
 
 export class ClientService {
-  async createClient({
-    email,
-    password,
-    name,
-    companyName,
-    role,
-    address,
-    phoneNumber,
-  }: ClientPayload): Promise<ClientResponse> {
-    const { data, error } = await supabase.auth.signUp({ email, password });
+  async createClient(data: ClientPayload): Promise<ClientResponse> {
+    const { email, password, name, companyName, role, address, phoneNumber } = data;
+
+    const { data: signUpData, error } = await supabase.auth.signUp({ email, password });
     if (error) throw new Error(error.message);
 
-    const supabaseUser = data.user;
+    const supabaseUser = signUpData.user;
     if (!supabaseUser) throw new Error('Failed to create Supabase user');
 
     const user = await prisma.user.create({
@@ -30,16 +24,7 @@ export class ClientService {
       },
     });
 
-    return {
-      id: user.id,
-      name: user.name || '',
-      email: user.email,
-      phoneNumber: user.phoneNumber || '',
-      address: user.address || '',
-      role: user.role,
-      status: user.status,
-      companyName: user.companyName || '',
-    };
+    return this._mapToClientResponse(user);
   }
 
   async getAllClients(): Promise<ClientResponse[]> {
@@ -52,13 +37,14 @@ export class ClientService {
 
     return clients.map((c) => ({
       id: c.id,
-      name: c.name || '',
+      name: c.name,
       email: c.email,
-      phoneNumber: c.phoneNumber || '',
-      address: c.address || '',
+      phoneNumber: c.phoneNumber || undefined,
+      address: c.address || undefined,
       role: c.role,
-      companyName: c.companyName || '',
+      companyName: c.companyName || undefined,
       status: c.status,
+      profileUrl: c.profileUrl || undefined,
       projects: c.projects.map((p) => ({
         id: p.id,
         name: p.name,
@@ -74,35 +60,40 @@ export class ClientService {
 
     return {
       id: client.id,
-      name: client.name || '',
+      name: client.name,
       email: client.email,
-      phoneNumber: client.phoneNumber || '',
-      address: client.address || '',
+      phoneNumber: client.phoneNumber || undefined,
+      address: client.address || undefined,
       role: client.role,
       status: client.status,
-      companyName: client.companyName || '',
+      companyName: client.companyName || undefined,
+      profileUrl: client.profileUrl || undefined
     };
   }
 
-  async updateClient(
-    clientId: string,
-    data: Partial<ClientPayload>
-  ): Promise<ClientResponse> {
+  async updateClient(clientId: string, data: Partial<ClientPayload>): Promise<ClientResponse> {
+    const { email, password, name, companyName, role, address, phoneNumber } = data;
+    if(email || password) {
+      const { error } = await supabase.auth.admin.updateUserById(clientId, {
+        email,
+        password,
+      });
+      if (error) throw new Error('Failed to update Supabase user: ' + error.message);
+    }
+
     const updated = await prisma.user.update({
       where: { id: clientId },
-      data,
+      data: {
+        email,
+        name,
+        companyName,
+        role,
+        phoneNumber,
+        address,
+      },
     });
-
-    return {
-      id: updated.id,
-      name: updated.name || '',
-      email: updated.email,
-      phoneNumber: updated.phoneNumber || '',
-      address: updated.address || '',
-      role: updated.role,
-      status: updated.status,
-      companyName: updated.companyName || '',
-    };
+    
+    return this._mapToClientResponse(updated);
   }
 
   async deleteClient(clientId: string): Promise<void> {
@@ -111,5 +102,53 @@ export class ClientService {
     });
 
     await supabase.auth.admin.deleteUser(clientId);
+  }
+
+  async uploadProfileImage(
+    fileName: string,
+    file: Express.Multer.File,
+    userId: string
+  ): Promise<{ id: string; fileName: string; url: string }> {
+    const { data, error } = await supabase.storage
+      .from('profile-images')
+      .upload(fileName, file.buffer, {
+        contentType: file.mimetype,
+        upsert: true,
+      });
+
+    console.log('Supabase upload data:', data);
+
+    if (error) throw new Error('Failed to upload profile image: ' + error.message);
+
+    const { data: publicUrl } = supabase.storage
+      .from('profile-images')
+      .getPublicUrl(fileName);
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        profileUrl: publicUrl.publicUrl,
+      },
+    });
+
+    return { id: userId, fileName, url: publicUrl.publicUrl };
+  }
+
+  async deleteProfileImage(profileName: string) {
+    await supabase.storage.from('profile-images').remove([profileName]);
+  }
+
+  private _mapToClientResponse(user: any): ClientResponse {
+    return {
+      id: user.id,
+      name: user.name || '',
+      email: user.email,
+      phoneNumber: user.phoneNumber || '',
+      address: user.address || '',
+      role: user.role,
+      status: user.status,
+      companyName: user.companyName || '',
+      profileUrl: user.profileUrl || null,
+    };
   }
 }
