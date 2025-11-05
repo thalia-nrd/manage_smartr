@@ -3,8 +3,10 @@ import { ClientController } from './client.controller';
 import { authenticate } from '../auth/middlewares/authenticate';
 import { authorize } from '../auth/middlewares/authorize';
 import { UserRoleType } from '@prisma/client';
+import multer from 'multer';
 
 const router = Router();
+const upload = multer({ storage: multer.memoryStorage() });
 const clientController = new ClientController();
 
 router.get(
@@ -17,6 +19,7 @@ router.post(
   '/',
   authenticate,
   authorize(UserRoleType.admin),
+  upload.single('file'),
   clientController.create.bind(clientController)
 );
 router.get(
@@ -29,6 +32,7 @@ router.put(
   '/:clientId',
   authenticate,
   authorize(UserRoleType.admin, UserRoleType.client),
+  upload.single('file'),
   clientController.set.bind(clientController)
 );
 router.delete(

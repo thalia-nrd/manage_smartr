@@ -9,6 +9,7 @@ export type ClientPayload = {
   phoneNumber?: string;
   companyName?: string;
   role: UserRoleType;
+  profileUrl?: string;
 };
 
 export type ClientResponse = {
@@ -20,4 +21,5 @@ export type ClientResponse = {
   companyName?: string;
   role: UserRoleType;
   status: UserStatusType;
+  profileUrl?: string;
 };
