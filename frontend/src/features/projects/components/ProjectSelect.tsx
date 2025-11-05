@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button';
+import { ColorLabel } from '@/components/ui/color-label';
 import {
   Select,
   SelectContent,
@@ -5,26 +7,28 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useStore } from '@/store';
-import { cn } from '@/lib/utils';
-import { ColorLabel } from '@/components/ui/color-label';
 import { useProjects } from '@/hook/useProjects';
-import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { useStore } from '@/store';
 import { Plus } from 'lucide-react';
+import { ProjectType } from '../types/project';
+import { useEffect } from 'react';
+import { Spinner } from '@/components/ui/spinner';
 
 const ProjectSelect = () => {
   const { projects, isLoading } = useProjects();
-  const { selectedProjectId, selectProject } = useStore(
-    (state) => state.project
-  );
+  const { selectedProject, selectProject } = useStore((state) => state.project);
 
-  const selectedProject =
-    projects.find((p) => p.id === selectedProjectId) ?? null;
+  useEffect(() => {
+    if (projects.length > 0 && !selectedProject) {
+      selectProject(projects[0] as ProjectType);
+    }
+  }, [projects, selectedProject]);
 
   if (isLoading) {
     return (
       <div className="bg-transparent min-w-0 rounded-full border-none shadow-none cursor-pointer focus-visible:ring-0">
-        Loading...
+        <Spinner />
       </div>
     );
   }
@@ -32,8 +36,10 @@ const ProjectSelect = () => {
   return (
     <div>
       <Select
-        value={selectedProjectId || undefined}
-        onValueChange={(id) => selectProject(id)}
+        value={selectedProject?.id || undefined}
+        onValueChange={(id) =>
+          selectProject(projects.find((p) => p.id === id) as ProjectType | null)
+        }
       >
         <SelectTrigger
           className={cn(

@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { createProjectSlice, ProjectState } from './domain/useProjectStore';
 import { createPdfSlice, PdfState } from './domain/usePdfStore';
 import { createClientSlice, ClientState } from './domain/useClientStore';
+import { createErrorSlice, ErrorUiState } from './domain/useErrorStore';
 
 export interface Store {
   project: ProjectState;
@@ -16,13 +17,14 @@ export const useStore = create<Store>()(
       project: createProjectSlice(...args),
       pdf: createPdfSlice(...args),
       client: createClientSlice(...args),
+      error: createErrorSlice(...args),
     }),
     {
       name: 'manage-smartr-storage',
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         project: {
-          selectedProjectId: state.project.selectedProjectId,
+          selectedProject: state.project.selectedProject,
         },
         // Add any other slices you want to persist.
         // client: {

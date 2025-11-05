@@ -1,3 +1,5 @@
+import { toast } from 'sonner';
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
 export class ApiError extends Error {
@@ -21,14 +23,22 @@ export async function fetchApi<T>(
       'Content-Type': 'application/json',
       ...options?.headers,
     },
+    credentials: 'include',
   });
 
   if (!res.ok) {
-    throw new ApiError(
-      `API request failed: ${res.statusText}`,
-      res.status,
-      res
-    );
+    const data = await res.json();
+    toast.error(data?.error || 'Something went wrong', {
+      action: {
+        label: 'Dismiss',
+        onClick: () => {
+          location.reload();
+        },
+      },
+    });
+    const errorLog = `API request failed: ${res.statusText} \n${data?.error}`;
+    console.error(errorLog);
+    throw new ApiError(errorLog, res.status, res);
   }
 
   return res.json();

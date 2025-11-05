@@ -1,9 +1,10 @@
 import { StateCreator } from 'zustand';
 import { Store } from '../index';
+import { ProjectType } from '@/features/projects/types/project';
 
 export interface ProjectState {
-  selectedProjectId: string | null;
-  selectProject: (id: string) => void;
+  selectedProject: ProjectType | null;
+  selectProject: (project: ProjectType | null) => void;
   clearSelection: () => void;
 }
 
@@ -11,13 +12,13 @@ export const createProjectSlice: StateCreator<Store, [], [], ProjectState> = (
   set
 ) => {
   return {
-    selectedProjectId: null,
-    selectProject: (id) =>
+    selectedProject: null,
+    selectProject: (project: ProjectType | null) =>
       set((state: Store) => ({
         ...state,
         project: {
           ...state.project,
-          selectedProjectId: id,
+          selectedProject: project,
         },
       })),
     clearSelection: () =>
@@ -25,7 +26,7 @@ export const createProjectSlice: StateCreator<Store, [], [], ProjectState> = (
         ...state,
         project: {
           ...state.project,
-          selectedProjectId: null,
+          selectedProject: null,
         },
       })),
   };
