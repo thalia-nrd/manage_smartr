@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { useStore } from '@/store';
 import { motion } from 'framer-motion';
 import { PropsWithChildren, useEffect, useMemo } from 'react';
-import { PDF_STATUS } from '../../types/pdf';
+import { PdfStatusType } from '../../types/pdf';
 
 interface PdfChartProps {
   darkMode?: boolean;
@@ -20,20 +20,20 @@ const PdfChart = ({ darkMode = false }: PdfChartProps) => {
 
   // Get pdfs by status
   const inventory = useMemo(() => {
-    return pdfs.filter((pdf) => pdf.status === PDF_STATUS.READY);
+    return pdfs.filter((pdf) => pdf.status === PdfStatusType.READY);
   }, [pdfs]);
 
   const editing = useMemo(() => {
     return pdfs.filter(
       (pdf) =>
-        pdf.status === PDF_STATUS.EDIT_REQUESTED ||
-        pdf.status === PDF_STATUS.EDIT_COMPLETED ||
-        pdf.status === PDF_STATUS.ORDER_PENDING
+        pdf.status === PdfStatusType.EDIT_REQUESTED ||
+        pdf.status === PdfStatusType.EDIT_COMPLETED ||
+        pdf.status === PdfStatusType.ORDER_PENDING
     );
   }, [pdfs]);
 
   const completed = useMemo(() => {
-    return pdfs.filter((pdf) => pdf.status === PDF_STATUS.ORDER_COMPLETED);
+    return pdfs.filter((pdf) => pdf.status === PdfStatusType.ORDER_COMPLETED);
   }, [pdfs]);
 
   // Calculate percentages

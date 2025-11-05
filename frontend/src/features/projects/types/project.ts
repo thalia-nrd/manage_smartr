@@ -1,5 +1,6 @@
 import { UserType } from '@/features/auth/types/user';
 import { OrderType } from '@/features/orders/types/order';
+import { PdfDocumentType } from '@/features/pdfs/types/pdf';
 
 export interface ProjectType {
   id: string;
@@ -12,5 +13,5 @@ export interface ProjectType {
   user: UserType;
   salesPerson: UserType;
   orders: OrderType[];
-  //   pdfDocuments: PdfDocumentType[];
+  pdfDocuments: PdfDocumentType[];
 }

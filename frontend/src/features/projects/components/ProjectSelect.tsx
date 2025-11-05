@@ -53,7 +53,7 @@ const ProjectSelect = () => {
                 variant="default"
                 size="md"
               >
-                {selectedProject.user.name}
+                {selectedProject?.user?.name}
               </ColorLabel>
             </>
           ) : (
