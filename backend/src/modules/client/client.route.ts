@@ -47,5 +47,11 @@ router.put(
   authorize(UserRoleType.sales),
   clientController.updateStatus.bind(clientController)
 );
+router.get(
+  '/:projectId/dashboard',
+  authenticate,
+  authorize(UserRoleType.client),
+  clientController.dashboard.bind(clientController)
+);
 
 export { router as clientRouter };

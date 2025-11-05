@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Card } from '../ui/card';
 import { Check } from 'lucide-react';
 import { Button } from '../ui/button';
+import { cn } from '@/lib/utils';
 
 interface SuccessInformProps {
   title: string;
@@ -12,7 +13,9 @@ interface SuccessInformProps {
   showCancel?: boolean;
   cancelMsg?: string;
   confirmMsg?: string;
+  className?: string;
 }
+
 const SuccessInform = ({
   title,
   description,
@@ -23,10 +26,10 @@ const SuccessInform = ({
   confirmMsg = 'Confirm',
 }: SuccessInformProps) => {
   return (
-    <div className="flex items-center justify-center p-4">
+    <div className="flex items-center justify-center p-4 w-full mx-auto">
       <div className="w-full p-12 text-center">
         <div className="flex justify-center mb-8">
-          <div className="w-32 h-32 rounded-full border-[10px] border-green-500 flex items-center justify-center">
+          <div className="w-32 h-32 rounded-full border-10 border-green-500 flex items-center justify-center">
             <Check className="w-16 h-16 text-green-500" strokeWidth={5} />
           </div>
         </div>
@@ -43,7 +46,7 @@ const SuccessInform = ({
               {cancelMsg}
             </Button>
           )}
-          <Button onClick={onConfirm} size={'xl'}>
+          <Button onClick={onConfirm} size={'xl'} className="max-w-lg w-full">
             {confirmMsg}
           </Button>
         </div>
@@ -62,13 +65,14 @@ export const SuccessDialog = ({
   confirmMsg = 'Confirm',
   isOpen,
   onOpenChange,
+  className,
 }: SuccessInformProps & {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
 }) => {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white w-auto max-w-[90vw]">
+      <DialogContent className={cn('bg-white w-auto max-w-[90vw]', className)}>
         <DialogHeader>
           <DialogTitle></DialogTitle>
         </DialogHeader>
@@ -94,9 +98,15 @@ export const SuccessCard = ({
   showCancel = true,
   cancelMsg = 'Cancel',
   confirmMsg = 'Confirm',
+  className,
 }: SuccessInformProps) => {
   return (
-    <div className="min-h-screen bg-transparent flex items-center justify-center p-4">
+    <div
+      className={cn(
+        'min-h-screen bg-transparent flex items-center justify-center p-4',
+        className
+      )}
+    >
       <Card className="max-w-2xl w-full border-0 bg-transparent shadow-none">
         <SuccessInform
           title={title}
