@@ -8,6 +8,13 @@ const router = Router();
 const orderController = new OrderController();
 
 router.get(
+  '/',
+  authenticate,
+  authorize(UserRoleType.admin),
+  orderController.getAll.bind(orderController)
+);
+
+router.get(
   '/delivery',
   authenticate,
   authorize(UserRoleType.driver),
