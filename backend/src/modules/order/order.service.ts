@@ -2,6 +2,16 @@ import { Order, OrderStatusType, PdfDocument } from '@prisma/client';
 import { prisma } from '../../infrastructure/database/prisma';
 
 export class OrderService {
+  async getAll(): Promise<(Order & { pdfs: PdfDocument[] })[]> {
+    const orders = await prisma.order.findMany({
+      include: {
+        pdfs: true,
+      },
+    });
+
+    return orders;
+  }
+
   async getAllByStatus(
     status: OrderStatusType
   ): Promise<(Order & { pdfs: PdfDocument[] })[]> {
