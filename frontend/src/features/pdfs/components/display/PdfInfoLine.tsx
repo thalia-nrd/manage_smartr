@@ -1,21 +1,23 @@
-import { PdfIcon } from '@/components/common/PdfIcon';
+import { PdfIcon, PdfIconProps } from '@/components/common/PdfIcon';
 import { Progress } from '@/components/ui/progress';
 
 interface PdfInfoLineProps {
   fileName: string;
-  status: 'success' | 'failed' | 'uploading';
-  progress: number;
+  status?: 'idle' | 'success' | 'failed' | 'uploading';
+  progress?: number;
+  iconSize?: PdfIconProps['size'];
 }
 
 const PdfInfoLine = ({
   fileName,
-  status = 'uploading',
+  status = 'idle',
   progress = 0,
+  iconSize = 'sm',
 }: PdfInfoLineProps) => {
   return (
     <div className="flex items-center gap-3 w-full min-w-0">
       <div className="text-red-500 flex-shrink-0">
-        <PdfIcon size={'sm'} />
+        <PdfIcon size={iconSize} />
       </div>
       <div className="flex flex-col min-w-0 flex-1">
         <p className="text-sm font-medium text-gray-900 break-all">

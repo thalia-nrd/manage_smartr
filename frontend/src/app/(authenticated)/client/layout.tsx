@@ -32,7 +32,8 @@ const ClientLayout = ({ children }: PropsWithChildren) => {
       <TopNav />
       <div className="flex gap-12 h-full">
         <Sidebar items={clientMenu} />
-        <div className="w-full px-8 overflow-y-scroll">{children}</div>
+
+        <div className="w-full px-8 overflow-y-scroll pb-20">{children}</div>
       </div>
     </div>
   );

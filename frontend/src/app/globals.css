@@ -7,28 +7,6 @@
 @theme inline {
   /* Custom */
   --font-sans: 'SUIT Variable', sans-serif;
-  --color-primary: #313338;
-  --color-muted: #f2f2f6;
-  --color-white: #fdfdff;
-  --color-real-white: #ffffff;
-  --color-red-50: #fef2f2;
-  --color-red-500: #ef5350;
-  --color-yellow-50: #fff7ed;
-  --color-yellow-500: #dc920a;
-  --color-green-50: #f4f8ea;
-  --color-green-500: #659821;
-  --color-blue-50: #f2f6fd;
-  --color-blue-100: #e4ebf8;
-  --color-blue-300: #8aa7cc;
-  --color-blue-500: #547eb5;
-  --color-purple-50: #f5f3ff;
-  --color-purple-500: #856bb6;
-  --color-stone-100: #f5f5f4;
-  --color-stone-500: #79716b;
-  --color-gray-500: #757882;
-  --color-gray-400: #99a1af;
-  --color-gray-200: #e0e3eb;
-  --color-gray-50: #f3f4f6;
   --shadow: 0px 3.08px 6.24px 0px rgba(0, 0, 0, 0.05);
 
   /* shadcn/ui */
@@ -117,6 +95,24 @@
   --sidebar-accent-foreground: oklch(0.21 0.034 264.665);
   --sidebar-border: oklch(0.928 0.006 264.531);
   --sidebar-ring: oklch(0.707 0.022 261.325);
+  --color-primary: #313338;
+  --color-muted: #f2f2f6;
+  --color-white: #fdfdff;
+  --color-real-white: #ffffff;
+  --color-red-50: #fef2f2;
+  --color-red-: #ef5350;
+  --color-yellow-500: #dc920a;
+  --color-green-500: #659821;
+  --color-blue-100: #e4ebf8;
+  --color-blue-300: #8aa7cc;
+  --color-blue-500: #547eb5;
+  --color-purple-500: #856bb6;
+  --color-stone-100: #f5f5f4;
+  --color-stone-500: #79716b;
+  --color-gray-500: #757882;
+  --color-gray-400: #99a1af;
+  --color-gray-200: #e0e3eb;
+  --color-gray-50: #f3f4f6;
 }
 
 @custom-variant 2xl (@media (max-width: 1535px));
