@@ -1,15 +1,16 @@
 'use client';
 
-import { FormProvider, useForm } from "react-hook-form";
+import { FormProvider, useForm, UseFormReturn } from "react-hook-form";
 
 interface UserFormTemplateProps {
   children: React.ReactNode;
   onSubmit: (data: any) => void;
+  form: UseFormReturn<any>;
 }
 
-const UserFormTemplate = ({ children, onSubmit }: UserFormTemplateProps) => {
-  const form = useForm();
+const UserFormTemplate = ({ children, onSubmit, form }: UserFormTemplateProps) => {
 
+  //todo: replace with actual user data fetching logic
   const user = {
     name: "John Doe",
   };
