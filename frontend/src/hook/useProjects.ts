@@ -1,12 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   fetchAllProjects,
-  // fetchProjectById,
+  fetchProjectById,
   // createProject,
   // updateProject,
   // deleteProject,
   ProjectResponse,
   // ProjectForm,
+  ProjectCard,
 } from '../features/projects/services/projectService';
 
 export function useProjects() {
@@ -32,13 +33,13 @@ export function useProjects() {
 }
 
 // TODO: they'll be added later
-// export function useProject(id: string | null) {
-//   return useQuery<ProjectResponse>({
-//     queryKey: ['projects', id],
-//     queryFn: () => fetchProjectById(id!),
-//     enabled: !!id,
-//   });
-// }
+export function useProject(id: string | null) {
+   return useQuery<ProjectCard>({
+     queryKey: ['projects', id],
+     queryFn: () => fetchProjectById(id!),
+     enabled: !!id,
+   });
+}
 
 // export function useProjectMutations() {
 //   const queryClient = useQueryClient();
