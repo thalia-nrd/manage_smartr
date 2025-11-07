@@ -1,23 +1,28 @@
 // TODO:This code will be like this:
-// import { fetchApi } from '@/lib/api';
+import { fetchApi } from '@/lib/api';
 
-// export interface ClientResponse {
-//   // add props
-// }
+//export interface ClientResponse {
+// add props
+//}
 
-// export interface ClientForm {
-//   // add props
-// }
+ export interface ClientForm {
+    id: string
+    name: string;
+    phoneNumber: string;
+    email: string;
+    address: string;
+    projects: string[];
+}
 
-// const BASE_URL = '/api/clients';
+const BASE_URL = '/api/client';
 
 // export async function getAllClients(): Promise<ClientResponse[]> {
 //   return fetchApi<ClientResponse[]>(BASE_URL);
 // }
 
-// export async function getClientById(id: string): Promise<ClientResponse> {
-//   return fetchApi<ClientResponse>(`${BASE_URL}/${id}`);
-// }
+export async function getClientById(id: string): Promise<ClientForm> {
+  return fetchApi<ClientForm>(`${BASE_URL}/${id}`);
+}
 
 // export async function createClient(data: ClientForm): Promise<ClientResponse> {
 //   return fetchApi<ClientResponse>(BASE_URL, {
