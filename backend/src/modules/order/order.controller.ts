@@ -5,9 +5,28 @@ import { OrderStatusType, UserRoleType } from '@prisma/client';
 const orderService = new OrderService();
 
 export class OrderController {
+  async getAll(req: Request, res: Response) {
+    try {
+      const orders = await orderService.getAll();
+      res.status(201).json(
+        orders.map(({id, orderDate, deliveryDate, pdfs, status}) => ({
+          id,
+          orderDate,
+          deliveryDate,
+          pdfs,
+          status,
+        }))
+      );
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
+    }
+  }
+
   async getAllDelivery(req: Request, res: Response) {
     try {
-      const orders = await orderService.getAllByStatus(OrderStatusType.delivery);
+      const orders = await orderService.getAllByStatus(
+        OrderStatusType.delivery
+      );
       res.status(201).json(
         orders.map((order) => ({
           id: order.id,
@@ -21,7 +40,9 @@ export class OrderController {
 
   async getAllManufacturing(req: Request, res: Response) {
     try {
-      const orders = await orderService.getAllByStatus(OrderStatusType.manufacturing);
+      const orders = await orderService.getAllByStatus(
+        OrderStatusType.manufacturing
+      );
 
       res.status(201).json(
         orders.map((order) => ({
@@ -39,10 +60,17 @@ export class OrderController {
     const { orderId } = req.params;
     const { status } = req.body;
 
-    const currentStatus = req.user?.userRole === UserRoleType.driver ? OrderStatusType.delivery : OrderStatusType.manufacturing;
+    const currentStatus =
+      req.user?.userRole === UserRoleType.driver
+        ? OrderStatusType.delivery
+        : OrderStatusType.manufacturing;
 
     try {
-      const updatedOrder = await orderService.updateOrderStatus(orderId, currentStatus, status);
+      const updatedOrder = await orderService.updateOrderStatus(
+        orderId,
+        currentStatus,
+        status
+      );
       res.status(200).json(updatedOrder);
     } catch (err) {
       res.status(400).json({ error: (err as Error).message });

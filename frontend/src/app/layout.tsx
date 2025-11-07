@@ -1,6 +1,7 @@
+import { Toaster } from '@/components/ui/sonner';
+import { ReactQueryProvider } from '@/providers/ReactQueryProvider';
 import type { Metadata } from 'next';
 import './globals.css';
-import { ReactQueryProvider } from '@/providers/ReactQueryProvider';
 
 export const metadata: Metadata = {
   title: 'ManageSmartr',
@@ -18,6 +19,7 @@ export default function RootLayout({
       <html lang="en">
         <body className="antialiased">
           <div className="h-dvh overflow-scroll">{children}</div>
+          <Toaster position="top-center" />
         </body>
       </html>
     </ReactQueryProvider>

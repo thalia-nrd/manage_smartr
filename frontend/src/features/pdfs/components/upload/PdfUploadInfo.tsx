@@ -1,10 +1,8 @@
 'use client';
 import PdfInfoLine from '../display/PdfInfoLine';
 import StatusBadge from './UploadStatus';
-import { Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { Trash2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-// import PdfViewerDialog from '../display/PdfViewerDialog';
 
 interface PdfUploadInfoProps {
   file: File | { name: string };
@@ -12,6 +10,7 @@ interface PdfUploadInfoProps {
   progress?: number;
   uploadedUrl?: string;
   previewMode?: boolean;
+  isDeleting?: boolean;
   onDelete: () => void;
   onRetry: () => void;
 }
@@ -22,18 +21,11 @@ const PdfUploadInfo = ({
   progress = 0,
   uploadedUrl,
   previewMode = false,
+  isDeleting = false,
   onDelete,
   onRetry,
 }: PdfUploadInfoProps) => {
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-
   const fileName = file.name;
-
-  const handleStatusClick = () => {
-    if (status === 'success' && previewMode) {
-      setIsPreviewOpen(true);
-    }
-  };
 
   return (
     <>
@@ -50,13 +42,13 @@ const PdfUploadInfo = ({
             className={
               status === 'success' && previewMode ? 'cursor-pointer' : ''
             }
-            onClick={handleStatusClick}
           >
             <StatusBadge
               status={status}
               progress={progress}
+              fileName={fileName}
+              fileUrl={uploadedUrl}
               onRetry={onRetry}
-              onPreviewClick={previewMode ? handleStatusClick : undefined}
             />
           </div>
           {status !== 'uploading' && (
@@ -66,20 +58,15 @@ const PdfUploadInfo = ({
               aria-label="Delete file"
               className="flex-shrink-0"
             >
-              <Trash2 className="w-5 h-5" />
+              {isDeleting ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <Trash2 className="w-5 h-5" />
+              )}
             </Button>
           )}
         </div>
       </div>
-      {/* TODO:implement PdfViewerDialog component
-      {previewMode && uploadedUrl && (
-        <PdfViewerDialog
-          open={isPreviewOpen}
-          onOpenChange={setIsPreviewOpen}
-          fileName={fileName}
-          pdfUrl={uploadedUrl}
-        />
-      )} */}
     </>
   );
 };

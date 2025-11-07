@@ -12,12 +12,3 @@ export type CreateProjectDTO = {
 export type UpdateProjectDTO = Partial<CreateProjectDTO>;
 
 export type ProjectResponse = Project;
-
-export type ShortGetProjectResponse = {
-  id: string;
-  name: string;
-  user: {
-    id: string;
-    name: string;
-  };
-};

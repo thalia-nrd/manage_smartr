@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button';
+import { ColorLabel } from '@/components/ui/color-label';
 import {
   Select,
   SelectContent,
@@ -5,25 +7,39 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useStore } from '@/store';
-import React, { PropsWithChildren, useEffect } from 'react';
+import { useProjects } from '@/hook/useProjects';
 import { cn } from '@/lib/utils';
-import { ColorLabel } from '@/components/ui/color-label';
+import { useStore } from '@/store';
+import { Plus } from 'lucide-react';
+import { ProjectType } from '../types/project';
+import { useEffect } from 'react';
+import { Spinner } from '@/components/ui/spinner';
 
 const ProjectSelect = () => {
-  const { projects, selectedProject, fetchAll, selectProject } = useStore(
-    (state) => state.project
-  );
+  const { projects, isLoading } = useProjects();
+  const { selectedProject, selectProject } = useStore((state) => state.project);
 
   useEffect(() => {
-    fetchAll();
-  }, []);
+    if (projects.length > 0 && !selectedProject) {
+      selectProject(projects[0] as ProjectType);
+    }
+  }, [projects, selectedProject]);
+
+  if (isLoading) {
+    return (
+      <div className="bg-transparent min-w-0 rounded-full border-none shadow-none cursor-pointer focus-visible:ring-0">
+        <Spinner />
+      </div>
+    );
+  }
 
   return (
     <div>
       <Select
-        value={selectedProject?.id || ''}
-        onValueChange={(id) => selectProject(id)}
+        value={selectedProject?.id || undefined}
+        onValueChange={(id) =>
+          selectProject(projects.find((p) => p.id === id) as ProjectType | null)
+        }
       >
         <SelectTrigger
           className={cn(
@@ -43,7 +59,7 @@ const ProjectSelect = () => {
                 variant="default"
                 size="md"
               >
-                {selectedProject.clientName}
+                {selectedProject?.user?.name}
               </ColorLabel>
             </>
           ) : (
@@ -55,22 +71,31 @@ const ProjectSelect = () => {
         </SelectTrigger>
 
         <SelectContent className="w-[--radix-select-trigger-width] max-w-sm cursor-pointer">
-          {projects.map((project) => (
-            <SelectItem
-              key={project.id}
-              value={project.id}
-              className="cursor-pointer border-b last:border-b-0"
-            >
-              <div className="flex flex-col">
-                <span className="text-sm font-semibold">{project.name}</span>
-                {project.clientName && (
-                  <span className="text-sm text-muted-foreground mt-1">
-                    {project.clientName}
-                  </span>
-                )}
-              </div>
-            </SelectItem>
-          ))}
+          {projects &&
+            projects.map((project) => (
+              <SelectItem
+                key={project.id}
+                value={project.id}
+                className="cursor-pointer border-b last:border-b-0"
+              >
+                <div className="flex flex-col">
+                  <span className="text-sm font-semibold">{project.name}</span>
+                  {project.user.name && (
+                    <span className="text-sm text-muted-foreground mt-1">
+                      {project.user.name}
+                    </span>
+                  )}
+                </div>
+              </SelectItem>
+            ))}
+          <Button
+            variant={'ghost'}
+            href={'/admin/new-project/1-project-info'}
+            className="w-full hover:scale-100 active:scale-100 justify-start"
+          >
+            <Plus />
+            Add new Project
+          </Button>
         </SelectContent>
       </Select>
     </div>

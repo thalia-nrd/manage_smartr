@@ -37,5 +37,11 @@ router.delete(
   authorize(UserRoleType.admin),
   projectController.delete.bind(projectController)
 );
+router.get(
+  '/:projectId/progress',
+  authenticate,
+  authorize(UserRoleType.admin, UserRoleType.client),
+  projectController.getProgress.bind(projectController)
+);
 
 export { router as projectRouter };

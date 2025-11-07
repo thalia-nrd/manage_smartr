@@ -15,5 +15,6 @@ router.post(
   '/reset-password',
   authController.resetPassword.bind(authController)
 );
+router.post('/signout', authenticate, authController.signout.bind(authController));
 
 export { router as authRouter };

@@ -1,26 +1,30 @@
 import { Status, StatusProps } from '@/components/common/Status';
 import { useState } from 'react';
-import { PDF_STATUS } from '../../types/pdf';
+import { PdfStatusType } from '../../types/pdf';
 
 const pdfStatusOptions: StatusProps['options'] = [
-  { value: PDF_STATUS.READY, label: 'Ready to Order', color: 'gray' as const },
   {
-    value: PDF_STATUS.EDIT_REQUESTED,
+    value: PdfStatusType.READY,
+    label: 'Ready to Order',
+    color: 'gray' as const,
+  },
+  {
+    value: PdfStatusType.EDIT_REQUESTED,
     label: 'Edit Requested',
     color: 'yellow',
   },
   {
-    value: PDF_STATUS.EDIT_COMPLETED,
+    value: PdfStatusType.EDIT_COMPLETED,
     label: 'Edit Completed',
     color: 'blue',
   },
   {
-    value: PDF_STATUS.ORDER_PENDING,
+    value: PdfStatusType.ORDER_PENDING,
     label: 'Order Pending',
     color: 'brown',
   },
   {
-    value: PDF_STATUS.ORDER_COMPLETED,
+    value: PdfStatusType.ORDER_COMPLETED,
     label: 'Order Completed',
     color: 'green',
   },
@@ -31,7 +35,7 @@ interface PDFStatusProps extends StatusProps {
 }
 
 export function PDFStatus({
-  status = PDF_STATUS.READY,
+  status = PdfStatusType.READY,
   isEditable = false,
   ...props
 }: PDFStatusProps) {

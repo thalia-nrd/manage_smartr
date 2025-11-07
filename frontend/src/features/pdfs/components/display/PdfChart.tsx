@@ -2,64 +2,51 @@
 
 import AnimatedNumber from '@/components/animated/AnimatedNumber';
 import AnimatedText from '@/components/animated/AnimatedText';
+import { Spinner } from '@/components/ui/spinner';
 import { EASING_CUBIC_IN, EASING_QUADRATIC_OUT } from '@/constants/ui';
+import { fetchApi } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { useStore } from '@/store';
 import { motion } from 'framer-motion';
-import { PropsWithChildren, useEffect, useMemo } from 'react';
-import { PDF_STATUS } from '../../types/pdf';
+import { PropsWithChildren, useEffect, useState } from 'react';
 
 interface PdfChartProps {
   darkMode?: boolean;
 }
 
-// TODO: Remove hardcoded percentages
+interface PdfChartType {
+  totalCost: number;
+  inventoryPercentage: number;
+  editingPercentage: number;
+  completedPercentage: number;
+}
+
 const PdfChart = ({ darkMode = false }: PdfChartProps) => {
   const { selectedProject } = useStore((state) => state.project);
-  const { pdfs, fetchAll } = useStore((state) => state.pdf);
-
-  // Get pdfs by status
-  const inventory = useMemo(() => {
-    return pdfs.filter((pdf) => pdf.status === PDF_STATUS.READY);
-  }, [pdfs]);
-
-  const editing = useMemo(() => {
-    return pdfs.filter(
-      (pdf) =>
-        pdf.status === PDF_STATUS.EDIT_REQUESTED ||
-        pdf.status === PDF_STATUS.EDIT_COMPLETED ||
-        pdf.status === PDF_STATUS.ORDER_PENDING
-    );
-  }, [pdfs]);
-
-  const completed = useMemo(() => {
-    return pdfs.filter((pdf) => pdf.status === PDF_STATUS.ORDER_COMPLETED);
-  }, [pdfs]);
-
-  // Calculate percentages
-  const inventoryPercentage = useMemo(() => {
-    return 30; // pdfs.length > 0 ? (inventory.length / pdfs.length) * 100 : 0;
-  }, [inventory, pdfs]);
-
-  const editingPercentage = useMemo(() => {
-    return 5; // pdfs.length > 0 ? (editing.length / pdfs.length) * 100 : 0;
-  }, [editing, pdfs]);
-
-  const completedPercentage = useMemo(() => {
-    return 65; //pdfs.length > 0 ? (completed.length / pdfs.length) * 100 : 0;
-  }, [completed, pdfs]);
+  const [chart, setChart] = useState<PdfChartType | null>(null);
 
   // Fetch pdfs
   useEffect(() => {
-    fetchAll();
-  }, []);
+    const fetchChart = async () => {
+      if (!selectedProject?.id) return;
 
-  return (
-    <div className="flex items-center gap-14 pb-12">
+      const data: PdfChartType = await fetchApi(
+        `/api/project/${selectedProject?.id}/progress`
+      );
+
+      if (data) {
+        setChart(data);
+      }
+    };
+    fetchChart();
+  }, [selectedProject?.id]);
+
+  return chart ? (
+    <div className="flex items-center gap-10 pb-12">
       <div className="relative w-full flex items-center gap-4">
         {/* Bars */}
         <PdfChartBar
-          percentage={inventoryPercentage}
+          percentage={chart?.inventoryPercentage}
           label="Inventory"
           color={
             darkMode ? 'bg-white text-gray-500' : 'bg-gray-200 text-gray-500'
@@ -67,13 +54,13 @@ const PdfChart = ({ darkMode = false }: PdfChartProps) => {
           delay={0}
         />
         <PdfChartBar
-          percentage={editingPercentage}
+          percentage={chart?.editingPercentage}
           label="Editing"
           color="bg-gray-500 text-white"
           delay={0.2}
         />
         <PdfChartBar
-          percentage={completedPercentage}
+          percentage={chart?.completedPercentage}
           label="Completed"
           color="bg-primary text-white"
           delay={0.4}
@@ -83,7 +70,11 @@ const PdfChart = ({ darkMode = false }: PdfChartProps) => {
         <PdfChartCurve />
       </div>
       {/* Total project cost */}
-      <PdfChartTotalCost totalCost={selectedProject?.totalCost || 1800000} />
+      <PdfChartTotalCost totalCost={chart.totalCost} />
+    </div>
+  ) : (
+    <div className="flex items-center justify-center h-full w-full opacity-50 py-10">
+      <Spinner />
     </div>
   );
 };
@@ -133,6 +124,7 @@ const PdfChartBar = ({
       <PdfChartLabel delay={delay}>{label}</PdfChartLabel>
       <div className="rounded-full overflow-hidden w-full h-full">
         <motion.div
+          key={percentage}
           initial={{ x: '-100%' }}
           animate={{ x: 0 }}
           transition={{
@@ -147,11 +139,12 @@ const PdfChartBar = ({
           )}
         >
           <motion.span
+            key={percentage}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3, delay: delay + 0.2 }}
           >
-            {percentage}%
+            {percentage.toFixed(2)}%
           </motion.span>
         </motion.div>
       </div>
@@ -210,7 +203,7 @@ const PdfChartTotalCost = ({ totalCost }: { totalCost: number }) => {
       <PdfChartLabel delay={0} className="p-0">
         Total Project Cost
       </PdfChartLabel>
-      <span className="text-5xl font-extralight">
+      <span className="pl-3 text-5xl font-extralight">
         <AnimatedNumber
           value={'$' + totalCost.toLocaleString()}
           duration={1.2}

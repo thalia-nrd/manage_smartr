@@ -1,8 +1,13 @@
 import { Request, Response } from 'express';
 import { ProjectService } from './project.service';
 import { ShortGetProjectResponse } from './project.type';
+import { PdfService } from '../pdf/pdf.service';
+import { OrderService } from '../order/order.service';
+import { OrderStatusType } from '@prisma/client';
 
 const projectService = new ProjectService();
+const pdfService = new PdfService();
+const orderService = new OrderService();
 
 export class ProjectController {
   async getAll(req: Request, res: Response) {
@@ -63,6 +68,44 @@ export class ProjectController {
       res.json({ message: 'Project deleted successfully' });
     } catch (err) {
       res.status(400).json({ error: (err as Error).message });
+    }
+  }
+
+  async getProgress(req: Request, res: Response) {
+    try {
+      const { projectId } = req.params;
+      const project = await projectService.getById(projectId);
+      const pdfs = await pdfService.getAllByProject(projectId);
+      const totalPdfs =
+        pdfs.ready.length +
+        pdfs.request.length +
+        pdfs.changed.length +
+        pdfs.ordered.length;
+
+      const totalCompleted = pdfs.ordered
+        .filter(async (pdf) => pdf.orderId != null)
+        .filter(
+          async (pdf) =>
+            (await orderService.getById(pdf.orderId!))?.status !=
+            OrderStatusType.pending
+        ).length;
+      const totalEditing =
+        pdfs.request.length +
+        pdfs.changed.length +
+        (pdfs.ordered.length - totalCompleted);
+
+      const calcPercentage = (count: number) => {
+        return totalPdfs > 0 ? (count / totalPdfs) * 100 : 0;
+      };
+
+      res.json({
+        totalCost: project.totalCost,
+        inventoryPercentage: calcPercentage(pdfs.ready.length),
+        editingPercentage: calcPercentage(totalEditing),
+        completedPercentage: calcPercentage(totalCompleted),
+      });
+    } catch (err) {
+      res.status(404).json({ error: (err as Error).message });
     }
   }
 }

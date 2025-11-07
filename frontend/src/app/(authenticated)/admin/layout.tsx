@@ -39,11 +39,11 @@ const adminMenu = [
 
 const AdminLayout = ({ children }: PropsWithChildren) => {
   return (
-    <div className="px-12 py-8 space-y-8">
+    <div className="px-12 py-8 flex flex-col gap-8 h-screen">
       <TopNav />
-      <div className="flex gap-12">
+      <div className="flex gap-12 h-full">
         <Sidebar items={adminMenu} />
-        <div className="w-full px-8">{children}</div>
+        <div className="w-full px-8 overflow-y-scroll">{children}</div>
       </div>
     </div>
   );

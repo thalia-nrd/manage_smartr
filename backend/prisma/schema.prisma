@@ -37,8 +37,10 @@ model User {
   role         UserRoleType
   status       UserStatusType @default(active)
   createdAt    DateTime @default(now())
+  profileUrl   String?
   
-  projects     Project[]
+  projects     Project[] @relation("UserProjects")
+  salesProjects Project[] @relation("SalesPersonProjects")
   noteMessages NoteMessage[]
 }
 
@@ -49,7 +51,8 @@ model User {
 **/
 model Project {
   id           String   @id @default(uuid())
-  userId       String
+  userId       String?
+  salesPersonId String?
   name         String
   siteAddress  String?
   totalCost    Float
@@ -58,7 +61,8 @@ model Project {
   endDate      DateTime 
   createdAt    DateTime @default(now())
 
-  user         User     @relation(fields: [userId], references: [id])
+  user        User? @relation("UserProjects", fields: [userId], references: [id])
+  salesPerson User? @relation("SalesPersonProjects", fields: [salesPersonId], references: [id])
 
   orders       Order[]
   pdfDocuments PdfDocument[]
@@ -76,6 +80,7 @@ enum OrderStatusType {
   manufactured
   pending
   ordered
+  rejected
 }
 
 model Order {
@@ -117,18 +122,20 @@ model PdfDocument {
 **/
 enum EditRequestStatusType {
   requested
+  changed
   approved
   denied
 }
 
 model EditRequest {
   id                     String   @id @default(uuid())
-  mainEditRequest        String?
+  pdfNumber              String
   previousPdfDocumentId  String
   nextPdfDocumentId      String?
   description            String
   status                 EditRequestStatusType @default(requested)
   createdAt              DateTime @default(now())
+  updatedAt              DateTime @default(now()) @updatedAt
 
   previousPdfDocument    PdfDocument @relation("PreviousEditRequests", fields: [previousPdfDocumentId], references: [id])
   nextPdfDocument        PdfDocument? @relation("NextEditRequests", fields: [nextPdfDocumentId], references: [id])
