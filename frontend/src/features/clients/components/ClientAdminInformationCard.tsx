@@ -8,8 +8,7 @@ const ClientAdminInfoCard = () => {
 
   if (isLoading) return <div>Loading...</div>;
   if (error) return <div>Failed to load client data.</div>;
-
-  console.log('Client Data:', data);
+  if (!data) return <div>No client information available.</div>;
 
   return (
     <div className="bg-white/50 rounded-xl p-8 shadow-xs flex flex-col gap-6 w-full">
