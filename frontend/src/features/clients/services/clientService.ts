@@ -5,7 +5,11 @@ import { fetchApi } from '@/lib/api';
 // add props
 //}
 
- export interface ClientForm {
+ //export interface ClientForm {
+// add props
+//}
+
+ export interface ClientCard {
     id: string
     name: string;
     phoneNumber: string;
@@ -20,8 +24,8 @@ const BASE_URL = '/api/client';
 //   return fetchApi<ClientResponse[]>(BASE_URL);
 // }
 
-export async function getClientById(id: string): Promise<ClientForm> {
-  return fetchApi<ClientForm>(`${BASE_URL}/${id}`);
+export async function getClientById(id: string): Promise<ClientCard> {
+  return fetchApi<ClientCard>(`${BASE_URL}/${id}`);
 }
 
 // export async function createClient(data: ClientForm): Promise<ClientResponse> {

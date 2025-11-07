@@ -1,7 +1,8 @@
 // TODO:This code will be like this: they'll be add later
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-    ClientForm,
+  // ClientForm,
+  ClientCard,
   //getAllClients,
   getClientById,
   // createClient,
@@ -33,7 +34,7 @@ import {
    */
 
 export function useClient(id: string) {
-  return useQuery<ClientForm>({
+  return useQuery<ClientCard>({
     queryKey: ['clients', id],
     queryFn: () => getClientById(id),
     enabled: !!id,
