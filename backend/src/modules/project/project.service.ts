@@ -9,7 +9,7 @@ export class ProjectService {
       return prisma.project.findMany({
         include: {
           user: true,
-          salesPerson: true,
+         // salesPerson: true,
         },
       });
     }
@@ -18,7 +18,7 @@ export class ProjectService {
       where: { userId },
       include: {
         user: true,
-        salesPerson: true,
+        //salesPerson: true,
       },
     });
   }
@@ -30,7 +30,7 @@ export class ProjectService {
         user: true,
         orders: true,
         pdfDocuments: { select: { id: true } },
-        salesPerson: true,
+       // salesPerson: true,
       },
     });
 
