@@ -1,11 +1,15 @@
 'use client';
 
 import React from 'react';
+import { useStore } from '@/store';
 import { useProject } from '@/hook/useProjects';
 
 const ProjectAdminInfoCard = () => {
-  const { data , isLoading, isError } = useProject("b4b29ac6-38e4-446d-b271-3aa57f315773");
+  const selectedProject = useStore((state) => state.project.selectedProject);
+  const { data, isLoading, isError } = useProject(selectedProject?.id || null);
 
+  if (!selectedProject)
+    return <div>Please select a project to view details.</div>;
   if (isLoading) return <div>Loading...</div>;
   if (isError) return <div>Error loading project data</div>;
   if (!data) return <div>No project information available.</div>;
