@@ -33,10 +33,10 @@ import {
 }
    */
 
-export function useClient(id: string) {
+export function useClient(id: string | null) {
   return useQuery<ClientCard>({
     queryKey: ['clients', id],
-    queryFn: () => getClientById(id),
+    queryFn: () => getClientById(id as string),
     enabled: !!id,
   });
 }
