@@ -14,9 +14,9 @@ export class OrderController {
 
       var paginationOrder: PaginationResult<Order> | null = null;
       if(userRole === UserRoleType.admin) {
-        paginationOrder = await orderService.getAll({ page, limit });
+        paginationOrder = await orderService.pagination({ page, limit });
       } else {
-        paginationOrder = await orderService.getAllByUser(id, { page, limit });
+        paginationOrder = await orderService.paginationByUser(id, { page, limit });
       }
       
       res.status(201).json(paginationOrder);

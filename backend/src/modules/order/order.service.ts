@@ -3,7 +3,7 @@ import { prisma } from '../../infrastructure/database/prisma';
 import { paginate, PaginationParams, PaginationResult } from '../../core/pagination/pagination';
 
 export class OrderService {
-  async getAll(pagination: PaginationParams): Promise<PaginationResult<Order>> {
+  async pagination(pagination: PaginationParams): Promise<PaginationResult<Order>> {
     return paginate(
       (args) => prisma.order.findMany({ ...args, include: { pdfs: true } }),
       () => prisma.order.count(),
@@ -11,7 +11,7 @@ export class OrderService {
     );
   }
 
-  async getAllByUser(userId: string, pagination: PaginationParams): Promise<PaginationResult<Order>> {
+  async paginationByUser(userId: string, pagination: PaginationParams): Promise<PaginationResult<Order>> {
     const where = { project: { userId } };
     return paginate(
       (args) => prisma.order.findMany({ ...args, where, include: { pdfs: true } }),
