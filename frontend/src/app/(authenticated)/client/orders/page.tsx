@@ -1,5 +1,7 @@
+import OrderClientTable from '@/features/orders/components/display/OrderClientTable';
+
 const ClientOrdersPage = () => {
-  return <div>OrdersPage</div>;
+  return <OrderClientTable />;
 };
 
 export default ClientOrdersPage;

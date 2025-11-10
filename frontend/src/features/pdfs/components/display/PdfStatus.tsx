@@ -1,30 +1,30 @@
 import { Status, StatusProps } from '@/components/common/Status';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { PdfStatusType } from '../../types/pdf';
 
 const pdfStatusOptions: StatusProps['options'] = [
   {
-    value: PdfStatusType.READY,
+    value: PdfStatusType.ready,
     label: 'Ready to Order',
     color: 'gray' as const,
   },
   {
-    value: PdfStatusType.EDIT_REQUESTED,
+    value: PdfStatusType.editRequested,
     label: 'Edit Requested',
     color: 'yellow',
   },
   {
-    value: PdfStatusType.EDIT_COMPLETED,
+    value: PdfStatusType.editCompleted,
     label: 'Edit Completed',
     color: 'blue',
   },
   {
-    value: PdfStatusType.ORDER_PENDING,
+    value: PdfStatusType.orderPending,
     label: 'Order Pending',
     color: 'brown',
   },
   {
-    value: PdfStatusType.ORDER_COMPLETED,
+    value: PdfStatusType.orderCompleted,
     label: 'Order Completed',
     color: 'green',
   },
@@ -35,20 +35,22 @@ interface PDFStatusProps extends StatusProps {
 }
 
 export function PDFStatus({
-  status = PdfStatusType.READY,
+  status = PdfStatusType.ready,
   isEditable = false,
   ...props
 }: PDFStatusProps) {
   const [pdfStatus, setPdfStatus] = useState(status);
 
+  const currentStatus = useMemo(
+    () => pdfStatusOptions?.find((option) => option.value === pdfStatus),
+    [pdfStatus]
+  );
+
   return (
     <Status
       {...props}
-      status={pdfStatus}
-      color={
-        pdfStatusOptions?.find((option) => option.value === pdfStatus)?.color ??
-        'gray'
-      }
+      status={currentStatus?.label}
+      color={currentStatus?.color ?? 'gray'}
       onSelect={
         isEditable
           ? (newStatus) => {

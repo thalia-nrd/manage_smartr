@@ -1,48 +1,37 @@
 import { OrderType } from '@/features/orders/types/order';
 import { ProjectType } from '@/features/projects/types/project';
+import type {
+  PdfDocument as PdfDocumentBase,
+  EditRequest as EditRequestBase,
+} from '@backend/types';
+import { EditRequestStatusType as ServerEditRequestStatusType } from '@backend/types';
 
-export interface PdfDocumentType {
-  id: string;
-  pdfNumber: string;
-  projectId: string;
-  orderId: string;
-  name: string;
-  createdAt: Date;
-  updatedAt: Date;
+export interface PdfDocumentType extends PdfDocumentBase {
   project: ProjectType;
   order: OrderType;
   editRequests: EditRequestType[];
 }
 
-export interface EditRequestType {
-  id: string;
-  pdfNumber: string;
-  previousPdfDocumentId: string;
-  nextPdfDocumentId: string;
-  description: string;
-  status: EditRequestStatusType;
-  createdAt: Date;
-  updatedAt: Date;
+export interface EditRequestType extends EditRequestBase {
+  pdfDocument: PdfDocumentType;
 }
 
-export enum EditRequestStatusType {
-  REQUESTED = 'requested',
-  CHANGED = 'changed',
-  APPROVED = 'approved',
-  DENIED = 'denied',
-}
+// Re-export the enum with a different name for clarity
+export const EditRequestStatusType = ServerEditRequestStatusType;
+export type EditRequestStatusType =
+  (typeof ServerEditRequestStatusType)[keyof typeof ServerEditRequestStatusType];
 
-export enum PdfStatusType {
-  READY = 'Ready',
-  EDIT_REQUESTED = 'Edit Requested',
-  EDIT_COMPLETED = 'Edit Completed',
-  ORDER_PENDING = 'Order Pending',
-  ORDER_COMPLETED = 'Order Completed',
-}
+export const PdfStatusType = {
+  ready: 'ready',
+  editRequested: 'editRequested',
+  editCompleted: 'editCompleted',
+  orderPending: 'orderPending',
+  orderCompleted: 'orderCompleted',
+};
 
-export const EDIT_REQUEST_STATUS_MAP = {
-  [EditRequestStatusType.REQUESTED]: PdfStatusType.EDIT_REQUESTED,
-  [EditRequestStatusType.CHANGED]: PdfStatusType.EDIT_COMPLETED,
-  [EditRequestStatusType.APPROVED]: PdfStatusType.READY,
-  [EditRequestStatusType.DENIED]: PdfStatusType.EDIT_REQUESTED,
+export const EditRequestStatusMap: Record<EditRequestStatusType, string> = {
+  [EditRequestStatusType.requested]: PdfStatusType.editRequested,
+  [EditRequestStatusType.changed]: PdfStatusType.editCompleted,
+  [EditRequestStatusType.approved]: PdfStatusType.ready,
+  [EditRequestStatusType.denied]: PdfStatusType.editRequested,
 };
