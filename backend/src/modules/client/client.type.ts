@@ -11,15 +11,3 @@ export type ClientPayload = {
   role: UserRoleType;
   profileUrl?: string;
 };
-
-export type ClientResponse = {
-  id: string;
-  email: string;
-  name: string;
-  phoneNumber?: string;
-  address?: string;
-  companyName?: string;
-  role: UserRoleType;
-  status: UserStatusType;
-  profileUrl?: string;
-};

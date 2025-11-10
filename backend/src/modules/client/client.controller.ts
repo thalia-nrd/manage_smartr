@@ -1,8 +1,8 @@
 import { Request, Response } from 'express';
 import { ClientService } from './client.service';
-import { ClientResponse } from './client.type';
 import { ProjectService } from '../project/project.service';
 import { PdfService } from '../pdf/pdf.service';
+import { User } from '@prisma/client';
 
 const clientService = new ClientService();
 const projectService = new ProjectService();
@@ -10,7 +10,7 @@ const pdfService = new PdfService();
 
 export class ClientController {
   async create(req: Request, res: Response) {
-    var user: ClientResponse | undefined;
+    var user: User | undefined;
     var fileName: string | undefined;
     try {
       const file = req.file;
@@ -50,7 +50,9 @@ export class ClientController {
 
   async getAll(req: Request, res: Response) {
     try {
-      const users = await clientService.getAllClients();
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 10;
+      const users = await clientService.pagination({ limit, page });
       res.status(200).json(users);
     } catch (err) {
       res.status(400).json({ error: (err as Error).message });
