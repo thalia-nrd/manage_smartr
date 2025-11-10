@@ -11,7 +11,7 @@ export interface ProjectResponse {
 
 // TODO:　it'll be added later
 export interface ProjectForm {
-// add props
+  // add props
 }
 
 export interface ProjectCard {
@@ -32,7 +32,7 @@ export async function fetchAllProjects(): Promise<ProjectResponse[]> {
 
 // TODO:　they'll be added later
 export async function fetchProjectById(id: string): Promise<ProjectCard> {
-   return fetchApi<ProjectCard>(`${BASE_URL}/${id}`);
+  return fetchApi<ProjectCard>(`${BASE_URL}/${id}`);
 }
 
 // export async function createProject(

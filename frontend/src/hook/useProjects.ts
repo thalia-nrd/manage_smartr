@@ -34,11 +34,11 @@ export function useProjects() {
 
 // TODO: they'll be added later
 export function useProject(id: string | null) {
-   return useQuery<ProjectCard>({
-     queryKey: ['projects', id],
-     queryFn: () => fetchProjectById(id!),
-     enabled: !!id,
-   });
+  return useQuery<ProjectCard>({
+    queryKey: ['projects', id],
+    queryFn: () => fetchProjectById(id!),
+    enabled: !!id,
+  });
 }
 
 // export function useProjectMutations() {

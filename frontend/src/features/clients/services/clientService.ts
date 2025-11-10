@@ -5,17 +5,17 @@ import { fetchApi } from '@/lib/api';
 // add props
 //}
 
- //export interface ClientForm {
+//export interface ClientForm {
 // add props
 //}
 
- export interface ClientCard {
-    id: string
-    name: string;
-    phoneNumber: string;
-    email: string;
-    address: string;
-    projects: string[];
+export interface ClientCard {
+  id: string;
+  name: string;
+  phoneNumber: string;
+  email: string;
+  address: string;
+  projects: string[];
 }
 
 const BASE_URL = '/api/client';
