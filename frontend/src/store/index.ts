@@ -39,6 +39,10 @@ export const useStore = create<Store>()(
             ...currentState.project,
             ...persisted?.project,
           },
+          client: {
+            ...currentState.client,
+            ...persisted?.client,
+          },
         };
       },
     },
