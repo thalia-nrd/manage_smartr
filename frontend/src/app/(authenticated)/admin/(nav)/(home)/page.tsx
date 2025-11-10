@@ -4,15 +4,15 @@ import React from 'react';
 import ProjectAdminInfoCard from '@/features/projects/components/ProjectAdminInformationCard';
 import NotificationsCard from '@/features/notifications/components/NotificationAdminCard';
 import ClientAdminInfoCard from '@/features/clients/components/ClientAdminInformationCard';
-import { useClients } from '@/features/clients/services/services';
+import { useClient } from '@/hook/useClients';
 
 const AdminHomePage = () => {
-  const { data } = useClients();
+  const { data: client } = useClient('8553107f-91cf-4839-bb6e-8ef9a2f3e0e5');
 
   return (
     <div className="p-8 space-y-6">
       <h2 className="text-2xl font-semibold text-gray-800">
-        Hello, {data?.name ?? 'User'}!
+        Hello, {client?.name ?? 'User'}!
       </h2>
 
       <div className="flex gap-6">
