@@ -27,9 +27,9 @@ export const useStore = create<Store>()(
           selectedProject: state.project.selectedProject,
         },
         // Add any other slices you want to persist.
-        // client: {
-        //   selectedClientId: state.client.selectedClientId,
-        // },
+        client: {
+          selectedClientId: state.client.selectedClientId,
+        },
       }),
       merge: (persistedState, currentState) => {
         const persisted = persistedState as Partial<Store>;
@@ -41,6 +41,6 @@ export const useStore = create<Store>()(
           },
         };
       },
-    }
-  )
+    },
+  ),
 );

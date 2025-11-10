@@ -1,10 +1,12 @@
 'use client';
 
 import React from 'react';
+import { useStore } from '@/store';
 import { useClient } from '@/hook/useClients';
 
 const ClientAdminInfoCard = () => {
-  const { data, isLoading, error } = useClient("8553107f-91cf-4839-bb6e-8ef9a2f3e0e5");
+  const selectedClient = useStore((state) => state.client.selectedClientId);
+  const { data, isLoading, error } = useClient(selectedClient);
 
   if (isLoading) return <div>Loading...</div>;
   if (error) return <div>Failed to load client data.</div>;
@@ -12,7 +14,7 @@ const ClientAdminInfoCard = () => {
 
   return (
     <div className="bg-white/50 rounded-xl p-8 shadow-xs flex flex-col gap-6 w-full">
-      { data && (
+      {data && (
         <div key={data.id}>
           <h4 className="font-bold text-lg">Client Information</h4>
           <div
