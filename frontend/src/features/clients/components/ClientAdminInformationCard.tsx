@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { Spinner } from '@/components/ui/spinner';
 import { useStore } from '@/store';
 import { useClient } from '@/hook/useClients';
 
@@ -8,7 +9,7 @@ const ClientAdminInfoCard = () => {
   const selectedClient = useStore((state) => state.client.selectedClientId);
   const { data, isLoading, error } = useClient(selectedClient);
 
-  if (isLoading) return <div>Loading...</div>;
+  if (isLoading) return <div><Spinner /></div>;
   if (error) return <div>Failed to load client data.</div>;
   if (!data) return <div>No client information available.</div>;
 

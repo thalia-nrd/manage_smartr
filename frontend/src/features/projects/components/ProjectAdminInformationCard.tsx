@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { Spinner } from '@/components/ui/spinner';
 import { useStore } from '@/store';
 import { useProject } from '@/hook/useProjects';
 
@@ -10,7 +11,7 @@ const ProjectAdminInfoCard = () => {
 
   if (!selectedProject)
     return <div>Please select a project to view details.</div>;
-  if (isLoading) return <div>Loading...</div>;
+  if (isLoading) return <div> <Spinner /></div>;
   if (isError) return <div>Error loading project data</div>;
   if (!data) return <div>No project information available.</div>;
 
