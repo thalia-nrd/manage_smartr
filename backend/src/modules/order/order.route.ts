@@ -10,7 +10,7 @@ const orderController = new OrderController();
 router.get(
   '/',
   authenticate,
-  authorize(UserRoleType.admin),
+  authorize(UserRoleType.admin, UserRoleType.client),
   orderController.getAll.bind(orderController)
 );
 
