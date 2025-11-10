@@ -55,7 +55,7 @@ const ClinetHomePage = () => {
     const fetchDashboard = async () => {
       if (!selectedProject?.id) return;
       const data: DashboardResponse = await fetchApi(
-        `/api/client/${selectedProject?.id}/dashboard`
+        `/api/client/${selectedProject?.id}/dashboard`,
       );
 
       if (data) {

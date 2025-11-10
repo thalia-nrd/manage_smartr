@@ -9,7 +9,7 @@ export interface ProjectState {
 }
 
 export const createProjectSlice: StateCreator<Store, [], [], ProjectState> = (
-  set
+  set,
 ) => {
   return {
     selectedProject: null,
