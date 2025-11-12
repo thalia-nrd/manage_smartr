@@ -3,20 +3,21 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   // ClientForm,
   ClientCard,
-  //getAllClients,
+  ClientResponse,
+  getAllClients,
   getClientById,
   // createClient,
   //updateClient,
   //deleteClient,
 } from '../features/clients/services/clientService';
 
-/*export function useClients() {
+export function useClients() {
   const {
-    data: projects = [],
+    data: clients = [],
     isLoading,
     isError,
     refetch,
-  } = useQuery({
+  } = useQuery<ClientResponse[]>({
     queryKey: ['clients'],
     queryFn: getAllClients,
     staleTime: 1000 * 60 * 1, // 1 minute cache
@@ -25,13 +26,12 @@ import {
   });
 
    return {
-     projects,
+     clients,
      isLoading,
      isError,
      refetch,
    };
 }
-   */
 
 export function useClient(id: string | null) {
   return useQuery<ClientCard>({
