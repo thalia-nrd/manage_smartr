@@ -5,7 +5,7 @@ import { DataTableColumnHeader } from '@/components/table/DataTableColumnHeader'
 import { createColumnHelper } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { useOrders } from '../../hooks/useOrder';
-import { OrderType } from '../../types/order';
+import { OrderType } from '../../types/orderType';
 import { OrderStatus } from './OrderStatus';
 
 const columnHelper = createColumnHelper<Partial<OrderType>>();

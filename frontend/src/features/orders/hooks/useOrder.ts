@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { fetchAllOrders } from '../services/orderService';
-import { OrderType } from '../types/order';
+import { OrderType } from '../types/orderType';
 import { ServerResponse, PaginationParams } from '@/types/backend';
 
 export function useOrders(initialPage = 1, initialLimit = 10) {

@@ -1,7 +1,7 @@
 import { fetchApi } from '@/lib/api';
 import { ServerResponse, PaginationParams } from '@/types/backend';
 import { Order } from '@backend/types';
-import { NoteMessageType, OrderType } from '../types/order';
+import { NoteMessageType, OrderType } from '../types/orderType';
 import { ProjectType } from '@/features/projects/types/project';
 import { PdfDocumentType } from '@/features/pdfs/types/pdf';
 
