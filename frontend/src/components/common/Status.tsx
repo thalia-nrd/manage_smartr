@@ -10,6 +10,10 @@ import {
   SelectItem,
 } from '@/components/ui/select';
 import { PropsWithChildren } from 'react';
+import {
+  EditRequestStatusType,
+  PdfStatusType,
+} from '@/features/pdfs/types/pdf';
 
 export interface StatusProps {
   status?: string;

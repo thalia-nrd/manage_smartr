@@ -1,41 +1,40 @@
-import { Status } from '@/components/common/Status';
-import { StatusProps } from '@/components/common/Status';
-import { useState } from 'react';
-import { ORDER_STATUS } from '../../types/order';
+import { Status, StatusProps } from '@/components/common/Status';
+import { useMemo, useState } from 'react';
+import { OrderStatusType } from '../../types/order';
 
 const orderStatusOptions: StatusProps['options'] = [
   {
-    value: ORDER_STATUS.PLACED,
+    value: OrderStatusType.pending,
     label: 'Order Placed',
     color: 'gray',
   },
   {
-    value: ORDER_STATUS.CONFIRMED,
+    value: OrderStatusType.ordered,
     label: 'Order Confirmed',
     color: 'yellow',
   },
   {
-    value: ORDER_STATUS.MANUFACTURING,
+    value: OrderStatusType.manufacturing,
     label: 'Order Manufacturing',
     color: 'brown',
   },
   {
-    value: ORDER_STATUS.DELIVERING,
+    value: OrderStatusType.delivery,
     label: 'Order Delivering',
     color: 'blue',
   },
   {
-    value: ORDER_STATUS.DELIVERED,
+    value: OrderStatusType.delivered,
     label: 'Order Delivered',
     color: 'green',
   },
   {
-    value: ORDER_STATUS.MANUFACTURED,
+    value: OrderStatusType.manufactured,
     label: 'Order Manufactured',
     color: 'purple',
   },
   {
-    value: ORDER_STATUS.REJECTED,
+    value: OrderStatusType.rejected,
     label: 'Order Rejected',
     color: 'red',
   },
@@ -46,20 +45,22 @@ interface OrderStatusProps extends StatusProps {
 }
 
 export function OrderStatus({
-  status = ORDER_STATUS.PLACED,
+  status = OrderStatusType.pending,
   isEditable = false,
   ...props
 }: OrderStatusProps) {
   const [orderStatus, setOrderStatus] = useState(status);
 
+  const currentStatus = useMemo(
+    () => orderStatusOptions?.find((option) => option.value === orderStatus),
+    [orderStatus]
+  );
+
   return (
     <Status
       {...props}
-      status={orderStatus}
-      color={
-        orderStatusOptions?.find((option) => option.value === orderStatus)
-          ?.color ?? 'gray'
-      }
+      status={currentStatus?.label}
+      color={currentStatus?.color ?? 'gray'}
       onSelect={
         isEditable
           ? (newStatus) => {

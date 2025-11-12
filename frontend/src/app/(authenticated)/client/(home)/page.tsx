@@ -10,7 +10,7 @@ import PdfChart from '@/features/pdfs/components/display/PdfChart';
 import PdfInfoLine from '@/features/pdfs/components/display/PdfInfoLine';
 import { PDFStatus } from '@/features/pdfs/components/display/PdfStatus';
 import {
-  EDIT_REQUEST_STATUS_MAP,
+  EditRequestStatusMap,
   EditRequestStatusType,
 } from '@/features/pdfs/types/pdf';
 import { fetchApi } from '@/lib/api';
@@ -241,7 +241,7 @@ const WallCard = ({ walls }: { walls?: DashboardResponse['wall'] }) => {
                   <PDFStatus
                     outline={true}
                     size="xs"
-                    status={EDIT_REQUEST_STATUS_MAP[pdf.status]}
+                    status={EditRequestStatusMap[pdf.status]}
                   />
                 </div>
               </Fragment>
