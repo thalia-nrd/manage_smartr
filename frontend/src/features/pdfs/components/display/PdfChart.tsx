@@ -4,44 +4,44 @@ import AnimatedNumber from '@/components/animated/AnimatedNumber';
 import AnimatedText from '@/components/animated/AnimatedText';
 import { Spinner } from '@/components/ui/spinner';
 import { EASING_CUBIC_IN, EASING_QUADRATIC_OUT } from '@/constants/ui';
-import { fetchApi } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { useStore } from '@/store';
 import { motion } from 'framer-motion';
-import { PropsWithChildren, useEffect, useState } from 'react';
+import { PropsWithChildren, useEffect } from 'react';
+import { toast } from 'sonner';
+import { usePdfChart } from '../../hoooks/usePdfChart';
 
 interface PdfChartProps {
   darkMode?: boolean;
 }
 
-interface PdfChartType {
-  totalCost: number;
-  inventoryPercentage: number;
-  editingPercentage: number;
-  completedPercentage: number;
-}
-
 const PdfChart = ({ darkMode = false }: PdfChartProps) => {
   const { selectedProject } = useStore((state) => state.project);
-  const [chart, setChart] = useState<PdfChartType | null>(null);
+  const {
+    data: chart,
+    isLoading,
+    isError,
+    refetch,
+  } = usePdfChart(selectedProject?.id);
 
-  // Fetch pdfs
   useEffect(() => {
-    const fetchChart = async () => {
-      if (!selectedProject?.id) return;
+    if (selectedProject?.id) {
+      refetch();
+    }
+  }, [selectedProject?.id, refetch]);
 
-      const data: PdfChartType = await fetchApi(
-        `/api/project/${selectedProject?.id}/progress`
-      );
+  useEffect(() => {
+    if (isError) {
+      toast.error('Error fetching dashboard', {
+        action: {
+          label: 'Retry',
+          onClick: () => refetch(),
+        },
+      });
+    }
+  }, [isError]);
 
-      if (data) {
-        setChart(data);
-      }
-    };
-    fetchChart();
-  }, [selectedProject?.id]);
-
-  return chart ? (
+  return chart && !isLoading && !isError ? (
     <div className="flex items-center gap-10 pb-12">
       <div className="relative w-full flex items-center gap-4">
         {/* Bars */}

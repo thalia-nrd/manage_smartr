@@ -71,39 +71,44 @@ export class ProjectController {
     }
   }
 
+  private async getProgressData(projectId: string) {
+    const project = await projectService.getById(projectId);
+    const pdfs = await pdfService.getAllByProject(projectId);
+    const totalPdfs =
+      pdfs.ready.length +
+      pdfs.request.length +
+      pdfs.changed.length +
+      pdfs.ordered.length;
+
+    const totalCompleted = pdfs.ordered
+      .filter(async (pdf) => pdf.orderId != null)
+      .filter(
+        async (pdf) =>
+          (await orderService.getById(pdf.orderId!))?.status !=
+          OrderStatusType.pending
+      ).length;
+    const totalEditing =
+      pdfs.request.length +
+      pdfs.changed.length +
+      (pdfs.ordered.length - totalCompleted);
+
+    const calcPercentage = (count: number) => {
+      return totalPdfs > 0 ? (count / totalPdfs) * 100 : 0;
+    };
+
+    return {
+      totalCost: project.totalCost,
+      inventoryPercentage: calcPercentage(pdfs.ready.length),
+      editingPercentage: calcPercentage(totalEditing),
+      completedPercentage: calcPercentage(totalCompleted),
+    };
+  }
+
   async getProgress(req: Request, res: Response) {
     try {
       const { projectId } = req.params;
-      const project = await projectService.getById(projectId);
-      const pdfs = await pdfService.getAllByProject(projectId);
-      const totalPdfs =
-        pdfs.ready.length +
-        pdfs.request.length +
-        pdfs.changed.length +
-        pdfs.ordered.length;
-
-      const totalCompleted = pdfs.ordered
-        .filter(async (pdf) => pdf.orderId != null)
-        .filter(
-          async (pdf) =>
-            (await orderService.getById(pdf.orderId!))?.status !=
-            OrderStatusType.pending
-        ).length;
-      const totalEditing =
-        pdfs.request.length +
-        pdfs.changed.length +
-        (pdfs.ordered.length - totalCompleted);
-
-      const calcPercentage = (count: number) => {
-        return totalPdfs > 0 ? (count / totalPdfs) * 100 : 0;
-      };
-
-      res.json({
-        totalCost: project.totalCost,
-        inventoryPercentage: calcPercentage(pdfs.ready.length),
-        editingPercentage: calcPercentage(totalEditing),
-        completedPercentage: calcPercentage(totalCompleted),
-      });
+      const data = await this.getProgressData(projectId);
+      res.json(data);
     } catch (err) {
       res.status(404).json({ error: (err as Error).message });
     }
