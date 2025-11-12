@@ -1,5 +1,7 @@
+import InvoiceTable from '@/features/invoices/components/InvoiceTable';
+
 const ClientInvoicesPage = () => {
-  return <div>InvoicesPage</div>;
+  return <InvoiceTable />;
 };
 
 export default ClientInvoicesPage;

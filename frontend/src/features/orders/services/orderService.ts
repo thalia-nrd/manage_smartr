@@ -1,11 +1,23 @@
 import { fetchApi } from '@/lib/api';
-import { ServerResponse } from '@/types/backend';
+import { ServerResponse, PaginationParams } from '@/types/backend';
 import { Order } from '@backend/types';
-import { NoteMessageType, OrderType } from '../types/order';
+import { NoteMessageType, OrderType } from '../types/orderType';
 import { ProjectType } from '@/features/projects/types/project';
 import { PdfDocumentType } from '@/features/pdfs/types/pdf';
 
-export const fetchAllOrders = async () => {
+export const fetchAllOrders = async (params?: PaginationParams) => {
+  const queryParams = new URLSearchParams();
+  if (params?.page) {
+    queryParams.append('page', params.page.toString());
+  }
+  if (params?.limit) {
+    queryParams.append('limit', params.limit.toString());
+  }
+
+  const url = `/api/order${
+    queryParams.toString() ? `?${queryParams.toString()}` : ''
+  }`;
+
   const orders = await fetchApi<
     ServerResponse<
       Order & {
@@ -14,7 +26,7 @@ export const fetchAllOrders = async () => {
         noteMessages: NoteMessageType[];
       }
     >
-  >('/api/order');
+  >(url);
   return {
     ...orders,
     data: orders.data.map(

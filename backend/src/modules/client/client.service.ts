@@ -1,9 +1,11 @@
+import { User, UserRoleType } from '@prisma/client';
 import { supabase } from '../../config/supabase';
+import { paginate, PaginationParams, PaginationResult } from '../../core/pagination/pagination';
 import { prisma } from '../../infrastructure/database/prisma';
-import { ClientPayload, ClientResponse } from './client.type';
+import { ClientPayload } from './client.type';
 
 export class ClientService {
-  async createClient(data: ClientPayload): Promise<ClientResponse> {
+  async createClient(data: ClientPayload): Promise<User> {
     const { email, password, name, companyName, role, address, phoneNumber } = data;
 
     const { data: signUpData, error } = await supabase.auth.signUp({ email, password });
@@ -12,7 +14,7 @@ export class ClientService {
     const supabaseUser = signUpData.user;
     if (!supabaseUser) throw new Error('Failed to create Supabase user');
 
-    const user = await prisma.user.create({
+    return await prisma.user.create({
       data: {
         id: supabaseUser.id,
         email,
@@ -23,55 +25,44 @@ export class ClientService {
         address,
       },
     });
-
-    return this._mapToClientResponse(user);
+  }
+  
+  async pagination(pagination: PaginationParams): Promise<PaginationResult<User>> {
+    const where = { role: UserRoleType.client };
+    return paginate(
+      (args) => prisma.user.findMany({
+        ...args,
+        where,
+        include: {
+          projects: {
+            select: {
+              id: true,
+              name: true,
+            }
+          },
+        },
+      }),
+      () => prisma.user.count({ where }),
+      pagination
+    );
   }
 
-  async getAllClients(): Promise<ClientResponse[]> {
-    const clients = await prisma.user.findMany({
+  async getAllClients(): Promise<User[]> {
+    return await prisma.user.findMany({
       where: { role: 'client' },
       include: {
         projects: true,
       },
     });
-
-    return clients.map((c) => ({
-      id: c.id,
-      name: c.name,
-      email: c.email,
-      phoneNumber: c.phoneNumber || undefined,
-      address: c.address || undefined,
-      role: c.role,
-      companyName: c.companyName || undefined,
-      status: c.status,
-      profileUrl: c.profileUrl || undefined,
-      projects: c.projects.map((p) => ({
-        id: p.id,
-        name: p.name,
-      })),
-    }));
   }
 
-  async getClientById(clientId: string): Promise<ClientResponse | null> {
-    const client = await prisma.user.findUnique({
+  async getClientById(clientId: string): Promise<User | null> {
+    return await prisma.user.findUnique({
       where: { id: clientId },
     });
-    if (!client) throw new Error('Client not found');
-
-    return {
-      id: client.id,
-      name: client.name,
-      email: client.email,
-      phoneNumber: client.phoneNumber || undefined,
-      address: client.address || undefined,
-      role: client.role,
-      status: client.status,
-      companyName: client.companyName || undefined,
-      profileUrl: client.profileUrl || undefined
-    };
   }
 
-  async updateClient(clientId: string, data: Partial<ClientPayload>): Promise<ClientResponse> {
+  async updateClient(clientId: string, data: Partial<ClientPayload>): Promise<User> {
     const { email, password, name, companyName, role, address, phoneNumber } = data;
     if(email || password) {
       const { error } = await supabase.auth.admin.updateUserById(clientId, {
@@ -81,7 +72,7 @@ export class ClientService {
       if (error) throw new Error('Failed to update Supabase user: ' + error.message);
     }
 
-    const updated = await prisma.user.update({
+    return await prisma.user.update({
       where: { id: clientId },
       data: {
         email,
@@ -92,8 +83,6 @@ export class ClientService {
         address,
       },
     });
-    
-    return this._mapToClientResponse(updated);
   }
 
   async deleteClient(clientId: string): Promise<void> {
@@ -136,19 +125,5 @@ export class ClientService {
 
   async deleteProfileImage(profileName: string) {
     await supabase.storage.from('profile-images').remove([profileName]);
-  }
-
-  private _mapToClientResponse(user: any): ClientResponse {
-    return {
-      id: user.id,
-      name: user.name || '',
-      email: user.email,
-      phoneNumber: user.phoneNumber || '',
-      address: user.address || '',
-      role: user.role,
-      status: user.status,
-      companyName: user.companyName || '',
-      profileUrl: user.profileUrl || null,
-    };
   }
 }

@@ -1,6 +1,6 @@
 import { Status, StatusProps } from '@/components/common/Status';
 import { useMemo, useState } from 'react';
-import { OrderStatusType } from '../../types/order';
+import { OrderStatusType } from '../../types/orderType';
 
 const orderStatusOptions: StatusProps['options'] = [
   {

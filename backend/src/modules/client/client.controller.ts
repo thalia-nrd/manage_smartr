@@ -1,8 +1,8 @@
 import { Request, Response } from 'express';
 import { ClientService } from './client.service';
-import { ClientResponse } from './client.type';
 import { ProjectService } from '../project/project.service';
 import { PdfService } from '../pdf/pdf.service';
+import { User } from '@prisma/client';
 
 const clientService = new ClientService();
 const projectService = new ProjectService();
@@ -10,7 +10,7 @@ const pdfService = new PdfService();
 
 export class ClientController {
   async create(req: Request, res: Response) {
-    var user: ClientResponse | undefined;
+    var user: User | undefined;
     var fileName: string | undefined;
     try {
       const file = req.file;
@@ -28,8 +28,12 @@ export class ClientController {
       var url;
       const fileExt = file?.originalname.split('.').pop();
       fileName = `${Date.now()}.${fileExt}`;
-      if(file) {
-        const profileImage = await clientService.uploadProfileImage(fileName, file, user.id);
+      if (file) {
+        const profileImage = await clientService.uploadProfileImage(
+          fileName,
+          file,
+          user.id
+        );
         url = profileImage.url;
       }
 
@@ -38,10 +42,10 @@ export class ClientController {
         profileUrl: file ? url : undefined,
       });
     } catch (err) {
-      if(user) {
+      if (user) {
         await clientService.deleteClient(user.id);
       }
-      if(fileName) {
+      if (fileName) {
         await clientService.deleteProfileImage(fileName);
       }
       res.status(400).json({ error: (err as Error).message });
@@ -50,7 +54,9 @@ export class ClientController {
 
   async getAll(req: Request, res: Response) {
     try {
-      const users = await clientService.getAllClients();
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 10;
+      const users = await clientService.pagination({ limit, page });
       res.status(200).json(users);
     } catch (err) {
       res.status(400).json({ error: (err as Error).message });
@@ -79,23 +85,32 @@ export class ClientController {
       const previousClient = await clientService.getClientById(clientId);
 
       var profileUrl: string | undefined;
-      if(file) {
+      if (file) {
         //generate the new file
-        const profileImage = await clientService.uploadProfileImage(fileName, file, clientId);
+        const profileImage = await clientService.uploadProfileImage(
+          fileName,
+          file,
+          clientId
+        );
         profileUrl = profileImage.url;
       }
 
-      const user = await clientService.updateClient(clientId, { ...req.body, profileUrl });
+      const user = await clientService.updateClient(clientId, {
+        ...req.body,
+        profileUrl,
+      });
 
       //delete the previous file
-      if(previousClient?.profileUrl) {
-        const fileName = new URL(previousClient.profileUrl).pathname.split("/").pop();
+      if (previousClient?.profileUrl) {
+        const fileName = new URL(previousClient.profileUrl).pathname
+          .split('/')
+          .pop();
         await clientService.deleteProfileImage(fileName!);
       }
 
       res.status(200).json(user);
     } catch (err) {
-      if(fileName) {
+      if (fileName) {
         await clientService.deleteProfileImage(fileName);
       }
       res.status(400).json({ error: (err as Error).message });
@@ -118,8 +133,8 @@ export class ClientController {
     try {
       const clientId = req.params.clientId;
       const client = await clientService.getClientById(clientId);
-      if(client?.profileUrl) {
-        const fileName = new URL(client.profileUrl).pathname.split("/").pop();
+      if (client?.profileUrl) {
+        const fileName = new URL(client.profileUrl).pathname.split('/').pop();
         await clientService.deleteProfileImage(fileName!);
       }
       await clientService.deleteClient(clientId);
@@ -129,59 +144,64 @@ export class ClientController {
     }
   }
 
+  private async getDashboardData(projectId: string) {
+    const project = await projectService.getById(projectId);
+    const pdfs = await pdfService.getAllByProject(projectId);
+
+    const lastRequestsChanged = [
+      ...pdfs.request.map((pdf) => ({
+        status: 'requested' as const,
+        ...pdf,
+      })),
+      ...pdfs.changed.map((pdf) => ({
+        status: 'changed' as const,
+        ...pdf,
+      })),
+    ]
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, 3)
+      .map((item) => ({
+        fileName: item.name,
+        status: item.status,
+      }));
+
+    const orders = project.orders.map((order) => ({
+      id: order.id,
+      status: order.status,
+      deliveryDate: order.orderDate,
+    }));
+
+    const salesPerson = project.salesPerson
+      ? {
+          name: project.salesPerson.name,
+          email: project.salesPerson.email,
+          profileUrl: project.salesPerson.profileUrl,
+        }
+      : null;
+
+    return {
+      project: {
+        name: project.name,
+        startDate: project.startDate,
+        endDate: project.endDate,
+        address: project.siteAddress,
+        salesPerson: salesPerson,
+      },
+      wall: {
+        fileRemained: pdfs.ready.length,
+        lastRequests: lastRequestsChanged,
+      },
+      order: orders,
+    };
+  }
+
   async dashboard(req: Request, res: Response) {
-      try {
-        const { projectId } = req.params;
-        const project = await projectService.getById(projectId);
-        const pdfs = await pdfService.getAllByProject(projectId);
-  
-        const lastRequestsChanged = [
-          ...pdfs.request.map((pdf) => ({
-            status: 'requested' as const,
-            ...pdf,
-          })),
-          ...pdfs.changed.map((pdf) => ({
-            status: 'changed' as const,
-            ...pdf,
-          })),
-        ]
-          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-          .slice(0, 3)
-          .map((item) => ({
-            fileName: item.name,
-            status: item.status,
-          }));
-  
-        const orders = project.orders.map((order) => ({
-          id: order.id,
-          status: order.status,
-          deliveryDate: order.orderDate,
-        }));
-  
-        const salesPerson = project.salesPerson
-          ? {
-              name: project.salesPerson.name,
-              email: project.salesPerson.email,
-              profileUrl: project.salesPerson.profileUrl,
-            }
-          : null;
-  
-        res.json({
-          project: {
-            name: project.name,
-            startDate: project.startDate,
-            endDate: project.endDate,
-            address: project.siteAddress,
-            salesPerson: salesPerson,
-          },
-          wall: {
-            fileRemained: pdfs.ready.length,
-            lastRequests: lastRequestsChanged,
-          },
-          order: orders,
-        });
-      } catch (err) {
-        res.status(403).json({ error: (err as Error).message });
-      }
+    try {
+      const { projectId } = req.params;
+      const data = await this.getDashboardData(projectId);
+      res.json(data);
+    } catch (err) {
+      res.status(403).json({ error: (err as Error).message });
     }
+  }
 }

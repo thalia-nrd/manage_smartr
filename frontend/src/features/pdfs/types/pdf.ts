@@ -1,4 +1,4 @@
-import { OrderType } from '@/features/orders/types/order';
+import { OrderType } from '@/features/orders/types/orderType';
 import { ProjectType } from '@/features/projects/types/project';
 import type {
   PdfDocument as PdfDocumentBase,
