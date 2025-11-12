@@ -1,0 +1,35 @@
+import { PdfDocumentType } from '@/features/pdfs/types/pdf';
+import { fetchApi } from '@/lib/api';
+import { PaginationParams, ServerResponse } from '@/types/backend';
+import { InvoiceType } from '../types/invoiceType';
+
+export const fetchAllInvoices = async (params?: PaginationParams) => {
+  const queryParams = new URLSearchParams();
+  if (params?.page) {
+    queryParams.append('page', params.page.toString());
+  }
+  if (params?.limit) {
+    queryParams.append('limit', params.limit.toString());
+  }
+
+  const url = `/api/invoice${
+    queryParams.toString() ? `?${queryParams.toString()}` : ''
+  }`;
+
+  const invoices = await fetchApi<ServerResponse<InvoiceType>>(url);
+  return {
+    ...invoices,
+    data: invoices.data.map(
+      (invoice): InvoiceType => ({
+        ...invoice,
+        invoicePdf: invoice.invoicePdf as PdfDocumentType,
+        deliveryDate: invoice.deliveryDate
+          ? new Date(invoice.deliveryDate)
+          : new Date(),
+        createdAt: invoice.createdAt ? new Date(invoice.createdAt) : new Date(),
+        updatedAt: invoice.updatedAt ? new Date(invoice.updatedAt) : new Date(),
+        deletedAt: invoice.deletedAt ? new Date(invoice.deletedAt) : null,
+      })
+    ),
+  };
+};

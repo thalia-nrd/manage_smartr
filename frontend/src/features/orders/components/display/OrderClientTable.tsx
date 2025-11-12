@@ -5,14 +5,14 @@ import { DataTableColumnHeader } from '@/components/table/DataTableColumnHeader'
 import { createColumnHelper } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { useOrders } from '../../hooks/useOrder';
-import { OrderType } from '../../types/order';
+import { OrderType } from '../../types/orderType';
 import { OrderStatus } from './OrderStatus';
-import { ServerResponse } from '@/types/backend';
 
 const columnHelper = createColumnHelper<Partial<OrderType>>();
 
 const OrderClientTable = () => {
-  const { orders, isLoading } = useOrders();
+  const { orders, isLoading, pagination, updatePage, updateLimit } =
+    useOrders();
 
   const columns = useMemo(
     () => [
@@ -67,6 +67,9 @@ const OrderClientTable = () => {
       columns={columns}
       data={orders?.data ?? []}
       isFetching={isLoading}
+      pagination={pagination}
+      onPageChange={updatePage}
+      onLimitChange={updateLimit}
     />
   );
 };

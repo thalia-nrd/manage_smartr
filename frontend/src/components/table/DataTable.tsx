@@ -28,15 +28,15 @@ import {
 
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { Dispatch, SetStateAction } from 'react';
-// import { PaginationType } from './DataTablePagination';
 import { DataTableViewOptions } from './DataTableViewOptions';
+import { DataTablePagination, PaginationType } from './DataTablePagination';
 
 interface DataTableProps<TData> {
   columns: ColumnDef<TData, any>[];
   data: TData[];
-  // pagination?: PaginationType;
-  // setPagination?: Dispatch<SetStateAction<PaginationType>>;
+  pagination?: PaginationType;
+  onPageChange?: (page: number) => void;
+  onLimitChange?: (limit: number) => void;
   isFetching: boolean;
   filter?: string;
   tbodyClass?: string;
@@ -46,8 +46,9 @@ interface DataTableProps<TData> {
 export function DataTable<TData>({
   columns,
   data: originalData,
-  // pagination,
-  // setPagination,
+  pagination,
+  onPageChange,
+  onLimitChange,
   isFetching,
   filter,
   tbodyClass,
@@ -56,7 +57,7 @@ export function DataTable<TData>({
   const [data, setData] = React.useState<TData[]>(originalData);
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    [],
+    []
   );
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
@@ -115,7 +116,7 @@ export function DataTable<TData>({
                         ? null
                         : flexRender(
                             header.column.columnDef.header,
-                            header.getContext(),
+                            header.getContext()
                           )}
                     </TableHead>
                   );
@@ -147,7 +148,7 @@ export function DataTable<TData>({
                     >
                       {flexRender(
                         cell.column.columnDef.cell,
-                        cell.getContext(),
+                        cell.getContext()
                       )}
                     </TableCell>
                   ))}
@@ -166,14 +167,14 @@ export function DataTable<TData>({
           </TableBody>
         </Table>
       </div>
-      {/* TODO: Implement pagination */}
-      {/* {pagination && setPagination && (
+      {pagination && onPageChange && onLimitChange && (
         <DataTablePagination
           table={table}
           pagination={pagination}
-          setPagination={setPagination}
+          onPageChange={onPageChange}
+          onLimitChange={onLimitChange}
         />
-      )} */}
+      )}
     </div>
   );
 }
