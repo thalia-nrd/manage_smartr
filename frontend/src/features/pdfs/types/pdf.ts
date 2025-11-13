@@ -46,3 +46,8 @@ export const EDIT_REQUEST_STATUS_MAP = {
   [EditRequestStatusType.APPROVED]: PdfStatusType.READY,
   [EditRequestStatusType.DENIED]: PdfStatusType.EDIT_REQUESTED,
 };
+
+export type DisplayPdfType = {
+  id: string;
+  name: string;
+};
