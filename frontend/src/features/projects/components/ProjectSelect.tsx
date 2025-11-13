@@ -18,10 +18,16 @@ import { Spinner } from '@/components/ui/spinner';
 const ProjectSelect = () => {
   const { projects, isLoading } = useProjects();
   const { selectedProject, selectProject } = useStore((state) => state.project);
+  const selectClient = useStore((state) => state.client.selectClient);
 
   useEffect(() => {
     if (projects.length > 0 && !selectedProject) {
-      selectProject(projects[0] as ProjectType);
+      const firstProject = projects[0] as ProjectType;
+      selectProject(firstProject);
+
+      if (firstProject?.user?.id) {
+        selectClient(firstProject.user.id);
+      }
     }
   }, [projects, selectedProject]);
 
@@ -37,14 +43,23 @@ const ProjectSelect = () => {
     <div>
       <Select
         value={selectedProject?.id || undefined}
-        onValueChange={(id) =>
-          selectProject(projects.find((p) => p.id === id) as ProjectType | null)
-        }
+        onValueChange={(id) => {
+          const selected = projects.find(
+            (p) => p.id === id,
+          ) as ProjectType | null;
+          selectProject(selected);
+
+          if (selected?.user?.id) {
+            selectClient(selected.user.id);
+          } else {
+            selectClient(null);
+          }
+        }}
       >
         <SelectTrigger
           className={cn(
             'gap-4 w-fit p-0 min-w-0 rounded-full border-none shadow-none focus-visible:ring-0 cursor-pointer',
-            selectedProject && 'bg-transparent'
+            selectedProject && 'bg-transparent',
           )}
         >
           {selectedProject ? (

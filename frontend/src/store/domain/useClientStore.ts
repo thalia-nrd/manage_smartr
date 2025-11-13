@@ -9,7 +9,7 @@ export interface ClientState {
 }
 
 export const createClientSlice: StateCreator<Store, [], [], ClientState> = (
-  set
+  set,
 ) => {
   return {
     selectedClientId: null,

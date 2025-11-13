@@ -1,22 +1,25 @@
 import { Request, Response } from 'express';
 import { OrderService } from './order.service';
-import { OrderStatusType, UserRoleType } from '@prisma/client';
+import { Order, OrderStatusType, UserRoleType } from '@prisma/client';
+import { PaginationResult } from '../../core/pagination/pagination';
 
 const orderService = new OrderService();
 
 export class OrderController {
   async getAll(req: Request, res: Response) {
     try {
-      const orders = await orderService.getAll();
-      res.status(201).json(
-        orders.map(({id, orderDate, deliveryDate, pdfs, status}) => ({
-          id,
-          orderDate,
-          deliveryDate,
-          pdfs,
-          status,
-        }))
-      );
+      const { id, userRole } = req.user!;
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 10;
+
+      var paginationOrder: PaginationResult<Order> | null = null;
+      if(userRole === UserRoleType.admin) {
+        paginationOrder = await orderService.pagination({ page, limit });
+      } else {
+        paginationOrder = await orderService.paginationByUser(id, { page, limit });
+      }
+      
+      res.status(201).json(paginationOrder);
     } catch (err) {
       res.status(400).json({ error: (err as Error).message });
     }

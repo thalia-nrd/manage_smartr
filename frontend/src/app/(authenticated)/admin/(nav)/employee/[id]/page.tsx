@@ -20,12 +20,11 @@ const employeeSchema = z.object({
 type EmployeeFormType = z.infer<typeof employeeSchema>;
 
 const AdminEmployeeDetailPage = () => {
-
   const router = useRouter();
 
   const handleBack = () => {
     router.back();
-  }
+  };
 
   const form = useForm<EmployeeFormType>({
     resolver: zodResolver(employeeSchema),
@@ -81,9 +80,9 @@ const AdminEmployeeDetailPage = () => {
 
   return (
     <div>
-      <Button 
-        variant="none" 
-        type="button" 
+      <Button
+        variant="none"
+        type="button"
         className="self-start ml-6"
         onClick={handleBack}
       >
