@@ -13,12 +13,15 @@ export class OrderController {
       const limit = parseInt(req.query.limit as string) || 10;
 
       var paginationOrder: PaginationResult<Order> | null = null;
-      if(userRole === UserRoleType.admin) {
+      if (userRole === UserRoleType.admin) {
         paginationOrder = await orderService.pagination({ page, limit });
       } else {
-        paginationOrder = await orderService.paginationByUser(id, { page, limit });
+        paginationOrder = await orderService.paginationByUser(id, {
+          page,
+          limit,
+        });
       }
-      
+
       res.status(201).json(paginationOrder);
     } catch (err) {
       res.status(400).json({ error: (err as Error).message });
@@ -63,15 +66,9 @@ export class OrderController {
     const { orderId } = req.params;
     const { status } = req.body;
 
-    const currentStatus =
-      req.user?.userRole === UserRoleType.driver
-        ? OrderStatusType.delivery
-        : OrderStatusType.manufacturing;
-
     try {
       const updatedOrder = await orderService.updateOrderStatus(
         orderId,
-        currentStatus,
         status
       );
       res.status(200).json(updatedOrder);

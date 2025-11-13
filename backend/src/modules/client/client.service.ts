@@ -1,14 +1,22 @@
 import { User, UserRoleType } from '@prisma/client';
 import { supabase } from '../../config/supabase';
-import { paginate, PaginationParams, PaginationResult } from '../../core/pagination/pagination';
+import {
+  paginate,
+  PaginationParams,
+  PaginationResult,
+} from '../../core/pagination/pagination';
 import { prisma } from '../../infrastructure/database/prisma';
 import { ClientPayload } from './client.type';
 
 export class ClientService {
   async createClient(data: ClientPayload): Promise<User> {
-    const { email, password, name, companyName, role, address, phoneNumber } = data;
+    const { email, password, name, companyName, role, address, phoneNumber } =
+      data;
 
-    const { data: signUpData, error } = await supabase.auth.signUp({ email, password });
+    const { data: signUpData, error } = await supabase.auth.signUp({
+      email,
+      password,
+    });
     if (error) throw new Error(error.message);
 
     const supabaseUser = signUpData.user;
@@ -26,22 +34,25 @@ export class ClientService {
       },
     });
   }
-  
-  async pagination(pagination: PaginationParams): Promise<PaginationResult<User>> {
+
+  async pagination(
+    pagination: PaginationParams
+  ): Promise<PaginationResult<User>> {
     const where = { role: UserRoleType.client };
     return paginate(
-      (args) => prisma.user.findMany({
-        ...args,
-        where,
-        include: {
-          projects: {
-            select: {
-              id: true,
-              name: true,
-            }
+      (args) =>
+        prisma.user.findMany({
+          ...args,
+          where,
+          include: {
+            projects: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
           },
-        },
-      }),
+        }),
       () => prisma.user.count({ where }),
       pagination
     );
@@ -62,14 +73,19 @@ export class ClientService {
     });
   }
 
-  async updateClient(clientId: string, data: Partial<ClientPayload>): Promise<User> {
-    const { email, password, name, companyName, role, address, phoneNumber } = data;
-    if(email || password) {
+  async updateClient(
+    clientId: string,
+    data: Partial<ClientPayload>
+  ): Promise<User> {
+    const { email, password, name, companyName, role, address, phoneNumber } =
+      data;
+    if (email || password) {
       const { error } = await supabase.auth.admin.updateUserById(clientId, {
         email,
         password,
       });
-      if (error) throw new Error('Failed to update Supabase user: ' + error.message);
+      if (error)
+        throw new Error('Failed to update Supabase user: ' + error.message);
     }
 
     return await prisma.user.update({
@@ -107,7 +123,8 @@ export class ClientService {
 
     console.log('Supabase upload data:', data);
 
-    if (error) throw new Error('Failed to upload profile image: ' + error.message);
+    if (error)
+      throw new Error('Failed to upload profile image: ' + error.message);
 
     const { data: publicUrl } = supabase.storage
       .from('profile-images')

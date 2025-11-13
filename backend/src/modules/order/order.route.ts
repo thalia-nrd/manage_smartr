@@ -31,7 +31,7 @@ router.get(
 router.put(
   '/status/:orderId',
   authenticate,
-  authorize(UserRoleType.driver),
+  authorize(UserRoleType.driver, UserRoleType.manufacturer, UserRoleType.admin),
   orderController.updateOrderStatus.bind(orderController)
 );
 

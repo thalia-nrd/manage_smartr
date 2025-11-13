@@ -1,20 +1,30 @@
 import { Order, OrderStatusType, PdfDocument } from '@prisma/client';
 import { prisma } from '../../infrastructure/database/prisma';
-import { paginate, PaginationParams, PaginationResult } from '../../core/pagination/pagination';
+import {
+  paginate,
+  PaginationParams,
+  PaginationResult,
+} from '../../core/pagination/pagination';
 
 export class OrderService {
-  async pagination(pagination: PaginationParams): Promise<PaginationResult<Order>> {
+  async pagination(
+    pagination: PaginationParams
+  ): Promise<PaginationResult<Order>> {
     return paginate(
-      (args) => prisma.order.findMany({ ...args, include: { pdfs: true } }),
+      (args) => prisma.order.findMany({ ...args, include: { pdfs: true, invoice: true } }),
       () => prisma.order.count(),
       pagination
     );
   }
 
-  async paginationByUser(userId: string, pagination: PaginationParams): Promise<PaginationResult<Order>> {
+  async paginationByUser(
+    userId: string,
+    pagination: PaginationParams
+  ): Promise<PaginationResult<Order>> {
     const where = { project: { userId } };
     return paginate(
-      (args) => prisma.order.findMany({ ...args, where, include: { pdfs: true } }),
+      (args) =>
+        prisma.order.findMany({ ...args, where, include: { pdfs: true, invoice: true } }),
       () => prisma.order.count({ where }),
       pagination
     );
@@ -36,13 +46,47 @@ export class OrderService {
 
   async updateOrderStatus(
     orderId: string,
-    currentStatus: OrderStatusType,
     status: OrderStatusType
   ): Promise<Order | null> {
     const updatedOrder = await prisma.order.update({
-      where: { id: orderId, status: currentStatus },
+      where: { id: orderId },
       data: { status },
     });
+
+    if (status === OrderStatusType.ordered) {
+      const alreadyHasInvoice = await prisma.invoice.findUnique({
+        where: { orderId },
+      });
+
+      if (!alreadyHasInvoice) {
+        const project = await prisma.project.findUnique({
+          where: { id: updatedOrder.projectId },
+        });
+
+        if (!project) return updatedOrder;
+
+        const projectPdfs = await prisma.pdfDocument.findMany({
+          where: { projectId: project!.id },
+          distinct: ['pdfNumber'],
+        });
+
+        const orderPdfs = await prisma.pdfDocument.findMany({
+          where: { orderId: updatedOrder.id },
+          distinct: ['pdfNumber'],
+        });
+
+        const totalAmount =
+          project!.totalCost * (orderPdfs.length / projectPdfs.length);
+
+        await prisma.invoice.create({
+          data: {
+            orderId,
+            totalAmount,
+            dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // 14 dias
+          },
+        });
+      }
+    }
 
     return updatedOrder;
   }

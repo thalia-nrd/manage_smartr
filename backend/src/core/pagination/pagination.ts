@@ -10,7 +10,7 @@ export interface PaginationResult<T> {
     totalPages: number;
     page: number;
     limit: number;
-  }
+  };
 }
 
 /**
@@ -40,6 +40,6 @@ export async function paginate<T>(
       totalPages: Math.ceil(total / limit),
       page,
       limit,
-    }
+    },
   };
 }

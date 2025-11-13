@@ -94,6 +94,7 @@ model Order {
   project      Project  @relation(fields: [projectId], references: [id])
   pdfs         PdfDocument[]
   noteMessages NoteMessage[]
+  invoice      Invoice?
 }
 
 /**
@@ -167,4 +168,22 @@ model NoteMessage {
 
   order       Order?    @relation(fields: [orderId], references: [id])
   user        User?     @relation(fields: [userId], references: [id])
+}
+
+/**
+#########################################################################
+#############################  INVOICE  #################################
+#########################################################################
+**/
+
+model Invoice {
+  id           String   @id @default(uuid())
+  orderId      String   @unique
+  invoiceNumber String  @default(uuid())
+  totalAmount  Float
+  issueDate    DateTime @default(now())
+  dueDate      DateTime?
+  createdAt    DateTime @default(now())
+
+  order        Order @relation(fields: [orderId], references: [id])
 }
