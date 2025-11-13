@@ -28,8 +28,8 @@ export interface ClientCard {
 
 const BASE_URL = '/api/client';
 
-export async function getAllClients(): Promise<ClientResponse[]> {
-  return fetchApi<ClientResponse[]>(BASE_URL);
+export async function getAllClients(): Promise<ClientResponse> {
+  return fetchApi<ClientResponse>(BASE_URL);
 }
 
 export async function getClientById(id: string): Promise<ClientCard> {
