@@ -18,24 +18,38 @@ const AdminClientsPage = () => {
   const { clients, isLoading, pagination, updatePage, updateLimit } = useClients();
 
   const [search, setSearch] = React.useState("");
+  const [debouncedSearch, setDebouncedSearch] = React.useState("");
+
+  React.useEffect(() => {
+    const timeout = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 300);
+
+    return () => clearTimeout(timeout);
+  }, [search]);
+
 
   const filteredClients = useMemo(() => {
-    if (!clients?.data) return [];
+  if (!clients?.data) return [];
 
-    const query = search.toLowerCase();
+  const query = debouncedSearch.toLowerCase();
+  if (!query) return clients.data;
 
-    return clients.data.filter((client) => {
-      const nameMatch = client.name?.toLowerCase().includes(query);
-      const companyMatch = client.companyName?.toLowerCase().includes(query);
-      const projectMatch = Array.isArray(client.projects)
-        ? client.projects.some((p) =>
-            (typeof p === "string" ? p : p.name).toLowerCase().includes(query)
-          )
-        : false;
+  return clients.data.filter((client) => {
+    const nameMatch = client.name?.toLowerCase().includes(query);
+    const companyMatch = client.companyName?.toLowerCase().includes(query);
+    const projectMatch = Array.isArray(client.projects)
+      ? client.projects.some((p) =>
+          (typeof p === "string" ? p : p.name)
+            .toLowerCase()
+            .includes(query)
+        )
+      : false;
 
-      return nameMatch || companyMatch || projectMatch;
-    });
-  }, [clients, search]);
+    return nameMatch || companyMatch || projectMatch;
+      });
+    }, [clients, debouncedSearch]);
+
 
   const columns = useMemo(() => {
 
