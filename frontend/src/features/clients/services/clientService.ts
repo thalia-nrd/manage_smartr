@@ -9,7 +9,9 @@ import { PaginationParams, ServerResponse } from '@/types/backend';
 
 const BASE_URL = '/api/client';
 
-export async function getAllClients(params?: PaginationParams): Promise<ServerResponse<ClientType>> {
+export async function getAllClients(
+  params?: PaginationParams,
+): Promise<ServerResponse<ClientType>> {
   const queryParams = new URLSearchParams();
   if (params?.page) {
     queryParams.append('page', params.page.toString());
@@ -18,8 +20,9 @@ export async function getAllClients(params?: PaginationParams): Promise<ServerRe
     queryParams.append('limit', params.limit.toString());
   }
 
-  const url = `${BASE_URL}${queryParams.toString() ? `?${queryParams.toString()}` : ''
-    }`;
+  const url = `${BASE_URL}${
+    queryParams.toString() ? `?${queryParams.toString()}` : ''
+  }`;
   return fetchApi<ServerResponse<ClientType>>(url);
 }
 

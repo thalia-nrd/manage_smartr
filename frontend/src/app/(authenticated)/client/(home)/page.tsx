@@ -17,7 +17,7 @@ import { toast } from 'sonner';
 const ClientHomePage = () => {
   const { selectedProject, selectProject } = useStore((state) => state.project);
   const { dashboard, isLoading, isError, refetch } = useDashboard(
-    selectedProject?.id
+    selectedProject?.id,
   );
 
   useEffect(() => {

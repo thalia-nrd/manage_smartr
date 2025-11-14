@@ -1,24 +1,25 @@
 'use client';
 
-import React, { useMemo } from "react";
-import { useClients } from "@/hook/useClients";
-import { Button } from "@/components/ui/button";
-import ClientStatus from "@/features/clients/components/ClientStatus";
-import { DataTable } from "@/components/table/DataTable";
-import { DataTableColumnHeader } from "@/components/table/DataTableColumnHeader";
-import { createColumnHelper } from "@tanstack/react-table";
-import { ClientType } from "@/features/clients/types/clientTypes";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ClientSearchBar } from "@/features/clients/components/ClientSearchBar";
-import { EditIcon } from "lucide-react";
+import React, { useMemo } from 'react';
+import { useClients } from '@/hook/useClients';
+import { Button } from '@/components/ui/button';
+import ClientStatus from '@/features/clients/components/ClientStatus';
+import { DataTable } from '@/components/table/DataTable';
+import { DataTableColumnHeader } from '@/components/table/DataTableColumnHeader';
+import { createColumnHelper } from '@tanstack/react-table';
+import { ClientType } from '@/features/clients/types/clientTypes';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ClientSearchBar } from '@/features/clients/components/ClientSearchBar';
+import { EditIcon } from 'lucide-react';
 
 const columnHelper = createColumnHelper<Partial<ClientType>>();
 
 const AdminClientsPage = () => {
-  const { clients, isLoading, pagination, updatePage, updateLimit } = useClients();
+  const { clients, isLoading, pagination, updatePage, updateLimit } =
+    useClients();
 
-  const [search, setSearch] = React.useState("");
-  const [debouncedSearch, setDebouncedSearch] = React.useState("");
+  const [search, setSearch] = React.useState('');
+  const [debouncedSearch, setDebouncedSearch] = React.useState('');
 
   React.useEffect(() => {
     const timeout = setTimeout(() => {
@@ -28,34 +29,29 @@ const AdminClientsPage = () => {
     return () => clearTimeout(timeout);
   }, [search]);
 
-
   const filteredClients = useMemo(() => {
-  if (!clients?.data) return [];
+    if (!clients?.data) return [];
 
-  const query = debouncedSearch.toLowerCase();
-  if (!query) return clients.data;
+    const query = debouncedSearch.toLowerCase();
+    if (!query) return clients.data;
 
-  return clients.data.filter((client) => {
-    const nameMatch = client.name?.toLowerCase().includes(query);
-    const companyMatch = client.companyName?.toLowerCase().includes(query);
-    const projectMatch = Array.isArray(client.projects)
-      ? client.projects.some((p) =>
-          (typeof p === "string" ? p : p.name)
-            .toLowerCase()
-            .includes(query)
-        )
-      : false;
+    return clients.data.filter((client) => {
+      const nameMatch = client.name?.toLowerCase().includes(query);
+      const companyMatch = client.companyName?.toLowerCase().includes(query);
+      const projectMatch = Array.isArray(client.projects)
+        ? client.projects.some((p) =>
+            (typeof p === 'string' ? p : p.name).toLowerCase().includes(query),
+          )
+        : false;
 
-    return nameMatch || companyMatch || projectMatch;
-      });
-    }, [clients, debouncedSearch]);
-
+      return nameMatch || companyMatch || projectMatch;
+    });
+  }, [clients, debouncedSearch]);
 
   const columns = useMemo(() => {
-
     return [
-      columnHelper.accessor("name", {
-        id: "clientName",
+      columnHelper.accessor('name', {
+        id: 'clientName',
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="Client Name" />
         ),
@@ -82,7 +78,7 @@ const AdminClientsPage = () => {
         },
       }),
 
-      columnHelper.accessor("status", {
+      columnHelper.accessor('status', {
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="Status" />
         ),
@@ -91,7 +87,7 @@ const AdminClientsPage = () => {
         },
       }),
 
-      columnHelper.accessor("projects", {
+      columnHelper.accessor('projects', {
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="Project List" />
         ),
@@ -101,15 +97,17 @@ const AdminClientsPage = () => {
           return (
             <span className="text-sm">
               {Array.isArray(projects) && projects.length > 0
-                ? projects.map((p) => (typeof p === "string" ? p : p.name)).join(", ")
-                : "—"}
+                ? projects
+                    .map((p) => (typeof p === 'string' ? p : p.name))
+                    .join(', ')
+                : '—'}
             </span>
           );
         },
       }),
 
       columnHelper.display({
-        id: "edit",
+        id: 'edit',
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="Edit" />
         ),
@@ -118,9 +116,10 @@ const AdminClientsPage = () => {
             <Button
               variant="ghost"
               icon={<EditIcon size={16} />}
-              onClick={() => console.log("✏️ Edit clicked for:", row.original.id)}
-            >
-            </Button>
+              onClick={() =>
+                console.log('✏️ Edit clicked for:', row.original.id)
+              }
+            ></Button>
           );
         },
       }),
@@ -129,9 +128,9 @@ const AdminClientsPage = () => {
 
   return (
     <>
-       <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-semibold">Client Information</h1>
-        <Button onClick={() => console.log("+ Add New Info Clicked")}>
+        <Button onClick={() => console.log('+ Add New Info Clicked')}>
           + Add New Information
         </Button>
       </div>

@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   getAllClients,
-  getClientById
+  getClientById,
 } from '../features/clients/services/clientService';
 
 export function useClients(initialPage = 1, initialLimit = 10) {

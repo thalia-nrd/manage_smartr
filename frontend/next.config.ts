@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
         hostname: 'xkyycxoilorgmxafsjuq.supabase.co',
       },
     ],
-  }
+  },
 };
 
 export default nextConfig;
