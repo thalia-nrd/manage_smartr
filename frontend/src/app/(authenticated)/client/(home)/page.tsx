@@ -14,7 +14,7 @@ import WallCard from '@/features/dashboard/components/WallCard';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
-const ClinetHomePage = () => {
+const ClientHomePage = () => {
   const { selectedProject, selectProject } = useStore((state) => state.project);
   const { dashboard, isLoading, isError, refetch } = useDashboard(
     selectedProject?.id
@@ -66,4 +66,4 @@ const ClinetHomePage = () => {
   );
 };
 
-export default ClinetHomePage;
+export default ClientHomePage;
