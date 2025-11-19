@@ -1,35 +1,37 @@
 // TODO:This code will be like this:
 import { fetchApi } from '@/lib/api';
-
-//export interface ClientResponse {
-// add props
-//}
+import { ClientType } from '../types/clientTypes';
+import { PaginationParams, ServerResponse } from '@/types/backend';
 
 //export interface ClientForm {
 // add props
 //}
 
-export interface ClientCard {
-  id: string;
-  name: string;
-  phoneNumber: string;
-  email: string;
-  address: string;
-  projects: string[];
-}
-
 const BASE_URL = '/api/client';
 
-// export async function getAllClients(): Promise<ClientResponse[]> {
-//   return fetchApi<ClientResponse[]>(BASE_URL);
-// }
+export async function getAllClients(
+  params?: PaginationParams,
+): Promise<ServerResponse<ClientType>> {
+  const queryParams = new URLSearchParams();
+  if (params?.page) {
+    queryParams.append('page', params.page.toString());
+  }
+  if (params?.limit) {
+    queryParams.append('limit', params.limit.toString());
+  }
 
-export async function getClientById(id: string): Promise<ClientCard> {
-  return fetchApi<ClientCard>(`${BASE_URL}/${id}`);
+  const url = `${BASE_URL}${
+    queryParams.toString() ? `?${queryParams.toString()}` : ''
+  }`;
+  return fetchApi<ServerResponse<ClientType>>(url);
 }
 
-// export async function createClient(data: ClientForm): Promise<ClientResponse> {
-//   return fetchApi<ClientResponse>(BASE_URL, {
+export async function getClientById(id: string): Promise<ClientType> {
+  return fetchApi<ClientType>(`${BASE_URL}/${id}`);
+}
+
+// export async function createClient(data: ClientForm): Promise<ClientTypes> {
+//   return fetchApi<ClientTypes>(BASE_URL, {
 //     method: 'POST',
 //     body: JSON.stringify(data),
 //   });
@@ -38,8 +40,8 @@ export async function getClientById(id: string): Promise<ClientCard> {
 // export async function updateClient(
 //   id: string,
 //   data: ClientForm
-// ): Promise<ClientResponse> {
-//   return fetchApi<ClientResponse>(`${BASE_URL}/${id}`, {
+// ): Promise<ClientTypes> {
+//   return fetchApi<ClientTypes>(`${BASE_URL}/${id}`, {
 //     method: 'PUT',
 //     body: JSON.stringify(data),
 //   });
