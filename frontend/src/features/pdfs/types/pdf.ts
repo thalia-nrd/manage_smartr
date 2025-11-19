@@ -35,3 +35,8 @@ export const EditRequestStatusMap: Record<EditRequestStatusType, string> = {
   [EditRequestStatusType.approved]: PdfStatusType.ready,
   [EditRequestStatusType.denied]: PdfStatusType.editRequested,
 };
+
+export type DisplayPdfType = {
+  id: string;
+  name: string;
+};
