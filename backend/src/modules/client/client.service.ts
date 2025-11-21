@@ -70,6 +70,9 @@ export class ClientService {
   async getClientById(clientId: string): Promise<User | null> {
     return await prisma.user.findUnique({
       where: { id: clientId },
+      include: {
+        projects: true,
+      },
     });
   }
 
