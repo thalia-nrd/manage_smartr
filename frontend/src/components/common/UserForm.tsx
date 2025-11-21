@@ -8,7 +8,7 @@ interface UserFormTemplateProps {
   children: React.ReactNode;
   onSubmit: (data: any) => void;
   form: UseFormReturn<any>;
-  client: any;
+  client?: any;
   onAvatarUpload?: (file: File) => void;
 }
 
