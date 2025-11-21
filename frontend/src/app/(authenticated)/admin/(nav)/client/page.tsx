@@ -11,6 +11,7 @@ import { ClientType } from '@/features/clients/types/clientTypes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ClientSearchBar } from '@/features/clients/components/ClientSearchBar';
 import { EditIcon } from 'lucide-react';
+import Link from 'next/link';
 
 const columnHelper = createColumnHelper<Partial<ClientType>>();
 
@@ -113,13 +114,12 @@ const AdminClientsPage = () => {
         ),
         cell: ({ row }) => {
           return (
-            <Button
-              variant="ghost"
-              icon={<EditIcon size={16} />}
-              onClick={() =>
-                console.log('✏️ Edit clicked for:', row.original.id)
-              }
-            ></Button>
+            <Link href={`/admin/client/${row.original.id}`}>
+              <Button
+                variant="ghost"
+                icon={<EditIcon size={16} />}
+              ></Button>
+            </Link>
           );
         },
       }),
