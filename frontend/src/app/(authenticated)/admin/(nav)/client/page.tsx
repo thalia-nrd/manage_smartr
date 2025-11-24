@@ -8,7 +8,7 @@ import { DataTable } from '@/components/table/DataTable';
 import { DataTableColumnHeader } from '@/components/table/DataTableColumnHeader';
 import { createColumnHelper } from '@tanstack/react-table';
 import { ClientType } from '@/features/clients/types/clientTypes';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarImage } from '@/components/ui/avatar';
 import { ClientSearchBar } from '@/features/clients/components/ClientSearchBar';
 import { EditIcon } from 'lucide-react';
 import Link from 'next/link';
@@ -62,12 +62,8 @@ const AdminClientsPage = () => {
           return (
             <div className="flex items-center gap-2">
               <Avatar className="size-14 text-2xl">
-                {client.profileUrl ? (
+                {client.profileUrl && (
                   <AvatarImage src={client.profileUrl} />
-                ) : (
-                  <AvatarFallback className="text-muted-foreground opacity-70">
-                    {client.companyName?.slice(0, 2).toUpperCase()}
-                  </AvatarFallback>
                 )}
               </Avatar>
               <div>

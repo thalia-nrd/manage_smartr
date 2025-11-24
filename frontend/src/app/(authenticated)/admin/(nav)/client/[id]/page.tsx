@@ -115,7 +115,6 @@ const AdminClientDetailPage = () => {
             <input
               type="file"
               accept="image/*"
-              className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (file) handleAvatarChange(file);
