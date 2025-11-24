@@ -15,6 +15,7 @@ export type SignInPayload = {
 
 export type AuthResponse = {
   token: string;
+  supabaseToken: string;
   user: {
     id: string;
     name: string;
