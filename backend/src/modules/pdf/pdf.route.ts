@@ -19,14 +19,14 @@ router.post(
 router.get(
   '/:projectId/',
   authenticate,
-  authorize(UserRoleType.admin),
+  authorize(UserRoleType.admin, UserRoleType.client),
   controller.getAll.bind(controller)
 );
 
 router.get(
   '/:projectId/:id',
   authenticate,
-  authorize(UserRoleType.admin),
+  authorize(UserRoleType.admin, UserRoleType.client),
   controller.get.bind(controller)
 );
 
