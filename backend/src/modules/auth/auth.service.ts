@@ -43,6 +43,7 @@ export class AuthService {
     );
     return {
       token: token,
+      supabaseToken: data.session.access_token,
       user: user,
     };
   }
