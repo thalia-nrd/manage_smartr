@@ -2,13 +2,13 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   fetchAllProjects,
   fetchProjectById,
-  // createProject,
-  // updateProject,
+  createProject,
+  updateProject,
   // deleteProject,
-  ProjectResponse,
-  // ProjectForm,
+  ProjectUpdateForm,
   ProjectCard,
 } from '../features/projects/services/projectService';
+import { ProjectType } from '../features/projects/types/project';
 
 export function useProjects() {
   const {
@@ -16,13 +16,15 @@ export function useProjects() {
     isLoading,
     isError,
     refetch,
-  } = useQuery<ProjectResponse[]>({
+  } = useQuery<ProjectType[]>({
     queryKey: ['projects'],
     queryFn: fetchAllProjects,
     staleTime: 1000 * 60 * 1, // 1 minute cache
     refetchOnMount: true, // refetch if stale
     refetchOnWindowFocus: false, // don't refetch on focus
   });
+
+  console.log('useProjects fetched data:', projects);
 
   return {
     projects,
@@ -32,7 +34,6 @@ export function useProjects() {
   };
 }
 
-// TODO: they'll be added later
 export function useProject(id: string | null) {
   return useQuery<ProjectCard>({
     queryKey: ['projects', id],
@@ -41,30 +42,30 @@ export function useProject(id: string | null) {
   });
 }
 
-// export function useProjectMutations() {
-//   const queryClient = useQueryClient();
+export function useProjectMutations() {
+  const queryClient = useQueryClient();
 
-//   const create = useMutation({
-//     mutationFn: createProject,
-//     onSuccess: () => {
-//       queryClient.invalidateQueries({ queryKey: ['projects'] });
-//     },
-//   });
+  const create = useMutation({
+    mutationFn: createProject,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['projects'] });
+    },
+  });
 
-//   const update = useMutation({
-//     mutationFn: ({ id, data }: { id: string; data: ProjectForm }) =>
-//       updateProject(id, data),
-//     onSuccess: () => {
-//       queryClient.invalidateQueries({ queryKey: ['projects'] });
-//     },
-//   });
+  const update = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: ProjectUpdateForm }) =>
+      updateProject(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['projects'] });
+    },
+  });
 
-//   const remove = useMutation({
-//     mutationFn: deleteProject,
-//     onSuccess: () => {
-//       queryClient.invalidateQueries({ queryKey: ['projects'] });
-//     },
-//   });
+  // const remove = useMutation({
+  //   mutationFn: deleteProject,
+  //   onSuccess: () => {
+  //     queryClient.invalidateQueries({ queryKey: ['projects'] });
+  //   },
+  // });
 
-//   return { create, update, remove };
-// }
+  return { create, update };
+}
