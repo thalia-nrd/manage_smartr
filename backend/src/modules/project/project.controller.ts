@@ -21,10 +21,12 @@ export class ProjectController {
         projects.map((p) => ({
           id: p.id,
           name: p.name,
-          user: {
-            id: p.user.id,
-            name: p.user.name,
-          },
+          user: p.user
+            ? {
+                id: p.user.id,
+                name: p.user.name,
+              }
+            : null,
         }))
       );
     } catch (err) {
