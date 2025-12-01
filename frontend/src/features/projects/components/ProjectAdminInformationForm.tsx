@@ -193,7 +193,19 @@ const ProjectAdminInformationForm = ({
                     Add new Project
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="bg-white max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col">
+                <DialogContent
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === 's' ||
+                      e.key === 't' ||
+                      e.key === 'S' ||
+                      e.key === 'T'
+                    ) {
+                      e.stopPropagation();
+                    }
+                  }}
+                  className="bg-white max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col"
+                >
                   <DialogHeader className="shrink-0">
                     <DialogTitle className="text-left text-3xl font-extrabold">
                       Project information

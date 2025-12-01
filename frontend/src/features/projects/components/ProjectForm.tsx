@@ -70,6 +70,11 @@ const ProjectForm = ({ onCancel, onSuccess }: ProjectFormProps) => {
       <form
         onSubmit={form.handleSubmit(submitHandler)}
         className="w-full flex flex-col gap-10"
+        onKeyDown={(e) => {
+          if (e.key === 'Tab') {
+            e.stopPropagation();
+          }
+        }}
       >
         <div className="flex flex-col gap-6">
           <div className="flex flex-col">
