@@ -29,7 +29,7 @@ const ProjectSelect = () => {
         selectClient(firstProject.user.id);
       }
     }
-  }, [projects, selectedProject]);
+  }, [projects, selectClient, selectProject, selectedProject]);
 
   if (isLoading) {
     return (
@@ -52,7 +52,7 @@ const ProjectSelect = () => {
           if (selected?.user?.id) {
             selectClient(selected.user.id);
           } else {
-            selectClient(null);
+            selectClient('');
           }
         }}
       >
@@ -95,9 +95,9 @@ const ProjectSelect = () => {
               >
                 <div className="flex flex-col">
                   <span className="text-sm font-semibold">{project.name}</span>
-                  {project.user.name && (
+                  {project.user?.name && (
                     <span className="text-sm text-muted-foreground mt-1">
-                      {project.user.name}
+                      {project.user?.name}
                     </span>
                   )}
                 </div>
