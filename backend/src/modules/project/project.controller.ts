@@ -21,6 +21,8 @@ export class ProjectController {
         projects.map((p) => ({
           id: p.id,
           name: p.name,
+          siteAddress: p.siteAddress,
+          totalCost: p.totalCost,
           user: p.user
             ? {
                 id: p.user.id,
