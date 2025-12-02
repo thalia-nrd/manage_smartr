@@ -45,7 +45,7 @@ const ProjectSelect = () => {
         value={selectedProject?.id || undefined}
         onValueChange={(id) => {
           const selected = projects.find(
-            (p) => p.id === id,
+            (p) => p.id === id
           ) as ProjectType | null;
           selectProject(selected);
 
@@ -59,7 +59,7 @@ const ProjectSelect = () => {
         <SelectTrigger
           className={cn(
             'gap-4 w-fit p-0 min-w-0 rounded-full border-none shadow-none focus-visible:ring-0 cursor-pointer',
-            selectedProject && 'bg-transparent',
+            selectedProject && 'bg-transparent'
           )}
         >
           {selectedProject ? (
@@ -95,9 +95,9 @@ const ProjectSelect = () => {
               >
                 <div className="flex flex-col">
                   <span className="text-sm font-semibold">{project.name}</span>
-                  {project.user.name && (
+                  {project.user && (
                     <span className="text-sm text-muted-foreground mt-1">
-                      {project.user.name}
+                      {project.user.name || ''}
                     </span>
                   )}
                 </div>
