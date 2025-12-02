@@ -28,31 +28,44 @@ export type projectFormSchemaType = z.infer<typeof projectFormSchema>;
 interface ProjectFormProps {
   onCancel: () => void;
   onSuccess?: (project: ProjectType) => void;
+  project?: ProjectType;
 }
 
-const ProjectForm = ({ onCancel, onSuccess }: ProjectFormProps) => {
-  const { create } = useProjectMutations();
+const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
+  const { create, update } = useProjectMutations();
 
   const [serverError, setServerError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  const isEditMode = !!project;
+
   const form = useForm<projectFormSchemaType>({
     resolver: zodResolver(projectFormSchema),
     defaultValues: {
-      name: '',
-      siteAddress: '',
-      totalCost: undefined,
-      numberOfPdfs: undefined,
-      startDate: undefined,
-      endDate: undefined,
+      name: project?.name || '',
+      siteAddress: project?.siteAddress || '',
+      totalCost: project?.totalCost || undefined,
+      numberOfPdfs: project?.numberOfPdfs || undefined,
+      startDate: project?.startDate ? new Date(project.startDate) : undefined,
+      endDate: project?.endDate ? new Date(project.endDate) : undefined,
     },
   });
 
   const submitHandler = async (data: projectFormSchemaType) => {
     setIsLoading(true);
     try {
-      const newProject = await create.mutateAsync(data);
-      onSuccess?.(newProject);
+      let resultProject: ProjectType;
+
+      if (isEditMode && project) {
+        resultProject = await update.mutateAsync({
+          id: project.id,
+          data,
+        });
+      } else {
+        resultProject = await create.mutateAsync(data);
+      }
+
+      onSuccess?.(resultProject);
       onCancel();
     } catch (error) {
       if (error instanceof Error) {
@@ -200,7 +213,7 @@ const ProjectForm = ({ onCancel, onSuccess }: ProjectFormProps) => {
           </div>
         )}
         <div className="flex gap-4">
-          <Button onClick={onCancel} variant={'ghost'}>
+          <Button type="button" onClick={onCancel} variant={'ghost'}>
             Go Back
           </Button>
 
@@ -210,7 +223,13 @@ const ProjectForm = ({ onCancel, onSuccess }: ProjectFormProps) => {
             size={'lg'}
             className="flex-1 w-full"
           >
-            {isLoading ? <Spinner /> : 'Create New Project'}
+            {isLoading ? (
+              <Spinner />
+            ) : isEditMode ? (
+              'Update Project'
+            ) : (
+              'Create New Project'
+            )}
           </Button>
         </div>
       </form>
