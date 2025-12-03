@@ -6,11 +6,14 @@ import {
   updateProject,
   // deleteProject,
   ProjectUpdateForm,
-  ProjectCard,
 } from '../features/projects/services/projectService';
 import { ProjectType } from '../features/projects/types/project';
+import { useMemo, useState } from 'react';
 
-export function useProjects() {
+export function useProjects(initialPage = 1, initialLimit = 10) {
+  const [currentPage, setCurrentPage] = useState(initialPage);
+  const [limit, setLimit] = useState(initialLimit);
+
   const {
     data: projects = [],
     isLoading,
@@ -26,16 +29,46 @@ export function useProjects() {
 
   console.log('useProjects fetched data:', projects);
 
+  const paginatedData = useMemo(() => {
+    const startIndex = (currentPage - 1) * limit;
+    const endIndex = startIndex + limit;
+    const currentItems = projects.slice(startIndex, endIndex);
+    const totalPages = Math.ceil(projects.length / limit);
+
+    return {
+      data: currentItems,
+      pagination: {
+        page: currentPage,
+        limit,
+        total: projects.length,
+        totalPages,
+      },
+    };
+  }, [projects, currentPage, limit]);
+
+  const updatePage = (page: number) => {
+    setCurrentPage(page);
+  };
+
+  const updateLimit = (newLimit: number) => {
+    setLimit(newLimit);
+    setCurrentPage(1);
+  };
+
   return {
     projects,
     isLoading,
     isError,
     refetch,
+    paginatedProjects: paginatedData?.data,
+    pagination: paginatedData.pagination,
+    updatePage,
+    updateLimit,
   };
 }
 
 export function useProject(id: string | null) {
-  return useQuery<ProjectCard>({
+  return useQuery<ProjectType>({
     queryKey: ['projects', id],
     queryFn: () => fetchProjectById(id!),
     enabled: !!id,

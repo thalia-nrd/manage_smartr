@@ -9,7 +9,7 @@ import { DataTableColumnHeader } from '@/components/table/DataTableColumnHeader'
 import { createColumnHelper } from '@tanstack/react-table';
 import { ClientType } from '@/features/clients/types/clientTypes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { ClientSearchBar } from '@/features/clients/components/ClientSearchBar';
+import { SearchBar } from '@/components/common/SearchBar';
 import { EditIcon } from 'lucide-react';
 
 const columnHelper = createColumnHelper<Partial<ClientType>>();
@@ -40,7 +40,7 @@ const AdminClientsPage = () => {
       const companyMatch = client.companyName?.toLowerCase().includes(query);
       const projectMatch = Array.isArray(client.projects)
         ? client.projects.some((p) =>
-            (typeof p === 'string' ? p : p.name).toLowerCase().includes(query),
+            (typeof p === 'string' ? p : p.name).toLowerCase().includes(query)
           )
         : false;
 
@@ -136,7 +136,11 @@ const AdminClientsPage = () => {
       </div>
 
       <div className="mb-4">
-        <ClientSearchBar value={search} onChange={setSearch} />
+        <SearchBar
+          value={search}
+          placeholder="Search client name, company, or projects..."
+          onChange={setSearch}
+        />
       </div>
 
       <DataTable

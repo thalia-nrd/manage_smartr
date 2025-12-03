@@ -41,6 +41,7 @@ interface DataTableProps<TData> {
   filter?: string;
   tbodyClass?: string;
   hideNoResults?: boolean;
+  maxHeight?: string;
 }
 
 export function DataTable<TData>({
@@ -53,6 +54,7 @@ export function DataTable<TData>({
   filter,
   tbodyClass,
   hideNoResults,
+  maxHeight,
 }: DataTableProps<TData>) {
   const [data, setData] = React.useState<TData[]>(originalData);
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -68,6 +70,13 @@ export function DataTable<TData>({
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+    ...(pagination && {
+      initialState: {
+        pagination: {
+          pageSize: pagination.limit,
+        },
+      },
+    }),
     onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
     onColumnFiltersChange: setColumnFilters,
@@ -86,6 +95,12 @@ export function DataTable<TData>({
     setData(originalData);
   }, [originalData]);
 
+  React.useEffect(() => {
+    if (pagination) {
+      table.setPageSize(pagination.limit);
+    }
+  }, [pagination?.limit, table]);
+
   return (
     <div className={`w-full ${filter ? '' : 'sm:'} space-y-4`}>
       <div className="flex items-center gap-4">
@@ -101,7 +116,10 @@ export function DataTable<TData>({
         )}
         <DataTableViewOptions table={table} />
       </div>
-      <div className="rounded-md border">
+      <div
+        className="rounded-md border overflow-auto"
+        style={maxHeight ? { maxHeight } : undefined}
+      >
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup, i) => (
