@@ -2,6 +2,7 @@
 
 import UserFormTemplate from "@/components/common/UserForm";
 import React from "react";
+import { uploadProfileImage } from "@/lib/uploadProfileImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
@@ -16,12 +17,12 @@ import { Spinner } from "@/components/ui/spinner";
 import { ColorLabel } from "@/components/ui/color-label";
 
 const clientSchema = z.object({
-  profileUrl: z.string().optional(),
+  profileUrl: z.string().nullable(),
   name: z.string().min(1, "Name is required"),
-  companyName: z.string().min(1, "Company Name is required"),
-  phoneNumber: z.string().min(1, "Telephone is required"),
+  companyName: z.string().optional(),
+  phoneNumber: z.string().optional(),
   email: z.email("Invalid email address"),
-  address: z.string().min(1, "Address is required"),
+  address: z.string().optional(),
 });
 
 type ClientFormType = z.infer<typeof clientSchema>;
@@ -34,7 +35,6 @@ const AdminClientDetailPage = () => {
   const updateClient = useUpdateClient();
   const router = useRouter();
 
-  const [avatarFile, setAvatarFile] = React.useState<File | null>(null);
   const [profileUrl, setProfileUrl] = React.useState<string | null>(null);
 
   const form = useForm<ClientFormType>({
@@ -44,39 +44,30 @@ const AdminClientDetailPage = () => {
 
   React.useEffect(() => {
     if (client) {
-      setProfileUrl(client.profileUrl ?? null);
-
+      setProfileUrl(client.profileUrl);
       form.reset({
-        profileUrl: client.profileUrl ?? "",
+        profileUrl: client.profileUrl ?? null,
         name: client.name ?? "",
-        companyName: client.companyName ?? "",
-        phoneNumber: client.phoneNumber ?? "",
+        companyName: client.companyName ?? undefined,
+        phoneNumber: client.phoneNumber ?? undefined,
         email: client.email ?? "",
-        address: client.address ?? "",
+        address: client.address ?? undefined,
       });
     }
   }, [client, form]);
 
-  const handleAvatarChange = (file: File) => {
-    setAvatarFile(file);
-    setProfileUrl(URL.createObjectURL(file));
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !id) return;
+
+    const uploadResult = await uploadProfileImage(file, id);
+    if (uploadResult?.publicUrl) {
+      setProfileUrl(uploadResult.publicUrl);
+      form.setValue("profileUrl", uploadResult.publicUrl);
+    }
   };
 
   const handleSave = (data: ClientFormType) => {
-    const formData = new FormData();
-
-    formData.append("name", data.name);
-    formData.append("companyName", data.companyName);
-    formData.append("email", data.email);
-    formData.append("address", data.address);
-    formData.append("phoneNumber", data.phoneNumber);
-
-    if (avatarFile) {
-      formData.append("file", avatarFile);
-    } else {
-      formData.append("profileUrl", client?.profileUrl ?? "");
-    }
-
     updateClient.mutate(
       {
         id: id!,
@@ -93,9 +84,7 @@ const AdminClientDetailPage = () => {
     );
   };
 
-  if (isLoading || !client) {
-    return <Spinner />;
-  }
+  if (isLoading || !client) return <Spinner />;
 
   return (
     <div>
@@ -116,12 +105,8 @@ const AdminClientDetailPage = () => {
               type="file"
               accept="image/*"
               className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) handleAvatarChange(file);
-              }}
+              onChange={handleAvatarChange}
             />
-
             <Avatar className="size-14 text-2xl">
               {profileUrl ? (
                 <AvatarImage src={profileUrl} />
@@ -134,7 +119,6 @@ const AdminClientDetailPage = () => {
           </label>
 
           <h3 className="font-semibold text-lg">{client?.name}</h3>
-
           <p className="text-sm text-gray-500">
             <ClientStatus status={client?.status} />
           </p>
@@ -164,20 +148,17 @@ const AdminClientDetailPage = () => {
 
           <div>
             <label className="block font-medium mb-1 text-sm">Address</label>
-            <Input {...form.register('address')} />
+            <Input {...form.register("address")} />
           </div>
+
           <div>
             <label className="block font-medium mb-2 text-sm">Projects</label>
-            <ColorLabel 
-              variant="outline"
-              size="sm"
-              color="gray"
-            >
+            <ColorLabel variant="outline" size="sm" color="gray">
               {Array.isArray(client?.projects) && client.projects.length > 0
                 ? client.projects
-                    .map((p) => (typeof p === 'string' ? p : p.name))
-                    .join(', ')
-                : '—'}
+                    .map((p) => (typeof p === "string" ? p : p.name))
+                    .join(", ")
+                : "—"}
             </ColorLabel>
           </div>
         </div>
