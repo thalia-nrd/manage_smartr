@@ -42,7 +42,7 @@ const AdminClientsPage = () => {
       const companyMatch = client.companyName?.toLowerCase().includes(query);
       const projectMatch = Array.isArray(client.projects)
         ? client.projects.some((p) =>
-            (typeof p === 'string' ? p : p.name).toLowerCase().includes(query),
+            (typeof p === 'string' ? p : p.name).toLowerCase().includes(query)
           )
         : false;
 
@@ -142,7 +142,11 @@ const AdminClientsPage = () => {
       </div>
 
       <div className="mb-4">
-        <ClientSearchBar value={search} onChange={setSearch} />
+        <SearchBar
+          value={search}
+          placeholder="Search client name, company, or projects..."
+          onChange={setSearch}
+        />
       </div>
 
       <DataTable

@@ -6,6 +6,7 @@ import {
   IdCardIcon,
   ReceiptTextIcon,
   StickyNoteIcon,
+  FolderKanban,
 } from 'lucide-react';
 import { PropsWithChildren } from 'react';
 
@@ -14,6 +15,11 @@ const adminMenu = [
     label: 'Home',
     icon: <HomeIcon strokeWidth={2.5} />,
     href: '/admin',
+  },
+  {
+    label: 'Projects',
+    icon: <FolderKanban strokeWidth={2.5} />,
+    href: '/admin/project',
   },
   {
     label: 'Clients',
