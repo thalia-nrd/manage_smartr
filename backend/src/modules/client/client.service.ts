@@ -71,7 +71,12 @@ export class ClientService {
     return await prisma.user.findUnique({
       where: { id: clientId },
       include: {
-        projects: true,
+        projects: {
+          select: {
+            id: true,
+            name: true,
+          },
+        }
       },
     });
   }
