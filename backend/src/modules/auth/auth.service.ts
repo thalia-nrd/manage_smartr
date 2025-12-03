@@ -1,8 +1,7 @@
 import { env } from '../../config/env';
 import { supabase } from '../../config/supabase';
 import { prisma } from '../../infrastructure/database/prisma';
-import { AuthResponse, SignInPayload, SignUpPayload } from './auth.type';
-import jwt from 'jsonwebtoken';
+import { AuthResponse, SignInPayload } from './auth.type';
 
 export class AuthService {
   async signin({ email, password }: SignInPayload): Promise<AuthResponse> {
@@ -33,17 +32,9 @@ export class AuthService {
       role: dbUser.role || '',
       companyName: dbUser.companyName || '',
     };
-    const token = jwt.sign(
-      {
-        id: dbUser.id,
-        userRole: dbUser.role,
-      },
-      env.SUPABASE_JWT_SECRET,
-      { expiresIn: '1h' }
-    );
     return {
-      token: token,
       supabaseToken: data.session.access_token,
+      refreshToken: data.session.refresh_token,
       user: user,
     };
   }

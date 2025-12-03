@@ -97,10 +97,10 @@ export async function middleware(request: NextRequest) {
       return NextResponse.next();
     }
 
-    // Get token from cookies (check both 'token' and 'sb_token')
+    // Get token from cookies (check both 'token' and 'sb_access_token')
     const token =
       request.cookies.get('token')?.value ||
-      request.cookies.get('sb_token')?.value;
+      request.cookies.get('sb_access_token')?.value;
 
     // If accessing auth page and already authenticated, redirect to home
     if (pathname === '/auth' && token) {
@@ -130,7 +130,7 @@ export async function middleware(request: NextRequest) {
       // Invalid token, clear cookies and redirect to auth
       const response = NextResponse.redirect(new URL('/auth', request.url));
       response.cookies.delete('token');
-      response.cookies.delete('sb_token');
+      response.cookies.delete('sb_access_token');
       return response;
     }
 
