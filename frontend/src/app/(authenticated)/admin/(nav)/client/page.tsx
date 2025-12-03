@@ -12,6 +12,7 @@ import { Avatar, AvatarImage } from '@/components/ui/avatar';
 import { ClientSearchBar } from '@/features/clients/components/ClientSearchBar';
 import { EditIcon } from 'lucide-react';
 import Link from 'next/link';
+import { ColorLabel } from '@/components/ui/color-label';
 
 const columnHelper = createColumnHelper<Partial<ClientType>>();
 
@@ -92,13 +93,22 @@ const AdminClientsPage = () => {
           const projects = getValue();
 
           return (
-            <span className="text-sm">
-              {Array.isArray(projects) && projects.length > 0
-                ? projects
-                    .map((p) => (typeof p === 'string' ? p : p.name))
-                    .join(', ')
-                : '—'}
-            </span>
+            <div className="flex flex-wrap gap-1">
+              {Array.isArray(projects) && projects.length > 0 ? (
+                projects.map((p) => (
+                  <ColorLabel
+                    key={typeof p === 'string' ? p : p.id}
+                    variant="outline"
+                    size="sm"
+                    color="gray"
+                  >
+                    {typeof p === 'string' ? p : p.name}
+                  </ColorLabel>
+                ))
+              ) : (
+                <span className="text-sm text-gray-400">—</span>
+              )}
+            </div>
           );
         },
       }),
