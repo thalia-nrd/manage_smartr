@@ -5,36 +5,58 @@ import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { lineBreak } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { useProjectMutations } from '@/hook/useProjects';
 import { ProjectType } from '../types/project';
 
-export const projectFormSchema = z.object({
-  name: z.string().min(1, 'Enter your project name'),
-  siteAddress: z.string(),
-  totalCost: z.number().min(1, 'Enter your cost'),
-  numberOfPdfs: z.number().min(1, 'Enter your number'),
-  startDate: z.date(),
-  endDate: z.date(),
-  // TODO: add later
-  // StructuralDrawings: z.file(),
-  // ArchitecturalDrawings: z.file(),
-});
+export const projectFormSchema = z
+  .object({
+    name: z.string().min(1, 'Enter your project name'),
+    siteAddress: z.string(),
+    totalCost: z.number().min(1, 'Enter your cost'),
+    numberOfPdfs: z.number().min(1, 'Enter your number'),
+    startDate: z
+      .string()
+      .optional()
+      .refine((val) => !val || !isNaN(Date.parse(val)), 'Invalid date format'),
+    endDate: z
+      .string()
+      .optional()
+      .refine((val) => !val || !isNaN(Date.parse(val)), 'Invalid date format'),
+    // TODO: add later
+    // StructuralDrawings: z.file(),
+    // ArchitecturalDrawings: z.file(),
+  })
+  .refine(
+    (data) => {
+      if (data.startDate && data.endDate) {
+        return new Date(data.startDate) <= new Date(data.endDate);
+      }
+      return true;
+    },
+    {
+      message: 'End date must be after start date',
+      path: ['endDate'],
+    }
+  );
 
 export type projectFormSchemaType = z.infer<typeof projectFormSchema>;
 
 interface ProjectFormProps {
   onCancel: () => void;
   onSuccess?: (project: ProjectType) => void;
+  project?: ProjectType;
 }
 
-const ProjectForm = ({ onCancel, onSuccess }: ProjectFormProps) => {
-  const { create } = useProjectMutations();
+const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
+  const { create, update } = useProjectMutations();
 
   const [serverError, setServerError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const isEditMode = !!project;
 
   const form = useForm<projectFormSchemaType>({
     resolver: zodResolver(projectFormSchema),
@@ -43,16 +65,49 @@ const ProjectForm = ({ onCancel, onSuccess }: ProjectFormProps) => {
       siteAddress: '',
       totalCost: undefined,
       numberOfPdfs: undefined,
-      startDate: undefined,
-      endDate: undefined,
+      startDate: '',
+      endDate: '',
     },
   });
 
+  useEffect(() => {
+    if (project) {
+      form.reset({
+        name: project.name || '',
+        siteAddress: project.siteAddress || '',
+        totalCost: project.totalCost || undefined,
+        numberOfPdfs: project.numberOfPdfs || undefined,
+        startDate: project.startDate
+          ? new Date(project.startDate).toISOString().split('T')[0]
+          : '',
+        endDate: project.endDate
+          ? new Date(project.endDate).toISOString().split('T')[0]
+          : '',
+      });
+    }
+  }, [project, form]);
+
   const submitHandler = async (data: projectFormSchemaType) => {
     setIsLoading(true);
+    const formattedData = {
+      ...data,
+      startDate: data.startDate ? new Date(data.startDate) : undefined,
+      endDate: data.endDate ? new Date(data.endDate) : undefined,
+    };
+
     try {
-      const newProject = await create.mutateAsync(data);
-      onSuccess?.(newProject);
+      let resultProject: ProjectType;
+
+      if (isEditMode && project) {
+        resultProject = await update.mutateAsync({
+          id: project.id,
+          data: formattedData,
+        });
+      } else {
+        resultProject = await create.mutateAsync(formattedData);
+      }
+
+      onSuccess?.(resultProject);
       onCancel();
     } catch (error) {
       if (error instanceof Error) {
@@ -134,7 +189,7 @@ const ProjectForm = ({ onCancel, onSuccess }: ProjectFormProps) => {
             </label>
             <Input
               type="date"
-              {...form.register('startDate', { valueAsDate: true })}
+              {...form.register('startDate')}
               placeholder="Enter your project start date"
               onInput={() => setServerError(null)}
             />
@@ -146,7 +201,7 @@ const ProjectForm = ({ onCancel, onSuccess }: ProjectFormProps) => {
             </label>
             <Input
               type="date"
-              {...form.register('endDate', { valueAsDate: true })}
+              {...form.register('endDate')}
               placeholder="Enter your project end date"
               onInput={() => setServerError(null)}
             />
@@ -200,7 +255,7 @@ const ProjectForm = ({ onCancel, onSuccess }: ProjectFormProps) => {
           </div>
         )}
         <div className="flex gap-4">
-          <Button onClick={onCancel} variant={'ghost'}>
+          <Button type="button" onClick={onCancel} variant={'ghost'}>
             Go Back
           </Button>
 
@@ -210,7 +265,13 @@ const ProjectForm = ({ onCancel, onSuccess }: ProjectFormProps) => {
             size={'lg'}
             className="flex-1 w-full"
           >
-            {isLoading ? <Spinner /> : 'Create New Project'}
+            {isLoading ? (
+              <Spinner />
+            ) : isEditMode ? (
+              'Update Project'
+            ) : (
+              'Create New Project'
+            )}
           </Button>
         </div>
       </form>

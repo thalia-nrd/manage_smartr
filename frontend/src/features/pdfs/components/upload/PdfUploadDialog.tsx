@@ -65,9 +65,6 @@ const PdfUploadDialog = ({
   const MAX_FILE_NUMBER = 15;
 
   const { selectedProject } = useStore((state) => state.project);
-  // TODO:mock projectId
-  const projectId = 'ea1f898c-9498-451d-a15e-5b24177b77c7';
-  // const projectId = selectedProject.id;
 
   useEffect(() => {
     if (!isOpen) {
@@ -77,6 +74,24 @@ const PdfUploadDialog = ({
       setIsSuccess(false);
     }
   }, [isOpen]);
+
+  if (!selectedProject) {
+    console.error('No project selected');
+    return (
+      <Dialog open={isOpen} onOpenChange={onOpenChange}>
+        <DialogContent className="bg-background max-w-2xl w-full">
+          <DialogHeader>
+            <DialogTitle>Error</DialogTitle>
+          </DialogHeader>
+          <p className="text-center text-red-600">
+            Please select a project first.
+          </p>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  const projectId = selectedProject.id;
 
   // Generate a unique ID for temporary client-side use
   // (not for database persistence)
@@ -302,7 +317,7 @@ const PdfUploadDialog = ({
     <>
       {!isSuccess ? (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
-          <DialogContent className="bg-white max-w-2xl w-full max-h-5/6 overflow-y-auto">
+          <DialogContent className="bg-background max-w-2xl w-full max-h-5/6 overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="text-left">{title}</DialogTitle>
             </DialogHeader>
