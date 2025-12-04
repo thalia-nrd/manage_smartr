@@ -37,15 +37,15 @@ export async function getClientById(id: string): Promise<ClientType> {
 //   });
 // }
 
-// export async function updateClient(
-//   id: string,
-//   data: ClientForm
-// ): Promise<ClientTypes> {
-//   return fetchApi<ClientTypes>(`${BASE_URL}/${id}`, {
-//     method: 'PUT',
-//     body: JSON.stringify(data),
-//   });
-// }
+export async function updateClient(
+   id: string,
+   data: Partial<ClientType>
+ ): Promise<ClientType> {
+   return fetchApi<ClientType>(`${BASE_URL}/${id}`, {
+     method: 'PUT',
+     body: JSON.stringify(data),
+   });
+ }
 
 // export async function deleteClient(id: string): Promise<void> {
 //   return fetchApi<void>(`${BASE_URL}/${id}`, {

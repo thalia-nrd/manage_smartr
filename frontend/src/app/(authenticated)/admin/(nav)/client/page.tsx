@@ -8,9 +8,11 @@ import { DataTable } from '@/components/table/DataTable';
 import { DataTableColumnHeader } from '@/components/table/DataTableColumnHeader';
 import { createColumnHelper } from '@tanstack/react-table';
 import { ClientType } from '@/features/clients/types/clientTypes';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { SearchBar } from '@/components/common/SearchBar';
+import { Avatar, AvatarImage } from '@/components/ui/avatar';
+import { ClientSearchBar } from '@/features/clients/components/ClientSearchBar';
 import { EditIcon } from 'lucide-react';
+import Link from 'next/link';
+import { ColorLabel } from '@/components/ui/color-label';
 
 const columnHelper = createColumnHelper<Partial<ClientType>>();
 
@@ -61,12 +63,8 @@ const AdminClientsPage = () => {
           return (
             <div className="flex items-center gap-2">
               <Avatar className="size-14 text-2xl">
-                {client.profileUrl ? (
+                {client.profileUrl && (
                   <AvatarImage src={client.profileUrl} />
-                ) : (
-                  <AvatarFallback className="text-muted-foreground opacity-70">
-                    {client.companyName?.slice(0, 2).toUpperCase()}
-                  </AvatarFallback>
                 )}
               </Avatar>
               <div>
@@ -95,13 +93,22 @@ const AdminClientsPage = () => {
           const projects = getValue();
 
           return (
-            <span className="text-sm">
-              {Array.isArray(projects) && projects.length > 0
-                ? projects
-                    .map((p) => (typeof p === 'string' ? p : p.name))
-                    .join(', ')
-                : '—'}
-            </span>
+            <div className="flex flex-wrap gap-1">
+              {Array.isArray(projects) && projects.length > 0 ? (
+                projects.map((p) => (
+                  <ColorLabel
+                    key={typeof p === 'string' ? p : p.id}
+                    variant="outline"
+                    size="sm"
+                    color="gray"
+                  >
+                    {typeof p === 'string' ? p : p.name}
+                  </ColorLabel>
+                ))
+              ) : (
+                <span className="text-sm text-gray-400">—</span>
+              )}
+            </div>
           );
         },
       }),
@@ -113,13 +120,12 @@ const AdminClientsPage = () => {
         ),
         cell: ({ row }) => {
           return (
-            <Button
-              variant="ghost"
-              icon={<EditIcon size={16} />}
-              onClick={() =>
-                console.log('✏️ Edit clicked for:', row.original.id)
-              }
-            ></Button>
+            <Link href={`/admin/client/${row.original.id}`}>
+              <Button
+                variant="ghost"
+                icon={<EditIcon size={16} />}
+              ></Button>
+            </Link>
           );
         },
       }),
