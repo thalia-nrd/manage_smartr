@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { useClients } from '@/hook/useClients';
 import { Button } from '@/components/ui/button';
 import ClientStatus from '@/features/clients/components/ClientStatus';
@@ -22,6 +23,8 @@ const AdminClientsPage = () => {
 
   const [search, setSearch] = React.useState('');
   const [debouncedSearch, setDebouncedSearch] = React.useState('');
+
+  const router = useRouter();
 
   React.useEffect(() => {
     const timeout = setTimeout(() => {
@@ -136,7 +139,7 @@ const AdminClientsPage = () => {
     <>
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-semibold">Client Information</h1>
-        <Button onClick={() => console.log('+ Add New Info Clicked')}>
+        <Button onClick={() => router.push('/admin/new-project/2-client-info')}>
           + Add New Information
         </Button>
       </div>
