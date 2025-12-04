@@ -66,8 +66,6 @@ const AdminClientDetailPage = () => {
     );
   };
 
-  console.log("Rendering AdminClientDetailPage with client:", client);
-
   if (isLoading || !client) return <Spinner />;
 
   return (
