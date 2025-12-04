@@ -86,7 +86,7 @@ const AdminClientDetailPage = () => {
               <AvatarImage src={client.profileUrl} />
             ) : (
               <AvatarFallback className="text-muted-foreground opacity-70">
-                {client?.companyName?.slice(0, 2).toUpperCase() || "??"}
+                {client?.companyName?.slice(0, 2).toUpperCase() || client?.name?.slice(0, 2).toUpperCase() || "??"}
               </AvatarFallback>
             )}
           </Avatar>
