@@ -2,10 +2,7 @@
 import { fetchApi } from '@/lib/api';
 import { ClientType } from '../types/clientTypes';
 import { PaginationParams, ServerResponse } from '@/types/backend';
-
-//export interface ClientForm {
-// add props
-//}
+import { ClientFormType } from '@/app/(authenticated)/admin/new-project/2-client-info/page';
 
 const BASE_URL = '/api/client';
 
@@ -30,12 +27,14 @@ export async function getClientById(id: string): Promise<ClientType> {
   return fetchApi<ClientType>(`${BASE_URL}/${id}`);
 }
 
-// export async function createClient(data: ClientForm): Promise<ClientTypes> {
-//   return fetchApi<ClientTypes>(BASE_URL, {
-//     method: 'POST',
-//     body: JSON.stringify(data),
-//   });
-// }
+export async function createClient(
+  data: ClientFormType
+): Promise<ClientType> {
+  return fetchApi<ClientType>(BASE_URL, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
 
 export async function updateClient(
    id: string,

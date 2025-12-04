@@ -1,5 +1,6 @@
 // TODO:This code will be like this: they'll be add later
 import { ClientType } from '@/features/clients/types/clientTypes';
+import { ClientFormType } from '@/app/(authenticated)/admin/new-project/2-client-info/page';
 import { PaginationParams, ServerResponse } from '@/types/backend';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -7,6 +8,7 @@ import {
   getAllClients,
   getClientById,
   updateClient,
+  createClient,
 } from '../features/clients/services/clientService';
 
 export function useClients(initialPage = 1, initialLimit = 10) {
@@ -73,13 +75,13 @@ export function useUpdateClient() {
  });
 }
 
-// export function useCreateClient() {
-//   const queryClient = useQueryClient();
+export function useCreateClient() {
+   const queryClient = useQueryClient();
 
-//   return useMutation({
-//     mutationFn: createClient,
-//     onSuccess: () => {
-//       queryClient.invalidateQueries({ queryKey: ['clients'] });
-//     },
-//   });
-// }
+   return useMutation({
+     mutationFn: (data: ClientFormType) => createClient(data),
+     onSuccess: () => {
+       queryClient.invalidateQueries({ queryKey: ['clients'] });
+     },
+   });
+ }
