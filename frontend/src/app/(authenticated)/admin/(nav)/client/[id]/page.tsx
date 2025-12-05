@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useClient, useUpdateClient } from "@/hook/useClients";
+import { useClient, useUpdateClient, useDeleteClient } from "@/hook/useClients";
 import * as z from "zod";
 import ClientStatus from "@/features/clients/components/ClientStatus";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -31,6 +31,7 @@ const AdminClientDetailPage = () => {
 
   const { client, isLoading } = useClient(id!);
   const updateClient = useUpdateClient();
+  const deleteClient = useDeleteClient();
   const router = useRouter();
 
   const form = useForm<ClientFormType>({
@@ -64,6 +65,20 @@ const AdminClientDetailPage = () => {
         onSuccess: () => router.back(),
       }
     );
+  };
+
+  const handleDelete = () => {
+    const confirmed = confirm(
+      "Are you sure you want to delete this client? This action cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    deleteClient.mutate(id!, {
+      onSuccess: () => {
+        router.back();
+      },
+    });
   };
 
   if (isLoading || !client) return <Spinner />;
@@ -151,6 +166,12 @@ const AdminClientDetailPage = () => {
           </Button>
         </div>
       </UserFormTemplate>
+
+      <div className= "flex justify-center">
+          <Button variant="blue" className="mt-6" onClick={handleDelete}>
+            Delete Client
+          </Button>
+      </div>
     </div>
   );
 };
