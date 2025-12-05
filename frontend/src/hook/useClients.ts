@@ -9,6 +9,7 @@ import {
   getClientById,
   updateClient,
   createClient,
+  deleteClient,
 } from '../features/clients/services/clientService';
 
 export function useClients(initialPage = 1, initialLimit = 10) {
@@ -84,4 +85,14 @@ export function useCreateClient() {
        queryClient.invalidateQueries({ queryKey: ['clients'] });
      },
    });
+ }
+
+ export function useDeleteClient() {
+   const queryClient = useQueryClient();
+    return useMutation({
+      mutationFn: (id: string) => deleteClient(id),
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['clients'] });
+      },
+    });
  }

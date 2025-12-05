@@ -46,8 +46,8 @@ export async function updateClient(
    });
  }
 
-// export async function deleteClient(id: string): Promise<void> {
-//   return fetchApi<void>(`${BASE_URL}/${id}`, {
-//     method: 'DELETE',
-//   });
-// }
+export async function deleteClient(id: string): Promise<void> {
+  return fetchApi<void>(`${BASE_URL}/${id}`, {
+    method: 'DELETE',
+  });
+}
