@@ -1,13 +1,15 @@
 'use client';
 
 import React from 'react';
+import { useStore } from '@/store';
 import ProjectAdminInfoCard from '@/features/projects/components/ProjectAdminInformationCard';
 import NotificationsCard from '@/features/notifications/components/NotificationAdminCard';
 import ClientAdminInfoCard from '@/features/clients/components/ClientAdminInformationCard';
 import { useClient } from '@/hook/useClients';
 
 const AdminHomePage = () => {
-  const { data: client } = useClient('8553107f-91cf-4839-bb6e-8ef9a2f3e0e5');
+  const selectedClient = useStore((state) => state.client.selectedClientId);
+  const { client } = useClient(selectedClient);
 
   return (
     <div className="p-8 space-y-6">

@@ -2,15 +2,16 @@
 
 import { Input } from '@/components/ui/input';
 
-interface ClientSearchBarProps {
+interface SearchBarProps {
   value: string;
+  placeholder: string;
   onChange: (value: string) => void;
 }
 
-export const ClientSearchBar = ({ value, onChange }: ClientSearchBarProps) => {
+export const SearchBar = ({ value, placeholder, onChange }: SearchBarProps) => {
   return (
     <Input
-      placeholder="Search client name, company, or projects..."
+      placeholder={placeholder}
       className="mb-4 w-full max-w-sm"
       value={value}
       onChange={(e) => onChange(e.target.value)}

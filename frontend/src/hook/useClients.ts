@@ -1,11 +1,12 @@
 // TODO:This code will be like this: they'll be add later
 import { ClientType } from '@/features/clients/types/clientTypes';
 import { PaginationParams, ServerResponse } from '@/types/backend';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   getAllClients,
   getClientById,
+  updateClient,
 } from '../features/clients/services/clientService';
 
 export function useClients(initialPage = 1, initialLimit = 10) {
@@ -49,11 +50,27 @@ export function useClients(initialPage = 1, initialLimit = 10) {
 }
 
 export function useClient(id: string | null) {
-  return useQuery<ClientType>({
+  const { data: client, isLoading } = useQuery<ClientType>({
     queryKey: ['clients', id],
     queryFn: () => getClientById(id as string),
     enabled: !!id,
   });
+
+  return { client, isLoading };
+}
+
+type UpdateClientData = Partial<ClientType> & { id: string };
+
+export function useUpdateClient() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+     mutationFn:(data: UpdateClientData) => updateClient(data.id, data),
+     onSuccess: (updatedClient) => {
+       queryClient.setQueryData(["clients", updatedClient.id], updatedClient);
+       queryClient.invalidateQueries({ queryKey: ['clients'] });
+     },
+ });
 }
 
 // export function useCreateClient() {

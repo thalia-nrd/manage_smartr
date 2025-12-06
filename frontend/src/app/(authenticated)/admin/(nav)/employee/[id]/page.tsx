@@ -12,7 +12,7 @@ import { useEffect } from 'react';
 const employeeSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   tel: z.string().min(1, 'Tel number is required'),
-  email: z.string().email('Enter a valid email'),
+  email: z.email('Enter a valid email'),
   duty: z.string().optional(),
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
