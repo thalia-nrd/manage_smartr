@@ -11,6 +11,7 @@ export class AuthController {
       const { email, password } = req.body;
       const { supabaseToken, refreshToken, user } = await authService.signin({ email, password });
 
+      CookieService.setSignInCookies(res, { id: user.id, role: user.role } as any);
       CookieService.setCookies(res, supabaseToken, refreshToken);
 
       res.json({ message: 'Logged in', user });

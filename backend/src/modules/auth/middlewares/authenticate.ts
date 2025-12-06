@@ -38,6 +38,7 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
       // 3. get user info with new token
       user = await clientService.getClientById(supabaseUser.id);
       // reset session
+      await CookieService.setSignInCookies(res, user!);
       setSessionToUploadFileInSupabase(newAccess);
     } else {
       // Valid Token get user info
