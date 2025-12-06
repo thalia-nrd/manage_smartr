@@ -1,5 +1,10 @@
 import { PrismaClient, UserRoleType } from '@prisma/client';
-import { CreateProjectDTO, UpdateProjectDTO } from './project.type';
+import {
+  CreateProjectDTO,
+  UpdateProjectDTO,
+  DocumentInput,
+} from './project.type';
+import { supabase } from '../../config/supabase';
 
 const prisma = new PrismaClient();
 
@@ -80,5 +85,80 @@ export class ProjectService {
     if (!project) throw new Error('Project not found');
 
     return prisma.project.delete({ where: { id: projectId } });
+  }
+
+  async uploadProjectDrawing(
+    file: DocumentInput,
+    projectId: string,
+    kind: 'structural' | 'architectural'
+  ): Promise<void> {
+    const path = `${projectId}/${file.fileName}`;
+
+    const bucketName =
+      kind === 'structural'
+        ? 'structural-documents'
+        : 'architectural-documents';
+
+    const { error } = await supabase.storage
+      .from(bucketName)
+      .upload(path, file.file.buffer, {
+        contentType: file.file.mimetype,
+        upsert: true,
+      });
+
+    if (error)
+      throw new Error(`Failed to upload ${kind} drawings: ${error.message}`);
+
+    const updateData =
+      kind === 'structural'
+        ? {
+            structuralDrawingsPath: path,
+            structuralDrawingsFileName: file.fileName,
+          }
+        : {
+            architecturalDrawingsPath: path,
+            architecturalDrawingsFileName: file.fileName,
+          };
+
+    await prisma.project.update({
+      where: { id: projectId },
+      data: updateData,
+    });
+  }
+
+  async getProjectDocumentUrls(projectId: string): Promise<{
+    structuralDrawingsUrl?: string;
+    architecturalDrawingsUrl?: string;
+  }> {
+    const project = await prisma.project.findUnique({
+      where: { id: projectId },
+      select: {
+        structuralDrawingsPath: true,
+        architecturalDrawingsPath: true,
+      },
+    });
+
+    if (!project) throw new Error('Project not found');
+
+    const urls: {
+      structuralDrawingsUrl?: string;
+      architecturalDrawingsUrl?: string;
+    } = {};
+
+    if (project.structuralDrawingsPath) {
+      const { data } = await supabase.storage
+        .from('structural-documents')
+        .createSignedUrl(project.structuralDrawingsPath, 3600);
+      urls.structuralDrawingsUrl = data?.signedUrl;
+    }
+
+    if (project.architecturalDrawingsPath) {
+      const { data } = await supabase.storage
+        .from('architectural-documents')
+        .createSignedUrl(project.architecturalDrawingsPath, 3600);
+      urls.architecturalDrawingsUrl = data?.signedUrl;
+    }
+
+    return urls;
   }
 }

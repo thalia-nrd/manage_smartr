@@ -1,14 +1,18 @@
 import { Project } from '@prisma/client';
 
 export type CreateProjectDTO = {
-  userId: string;
   name: string;
-  siteAddress?: string;
+  siteAddress: string;
   totalCost: number;
-  startDate: Date;
-  endDate: Date;
+  numberOfPdfs?: number;
+  startDate?: Date;
+  endDate?: Date;
 };
 
-export type UpdateProjectDTO = Partial<CreateProjectDTO>;
+export type UpdateProjectDTO = Partial<CreateProjectDTO> & {
+  userId?: string;
+};
 
 export type ProjectResponse = Project;
+
+export type DocumentInput = { fileName: string; file: Express.Multer.File };
