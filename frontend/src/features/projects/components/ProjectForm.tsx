@@ -10,13 +10,19 @@ import { FormProvider, useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { useProjectMutations } from '@/hook/useProjects';
 import { ProjectType } from '../types/project';
+import PdfUploadArea from '@/features/pdfs/components/upload/PdfUploadArea';
+import { sanitizeFilename } from '@/features/pdfs/services/uploadService';
 
 export const projectFormSchema = z
   .object({
     name: z.string().min(1, 'Enter your project name'),
-    siteAddress: z.string(),
-    totalCost: z.number().min(1, 'Enter your cost'),
-    numberOfPdfs: z.number().min(1, 'Enter your number'),
+    siteAddress: z.string().min(1, 'Enter your site address'),
+    totalCost: z.number().min(0, 'Enter your cost'),
+    numberOfPdfs: z
+      .number()
+      .min(0, 'Number must be 0 or greater')
+      .optional()
+      .or(z.nan().transform(() => undefined)),
     startDate: z
       .string()
       .optional()
@@ -25,9 +31,24 @@ export const projectFormSchema = z
       .string()
       .optional()
       .refine((val) => !val || !isNaN(Date.parse(val)), 'Invalid date format'),
-    // TODO: add later
-    // StructuralDrawings: z.file(),
-    // ArchitecturalDrawings: z.file(),
+    structuralDrawings: z
+      .instanceof(File)
+      .refine((file) => file.size <= 25 * 1024 * 1024, {
+        message: 'File size must be less than 25MB',
+      })
+      .refine((file) => file.type === 'application/pdf', {
+        message: 'Only PDF files are allowed',
+      })
+      .optional(),
+    architecturalDrawings: z
+      .instanceof(File)
+      .refine((file) => file.size <= 25 * 1024 * 1024, {
+        message: 'File size must be less than 25MB',
+      })
+      .refine((file) => file.type === 'application/pdf', {
+        message: 'Only PDF files are allowed',
+      })
+      .optional(),
   })
   .refine(
     (data) => {
@@ -56,6 +77,13 @@ const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
   const [serverError, setServerError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  const [structuralFiles, setStructuralFiles] = useState<File[]>([]);
+  const [architecturalFiles, setArchitecturalFiles] = useState<File[]>([]);
+  const [structuralError, setStructuralError] = useState<string | null>(null);
+  const [architecturalError, setArchitecturalError] = useState<string | null>(
+    null
+  );
+
   const isEditMode = !!project;
 
   const form = useForm<projectFormSchemaType>({
@@ -67,8 +95,66 @@ const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
       numberOfPdfs: undefined,
       startDate: '',
       endDate: '',
+      structuralDrawings: undefined,
+      architecturalDrawings: undefined,
     },
   });
+
+  const handleStructuralUpload = (files: File[]) => {
+    setStructuralFiles(files);
+    setStructuralError(null);
+
+    if (files.length > 0) {
+      const file = files[0];
+
+      if (file.size > 25 * 1024 * 1024) {
+        setStructuralError('File size must be less than 25MB');
+        return;
+      }
+      if (file.type !== 'application/pdf') {
+        setStructuralError('Only PDF files are allowed');
+        return;
+      }
+
+      form.setValue('structuralDrawings', file, {
+        shouldValidate: true,
+      });
+    } else {
+      form.setValue('structuralDrawings', undefined, {
+        shouldValidate: true,
+      });
+    }
+    setServerError(null);
+  };
+
+  const handleArchitecturalUpload = (files: File[]) => {
+    setArchitecturalFiles(files);
+    setArchitecturalError(null);
+
+    if (files.length > 0) {
+      const file = files[0];
+
+      if (file.size > 25 * 1024 * 1024) {
+        setArchitecturalError(
+          'Architectural drawing file size must be less than 25MB'
+        );
+        return;
+      }
+      if (file.type !== 'application/pdf') {
+        setArchitecturalError('Architectural drawing must be a PDF file');
+        return;
+      }
+
+      form.setValue('architecturalDrawings', file, {
+        shouldValidate: true,
+      });
+    } else {
+      form.setValue('architecturalDrawings', undefined, {
+        shouldValidate: true,
+      });
+    }
+    setServerError(null);
+  };
 
   useEffect(() => {
     if (project) {
@@ -83,17 +169,65 @@ const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
         endDate: project.endDate
           ? new Date(project.endDate).toISOString().split('T')[0]
           : '',
+        structuralDrawings: undefined,
+        architecturalDrawings: undefined,
       });
+
+      if (project.structuralDrawings?.fileName) {
+        setStructuralFiles([]);
+      }
+      if (project.architecturalDrawings?.fileName) {
+        setArchitecturalFiles([]);
+      }
     }
   }, [project, form]);
 
   const submitHandler = async (data: projectFormSchemaType) => {
     setIsLoading(true);
-    const formattedData = {
-      ...data,
-      startDate: data.startDate ? new Date(data.startDate) : undefined,
-      endDate: data.endDate ? new Date(data.endDate) : undefined,
-    };
+
+    const formData = new FormData();
+
+    formData.append('name', data.name);
+    formData.append('siteAddress', data.siteAddress);
+    formData.append('totalCost', data.totalCost.toString());
+
+    if (data.numberOfPdfs !== undefined && !isNaN(data.numberOfPdfs)) {
+      formData.append('numberOfPdfs', data.numberOfPdfs.toString());
+    }
+
+    if (data.startDate) {
+      formData.append('startDate', new Date(data.startDate).toISOString());
+    }
+
+    if (data.endDate) {
+      formData.append('endDate', new Date(data.endDate).toISOString());
+    }
+
+    if (data.structuralDrawings) {
+      const sanitizedName = sanitizeFilename(data.structuralDrawings.name);
+      const sanitizedFile = new File([data.structuralDrawings], sanitizedName, {
+        type: data.structuralDrawings.type,
+      });
+      formData.append('structuralDrawings', sanitizedFile);
+    }
+
+    if (data.architecturalDrawings) {
+      const sanitizedName = sanitizeFilename(data.architecturalDrawings.name);
+      const sanitizedFile = new File(
+        [data.architecturalDrawings],
+        sanitizedName,
+        { type: data.architecturalDrawings.type }
+      );
+      formData.append('architecturalDrawings', sanitizedFile);
+    }
+
+    for (let [key, value] of formData.entries()) {
+      if (value instanceof File) {
+        console.log(`  ${key}:`, value.name, value.size, 'bytes');
+      } else {
+        console.log(`  ${key}:`, value);
+      }
+    }
 
     try {
       let resultProject: ProjectType;
@@ -101,10 +235,10 @@ const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
       if (isEditMode && project) {
         resultProject = await update.mutateAsync({
           id: project.id,
-          data: formattedData,
+          data: formData,
         });
       } else {
-        resultProject = await create.mutateAsync(formattedData);
+        resultProject = await create.mutateAsync(formData);
       }
 
       onSuccess?.(resultProject);
@@ -147,13 +281,14 @@ const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
 
           <div className="flex flex-col">
             <label className="block text-base font-bold text-gray-700 mb-2">
-              Site Address
+              Site Address <span className="text-red-500">*</span>
             </label>
             <Input
               type="text"
               {...form.register('siteAddress')}
               placeholder="Enter your site address"
               onInput={() => setServerError(null)}
+              required
             />
           </div>
 
@@ -172,14 +307,13 @@ const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
 
           <div className="flex flex-col">
             <label className="block text-base font-bold text-gray-700 mb-2">
-              Number of PDF (expected) <span className="text-red-500">*</span>
+              Number of PDF (expected)
             </label>
             <Input
               type="number"
               {...form.register('numberOfPdfs', { valueAsNumber: true })}
               placeholder="Enter your number"
               onInput={() => setServerError(null)}
-              required
             />
           </div>
 
@@ -206,31 +340,66 @@ const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
               onInput={() => setServerError(null)}
             />
           </div>
+        </div>
 
-          {/* // TODO: add later */}
-          {/* <div className="flex flex-col">
-            <label className="block text-base font-bold text-gray-700 mb-2">
-              Structural Drawings
-            </label>
-            <Input
-              type="file"
-              {...form.register('StructuralDrawings')}
-              placeholder="Upload your Structural Drawings"
-              onInput={() => setServerError(null)}
-            />
-          </div>
+        <div className="flex flex-col">
+          <label className="block text-base font-bold text-gray-700 mb-2">
+            Structural Drawings
+          </label>
+          <PdfUploadArea
+            onUpload={handleStructuralUpload}
+            variant="horizontal"
+            maxFileSize={25}
+            maxFiles={1}
+          />
+          {isEditMode &&
+            project?.structuralDrawings?.fileName &&
+            structuralFiles.length === 0 && (
+              <div className="flex gap-0.5 pt-2 text-sm text-gray-600">
+                <p className="font-bold">
+                  Current file: {project.structuralDrawings.fileName}
+                </p>
+              </div>
+            )}
+          {structuralFiles.length > 0 && (
+            <div className="flex gap-0.5 pt-2 text-sm text-green-600">
+              <p className="font-bold">New file: {structuralFiles[0].name}</p>
+            </div>
+          )}
+          {structuralError && (
+            <p className="text-sm text-red-500 mt-1">{structuralError}</p>
+          )}
+        </div>
 
-          <div className="flex flex-col">
-            <label className="block text-base font-bold text-gray-700 mb-2">
-              Architectural Drawings
-            </label>
-            <Input
-              type="file"
-              {...form.register('ArchitecturalDrawings')}
-              placeholder="Upload your Architectural Drawings"
-              onInput={() => setServerError(null)}
-            />
-          </div> */}
+        <div className="flex flex-col">
+          <label className="block text-base font-bold text-gray-700 mb-2">
+            Architectural Drawings
+          </label>
+          <PdfUploadArea
+            onUpload={handleArchitecturalUpload}
+            maxFileSize={25}
+            maxFiles={1}
+            variant="horizontal"
+          />
+          {isEditMode &&
+            project?.architecturalDrawings?.fileName &&
+            architecturalFiles.length === 0 && (
+              <div className="flex gap-0.5 pt-2 text-sm text-gray-600 ">
+                <p className="font-bold">
+                  Current file: {project.architecturalDrawings.fileName}
+                </p>
+              </div>
+            )}
+          {architecturalFiles.length > 0 && (
+            <div className="flex gap-0.5 pt-2 text-sm text-green-600">
+              <p className="font-bold">
+                New file: {architecturalFiles[0].name}
+              </p>
+            </div>
+          )}
+          {architecturalError && (
+            <p className="text-sm text-red-500 mt-1">{architecturalError}</p>
+          )}
         </div>
         {/* Server Error */}
         {serverError && (
