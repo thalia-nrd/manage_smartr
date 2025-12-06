@@ -54,11 +54,15 @@ model Project {
   userId       String?
   salesPersonId String?
   name         String
-  siteAddress  String?
+  siteAddress  String
   totalCost    Float
-  numberOfPdfs Int      @default(0)
-  startDate    DateTime
-  endDate      DateTime 
+  numberOfPdfs Int?      @default(0)
+  startDate    DateTime?
+  endDate      DateTime?
+  structuralDrawingsPath      String?
+  structuralDrawingsFileName String?
+  architecturalDrawingsPath      String?
+  architecturalDrawingsFileName String?
   createdAt    DateTime @default(now())
 
   user        User? @relation("UserProjects", fields: [userId], references: [id])
