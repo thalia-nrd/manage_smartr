@@ -55,7 +55,7 @@ const ProjectFormPage = () => {
         <ChevronLeft className="w-5 h-5" />
         Back
       </Button>
-      <div className="flex justify-center items-center mx-auto">
+      <div className="flex justify-center items-center mx-auto p-5">
         <div className="px-10 py-6 bg-white rounded-2xl">
           <h3 className="font-extrabold mb-10">Project information</h3>
           <ProjectForm onCancel={handleCancel} project={project} />

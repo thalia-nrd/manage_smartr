@@ -67,7 +67,7 @@ const PdfUploadArea = ({
 
   return (
     <div
-      className={`border-2 border-dashed rounded-lg py-5 w-full transition-colors ${
+      className={`border-2 border-dashed rounded-lg py-5 px-2 w-full transition-colors ${
         isDragging
           ? `border-blue-500 ${colorClass?.active}`
           : `border-blue-300 ${colorClass?.default}`
@@ -97,6 +97,7 @@ const PdfUploadArea = ({
               size={'xl'}
               variant={'blue'}
               className="max-w-80 w-full"
+              type="button"
             >
               Upload PDF
             </Button>
