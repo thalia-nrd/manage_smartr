@@ -21,7 +21,7 @@ export const DeliveryOrderCard = ({ order }: DeliveryOrderCardProps) => {
         <div>
           <p className="text-sm text-gray-600 mb-1">Date</p>
           <p className="font-medium text-gray-800">
-            {order.orderDate.toLocaleDateString('en-GB', {
+            {order.orderDate.toLocaleDateString('default', {
               day: '2-digit',
               month: '2-digit',
               year: 'numeric',
@@ -56,4 +56,3 @@ export const DeliveryOrderCard = ({ order }: DeliveryOrderCardProps) => {
     </div>
   );
 };
-
