@@ -1,7 +1,13 @@
 'use client';
 
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 interface Project {
   id: string;
@@ -14,7 +20,11 @@ interface ClientCardProps {
   projects: Project[];
 }
 
-export const ClientCard = ({ clientName, status, projects }: ClientCardProps) => {
+export const ClientCard = ({
+  clientName,
+  status,
+  projects,
+}: ClientCardProps) => {
   const statusConfig = {
     active: { label: 'Active', color: 'text-blue-500' },
     onHold: { label: 'On Hold', color: 'text-yellow-500' },
@@ -71,4 +81,3 @@ export const ClientCard = ({ clientName, status, projects }: ClientCardProps) =>
     </div>
   );
 };
-
