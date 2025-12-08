@@ -1,6 +1,6 @@
 export interface PaginationParams {
   page?: number;
-  limit?: number;
+  limit?: number | null;
 }
 
 export interface PaginationResult<T> {
@@ -9,7 +9,7 @@ export interface PaginationResult<T> {
     total: number;
     totalPages: number;
     page: number;
-    limit: number;
+    limit?: number | null;
   };
 }
 
@@ -19,17 +19,23 @@ export interface PaginationResult<T> {
 export async function paginate<T>(
   modelQuery: (args: any) => Promise<T[]>,
   countQuery: () => Promise<number>,
-  { page = 1, limit = 10 }: PaginationParams,
+  { page = 1, limit }: PaginationParams,
   queryArgs: any = {}
 ): Promise<PaginationResult<T>> {
-  const skip = (page - 1) * limit;
+  const skip = (page - 1) * (limit ?? 0);
+
+  const args = {
+    ...queryArgs,
+    skip,
+    ...(
+      limit ?
+      {take: limit,} :
+      {}
+    )
+  };
 
   const [data, total] = await Promise.all([
-    modelQuery({
-      ...queryArgs,
-      skip,
-      take: limit,
-    }),
+    modelQuery(args),
     countQuery(),
   ]);
 
@@ -37,7 +43,7 @@ export async function paginate<T>(
     data,
     pagination: {
       total,
-      totalPages: Math.ceil(total / limit),
+      totalPages: Math.ceil(total / (limit ?? 1)),
       page,
       limit,
     },
