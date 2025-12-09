@@ -73,40 +73,13 @@ export class ProjectController {
           [fieldname: string]: Express.Multer.File[];
         };
 
-        const updateData: UpdateProjectDTO = {};
+        const fileUpdateData = await this.uploadFilesAndGetUpdateData(
+          newProject.id,
+          files
+        );
 
-        if (files.structuralDrawings?.[0]) {
-          const path = await projectService.uploadProjectDrawingToStorage(
-            {
-              fileName: files.structuralDrawings[0].originalname,
-              file: files.structuralDrawings[0],
-            },
-            newProject.id,
-            'structural'
-          );
-          updateData.structuralDrawingsPath = path;
-          updateData.structuralDrawingsFileName =
-            files.structuralDrawings[0].originalname;
-          console.log('✅ Structural drawings uploaded');
-        }
-
-        if (files.architecturalDrawings?.[0]) {
-          const path = await projectService.uploadProjectDrawingToStorage(
-            {
-              fileName: files.architecturalDrawings[0].originalname,
-              file: files.architecturalDrawings[0],
-            },
-            newProject.id,
-            'architectural'
-          );
-          updateData.architecturalDrawingsPath = path;
-          updateData.architecturalDrawingsFileName =
-            files.architecturalDrawings[0].originalname;
-          console.log('✅ Architectural drawings uploaded');
-        }
-
-        if (Object.keys(updateData).length > 0) {
-          await projectService.update(newProject.id, updateData);
+        if (Object.keys(fileUpdateData).length > 0) {
+          await projectService.update(newProject.id, fileUpdateData);
         }
       }
 
@@ -124,7 +97,7 @@ export class ProjectController {
   async set(req: Request, res: Response) {
     try {
       const { projectId } = req.params;
-      const updateData: UpdateProjectDTO = {};
+      let updateData: UpdateProjectDTO = {};
 
       if (!req.body || Object.keys(req.body).length === 0) {
         console.error('❌ req.body is empty!');
@@ -192,37 +165,12 @@ export class ProjectController {
           [fieldname: string]: Express.Multer.File[];
         };
 
-        if (files.structuralDrawings?.[0]) {
-          console.log('Uploading structural drawings...');
-          const path = await projectService.uploadProjectDrawingToStorage(
-            {
-              fileName: files.structuralDrawings[0].originalname,
-              file: files.structuralDrawings[0],
-            },
-            projectId,
-            'structural'
-          );
-          updateData.structuralDrawingsPath = path;
-          updateData.structuralDrawingsFileName =
-            files.structuralDrawings[0].originalname;
-          console.log('✅ Structural drawings uploaded');
-        }
+        const fileUpdateData = await this.uploadFilesAndGetUpdateData(
+          projectId,
+          files
+        );
 
-        if (files.architecturalDrawings?.[0]) {
-          console.log('Uploading architectural drawings...');
-          const path = await projectService.uploadProjectDrawingToStorage(
-            {
-              fileName: files.architecturalDrawings[0].originalname,
-              file: files.architecturalDrawings[0],
-            },
-            projectId,
-            'architectural'
-          );
-          updateData.architecturalDrawingsPath = path;
-          updateData.architecturalDrawingsFileName =
-            files.architecturalDrawings[0].originalname;
-          console.log('✅ Architectural drawings uploaded');
-        }
+        updateData = { ...updateData, ...fileUpdateData };
       }
 
       const updatedProject = await projectService.update(projectId, updateData);
@@ -315,5 +263,40 @@ export class ProjectController {
       architecturalDrawingsPath: undefined,
       architecturalDrawingsFileName: undefined,
     };
+  }
+
+  private async uploadFilesAndGetUpdateData(
+    projectId: string,
+    files: { [fieldname: string]: Express.Multer.File[] }
+  ): Promise<UpdateProjectDTO> {
+    const updateData: UpdateProjectDTO = {};
+
+    if (files.structuralDrawings?.[0]) {
+      console.log('Uploading structural drawings...');
+      const file = files.structuralDrawings[0];
+      const path = await projectService.uploadProjectDrawingToStorage(
+        { fileName: file.originalname, file: file },
+        projectId,
+        'structural'
+      );
+      updateData.structuralDrawingsPath = path;
+      updateData.structuralDrawingsFileName = file.originalname;
+      console.log('✅ Structural drawings uploaded');
+    }
+
+    if (files.architecturalDrawings?.[0]) {
+      console.log('Uploading architectural drawings...');
+      const file = files.architecturalDrawings[0];
+      const path = await projectService.uploadProjectDrawingToStorage(
+        { fileName: file.originalname, file: file },
+        projectId,
+        'architectural'
+      );
+      updateData.architecturalDrawingsPath = path;
+      updateData.architecturalDrawingsFileName = file.originalname;
+      console.log('✅ Architectural drawings uploaded');
+    }
+
+    return updateData;
   }
 }
