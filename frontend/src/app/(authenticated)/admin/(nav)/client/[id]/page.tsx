@@ -168,7 +168,7 @@ const AdminClientDetailPage = () => {
       </UserFormTemplate>
 
       <div className= "flex justify-center">
-          <Button variant="blue" className="mt-6" onClick={handleDelete}>
+          <Button variant="blue" className="my-6" onClick={handleDelete}>
             Delete Client
           </Button>
       </div>
