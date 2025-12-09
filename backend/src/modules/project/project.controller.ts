@@ -61,11 +61,9 @@ export class ProjectController {
         totalCost: parseFloat(req.body.totalCost),
         numberOfPdfs: req.body.numberOfPdfs
           ? parseInt(req.body.numberOfPdfs)
-          : undefined,
-        startDate: req.body.startDate
-          ? new Date(req.body.startDate)
-          : undefined,
-        endDate: req.body.endDate ? new Date(req.body.endDate) : undefined,
+          : null,
+        startDate: req.body.startDate ? new Date(req.body.startDate) : null,
+        endDate: req.body.endDate ? new Date(req.body.endDate) : null,
       };
 
       const newProject = await projectService.create(projectData);
@@ -75,8 +73,10 @@ export class ProjectController {
           [fieldname: string]: Express.Multer.File[];
         };
 
+        const updateData: UpdateProjectDTO = {};
+
         if (files.structuralDrawings?.[0]) {
-          await projectService.uploadProjectDrawing(
+          const path = await projectService.uploadProjectDrawingToStorage(
             {
               fileName: files.structuralDrawings[0].originalname,
               file: files.structuralDrawings[0],
@@ -84,11 +84,14 @@ export class ProjectController {
             newProject.id,
             'structural'
           );
+          updateData.structuralDrawingsPath = path;
+          updateData.structuralDrawingsFileName =
+            files.structuralDrawings[0].originalname;
           console.log('✅ Structural drawings uploaded');
         }
 
         if (files.architecturalDrawings?.[0]) {
-          await projectService.uploadProjectDrawing(
+          const path = await projectService.uploadProjectDrawingToStorage(
             {
               fileName: files.architecturalDrawings[0].originalname,
               file: files.architecturalDrawings[0],
@@ -96,7 +99,14 @@ export class ProjectController {
             newProject.id,
             'architectural'
           );
+          updateData.architecturalDrawingsPath = path;
+          updateData.architecturalDrawingsFileName =
+            files.architecturalDrawings[0].originalname;
           console.log('✅ Architectural drawings uploaded');
+        }
+
+        if (Object.keys(updateData).length > 0) {
+          await projectService.update(newProject.id, updateData);
         }
       }
 
@@ -131,19 +141,51 @@ export class ProjectController {
         });
       }
 
-      if (req.body.name !== undefined) updateData.name = req.body.name;
-      if (req.body.siteAddress !== undefined)
+      if (req.body.name !== undefined) {
+        updateData.name = req.body.name;
+      }
+      if (req.body.siteAddress !== undefined) {
         updateData.siteAddress = req.body.siteAddress;
-      if (req.body.totalCost !== undefined)
+      }
+      if (req.body.totalCost !== undefined) {
         updateData.totalCost = parseFloat(req.body.totalCost);
-      if (req.body.numberOfPdfs !== undefined)
-        updateData.numberOfPdfs = parseInt(req.body.numberOfPdfs);
-      if (req.body.startDate !== undefined)
-        updateData.startDate = new Date(req.body.startDate);
-      if (req.body.endDate !== undefined)
-        updateData.endDate = new Date(req.body.endDate);
+      }
+      if (req.body.numberOfPdfs !== undefined) {
+        updateData.numberOfPdfs =
+          req.body.numberOfPdfs === 'null'
+            ? null
+            : parseInt(req.body.numberOfPdfs);
+      }
+      if (req.body.startDate !== undefined) {
+        updateData.startDate =
+          req.body.startDate === 'null' ? null : new Date(req.body.startDate);
+      }
+      if (req.body.endDate !== undefined) {
+        updateData.endDate =
+          req.body.endDate === 'null' ? null : new Date(req.body.endDate);
+      }
 
-      await projectService.update(projectId, updateData);
+      if (req.body.deleteStructuralDrawings === 'true') {
+        console.log('Deleting structural drawings from storage...');
+        await projectService.deleteProjectDrawingFromStorage(
+          projectId,
+          'structural'
+        );
+        updateData.structuralDrawingsPath = null;
+        updateData.structuralDrawingsFileName = null;
+        console.log('✅ Structural drawings deleted from storage');
+      }
+
+      if (req.body.deleteArchitecturalDrawings === 'true') {
+        console.log('Deleting architectural drawings from storage...');
+        await projectService.deleteProjectDrawingFromStorage(
+          projectId,
+          'architectural'
+        );
+        updateData.architecturalDrawingsPath = null;
+        updateData.architecturalDrawingsFileName = null;
+        console.log('✅ Architectural drawings deleted from storage');
+      }
 
       if (req.files) {
         const files = req.files as {
@@ -152,7 +194,7 @@ export class ProjectController {
 
         if (files.structuralDrawings?.[0]) {
           console.log('Uploading structural drawings...');
-          await projectService.uploadProjectDrawing(
+          const path = await projectService.uploadProjectDrawingToStorage(
             {
               fileName: files.structuralDrawings[0].originalname,
               file: files.structuralDrawings[0],
@@ -160,12 +202,15 @@ export class ProjectController {
             projectId,
             'structural'
           );
+          updateData.structuralDrawingsPath = path;
+          updateData.structuralDrawingsFileName =
+            files.structuralDrawings[0].originalname;
           console.log('✅ Structural drawings uploaded');
         }
 
         if (files.architecturalDrawings?.[0]) {
           console.log('Uploading architectural drawings...');
-          await projectService.uploadProjectDrawing(
+          const path = await projectService.uploadProjectDrawingToStorage(
             {
               fileName: files.architecturalDrawings[0].originalname,
               file: files.architecturalDrawings[0],
@@ -173,15 +218,19 @@ export class ProjectController {
             projectId,
             'architectural'
           );
+          updateData.architecturalDrawingsPath = path;
+          updateData.architecturalDrawingsFileName =
+            files.architecturalDrawings[0].originalname;
           console.log('✅ Architectural drawings uploaded');
         }
       }
 
-      const project = await projectService.getById(projectId);
+      const updatedProject = await projectService.update(projectId, updateData);
+
       const documentUrls =
         await projectService.getProjectDocumentUrls(projectId);
 
-      res.json(this.formatProjectResponse(project, documentUrls));
+      res.json(this.formatProjectResponse(updatedProject, documentUrls));
     } catch (err) {
       res.status(400).json({ error: (err as Error).message });
     }
