@@ -84,6 +84,9 @@ const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
     null
   );
 
+  const [deleteStructural, setDeleteStructural] = useState(false);
+  const [deleteArchitectural, setDeleteArchitectural] = useState(false);
+
   const isEditMode = !!project;
 
   const form = useForm<projectFormSchemaType>({
@@ -193,14 +196,28 @@ const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
 
     if (data.numberOfPdfs !== undefined && !isNaN(data.numberOfPdfs)) {
       formData.append('numberOfPdfs', data.numberOfPdfs.toString());
+    } else {
+      formData.append('numberOfPdfs', 'null');
     }
 
     if (data.startDate) {
       formData.append('startDate', new Date(data.startDate).toISOString());
+    } else {
+      formData.append('startDate', 'null');
     }
 
     if (data.endDate) {
       formData.append('endDate', new Date(data.endDate).toISOString());
+    } else {
+      formData.append('endDate', 'null');
+    }
+
+    if (isEditMode) {
+      formData.append('deleteStructuralDrawings', deleteStructural.toString());
+      formData.append(
+        'deleteArchitecturalDrawings',
+        deleteArchitectural.toString()
+      );
     }
 
     if (data.structuralDrawings) {
@@ -209,6 +226,23 @@ const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
         type: data.structuralDrawings.type,
       });
       formData.append('structuralDrawings', sanitizedFile);
+    } else if (!isEditMode) {
+      // If a new project creation and no file has been uploaded
+      formData.append('structuralDrawings', 'null');
+    } else if (
+      isEditMode &&
+      !deleteStructural &&
+      project?.structuralDrawings?.fileName
+    ) {
+      // If in edit mode, no new file, no delete flag, and an existing file is present
+      // Do nothing (the backend will retain the existing file)
+    } else if (isEditMode && deleteStructural) {
+      // If in edit mode and the delete flag is set
+      // Prioritize the delete flag, send as no file
+      formData.append('structuralDrawings', 'null');
+    } else {
+      // If in edit mode, no new file, no existing file, and no delete flag
+      formData.append('structuralDrawings', 'null');
     }
 
     if (data.architecturalDrawings) {
@@ -219,6 +253,23 @@ const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
         { type: data.architecturalDrawings.type }
       );
       formData.append('architecturalDrawings', sanitizedFile);
+    } else if (!isEditMode) {
+      // If a new project creation and no file has been uploaded
+      formData.append('architecturalDrawings', 'null');
+    } else if (
+      isEditMode &&
+      !deleteStructural &&
+      project?.structuralDrawings?.fileName
+    ) {
+      // If in edit mode, no new file, no delete flag, and an existing file is present
+      // Do nothing (the backend will retain the existing file)
+    } else if (isEditMode && deleteStructural) {
+      // If in edit mode and the delete flag is set
+      // Prioritize the delete flag, send as no file
+      formData.append('architecturalDrawings', 'null');
+    } else {
+      // If in edit mode, no new file, no existing file, and no delete flag
+      formData.append('architecturalDrawings', 'null');
     }
 
     for (let [key, value] of formData.entries()) {
@@ -356,9 +407,29 @@ const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
             project?.structuralDrawings?.fileName &&
             structuralFiles.length === 0 && (
               <div className="flex gap-0.5 pt-2 text-sm text-gray-600">
-                <p className="font-bold">
+                <p
+                  className={`font-bold ${
+                    deleteStructural
+                      ? 'text-red-500 line-through'
+                      : 'text-gray-600'
+                  }`}
+                >
                   Current file: {project.structuralDrawings.fileName}
                 </p>
+                <Button
+                  type="button"
+                  variant={'none'}
+                  size="sm"
+                  onClick={() => setDeleteStructural((prev) => !prev)}
+                  className={`px-3 py-1 ml-2 text-sm font-medium text-white rounded transition-colors 
+                    ${
+                      deleteStructural
+                        ? 'bg-green-500 hover:bg-green-600'
+                        : 'bg-red-500 hover:bg-red-600'
+                    }`}
+                >
+                  {deleteStructural ? 'Restore' : 'Delete'}
+                </Button>
               </div>
             )}
           {structuralFiles.length > 0 && (
@@ -385,9 +456,29 @@ const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
             project?.architecturalDrawings?.fileName &&
             architecturalFiles.length === 0 && (
               <div className="flex gap-0.5 pt-2 text-sm text-gray-600 ">
-                <p className="font-bold">
+                <p
+                  className={`font-bold ${
+                    deleteArchitectural
+                      ? 'text-red-500 line-through'
+                      : 'text-gray-600'
+                  }`}
+                >
                   Current file: {project.architecturalDrawings.fileName}
                 </p>
+                <Button
+                  type="button"
+                  variant={'none'}
+                  size="sm"
+                  onClick={() => setDeleteArchitectural((prev) => !prev)}
+                  className={`px-3 py-1 ml-2 text-sm font-medium text-white rounded transition-colors 
+                    ${
+                      deleteArchitectural
+                        ? 'bg-green-500 hover:bg-green-600'
+                        : 'bg-red-500 hover:bg-red-600'
+                    }`}
+                >
+                  {deleteArchitectural ? 'Restore' : 'Delete'}
+                </Button>
               </div>
             )}
           {architecturalFiles.length > 0 && (
