@@ -4,9 +4,13 @@ export type CreateProjectDTO = {
   name: string;
   siteAddress: string;
   totalCost: number;
-  numberOfPdfs?: number;
-  startDate?: Date;
-  endDate?: Date;
+  numberOfPdfs?: number | null;
+  startDate?: Date | null;
+  endDate?: Date | null;
+  structuralDrawingsPath?: string | null;
+  structuralDrawingsFileName?: string | null;
+  architecturalDrawingsPath?: string | null;
+  architecturalDrawingsFileName?: string | null;
 };
 
 export type UpdateProjectDTO = Partial<CreateProjectDTO> & {

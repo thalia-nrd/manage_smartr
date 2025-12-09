@@ -87,45 +87,6 @@ export class ProjectService {
     return prisma.project.delete({ where: { id: projectId } });
   }
 
-  async uploadProjectDrawing(
-    file: DocumentInput,
-    projectId: string,
-    kind: 'structural' | 'architectural'
-  ): Promise<void> {
-    const path = `${projectId}/${file.fileName}`;
-
-    const bucketName =
-      kind === 'structural'
-        ? 'structural-documents'
-        : 'architectural-documents';
-
-    const { error } = await supabase.storage
-      .from(bucketName)
-      .upload(path, file.file.buffer, {
-        contentType: file.file.mimetype,
-        upsert: true,
-      });
-
-    if (error)
-      throw new Error(`Failed to upload ${kind} drawings: ${error.message}`);
-
-    const updateData =
-      kind === 'structural'
-        ? {
-            structuralDrawingsPath: path,
-            structuralDrawingsFileName: file.fileName,
-          }
-        : {
-            architecturalDrawingsPath: path,
-            architecturalDrawingsFileName: file.fileName,
-          };
-
-    await prisma.project.update({
-      where: { id: projectId },
-      data: updateData,
-    });
-  }
-
   async getProjectDocumentUrls(projectId: string): Promise<{
     structuralDrawingsUrl?: string;
     architecturalDrawingsUrl?: string;
@@ -160,5 +121,65 @@ export class ProjectService {
     }
 
     return urls;
+  }
+
+  async deleteProjectDrawingFromStorage(
+    projectId: string,
+    kind: 'structural' | 'architectural'
+  ): Promise<void> {
+    const project = await prisma.project.findUnique({
+      where: { id: projectId },
+      select: {
+        structuralDrawingsPath: true,
+        architecturalDrawingsPath: true,
+      },
+    });
+
+    if (!project) {
+      throw new Error('Project not found');
+    }
+
+    const path =
+      kind === 'structural'
+        ? project.structuralDrawingsPath
+        : project.architecturalDrawingsPath;
+
+    const bucketName =
+      kind === 'structural'
+        ? 'structural-documents'
+        : 'architectural-documents';
+
+    if (path) {
+      const { error } = await supabase.storage.from(bucketName).remove([path]);
+
+      if (error) {
+        console.error(`Failed to delete ${kind} drawings from storage:`, error);
+      }
+    }
+  }
+
+  async uploadProjectDrawingToStorage(
+    file: DocumentInput,
+    projectId: string,
+    kind: 'structural' | 'architectural'
+  ): Promise<string> {
+    const path = `${projectId}/${file.fileName}`;
+
+    const bucketName =
+      kind === 'structural'
+        ? 'structural-documents'
+        : 'architectural-documents';
+
+    const { error } = await supabase.storage
+      .from(bucketName)
+      .upload(path, file.file.buffer, {
+        contentType: file.file.mimetype,
+        upsert: true,
+      });
+
+    if (error)
+      throw new Error(`Failed to upload ${kind} drawings: ${error.message}`);
+
+    return path;
   }
 }
