@@ -18,6 +18,7 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import ProjectForm from './ProjectForm';
 import { useStore } from '@/store';
+import CreateClientForm from '@/features/orders/components/display/CreateClientForm';
 
 interface ProjectAdminInformationFormProps {
   clients?: { id: string; name: string }[];
@@ -132,7 +133,7 @@ const ProjectAdminInformationForm = ({
                     </DialogTitle>
                   </DialogHeader>
                   <div className="flex w-full flex-1 justify-center overflow-y-auto px-6">
-                    {/* TODO:add client form */}
+                    <CreateClientForm />
                   </div>
                 </DialogContent>
               </Dialog>
