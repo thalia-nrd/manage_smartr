@@ -75,11 +75,9 @@ const AdminClientDetailPage = () => {
     if (!confirmed) return;
 
     deleteClient.mutate(id!, {
-      onSuccess: () => {
-        router.back();
-      },
+      onSuccess: () => router.back(),
     });
-  };
+  }
 
   if (isLoading || !client) return <Spinner />;
 
@@ -112,7 +110,6 @@ const AdminClientDetailPage = () => {
           </p>
         </div>
 
-        {/* Form fields */}
         <div className="flex flex-col gap-3">
           <div>
             <label className="block font-medium mb-1 text-sm">Name</label>

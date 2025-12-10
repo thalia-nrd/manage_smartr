@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useClients } from '@/hook/useClients';
 import { Button } from '@/components/ui/button';
+
 import ClientStatus from '@/features/clients/components/ClientStatus';
 import { DataTable } from '@/components/table/DataTable';
 import { DataTableColumnHeader } from '@/components/table/DataTableColumnHeader';
@@ -14,23 +14,19 @@ import { SearchBar } from '@/components/common/SearchBar';
 import { EditIcon } from 'lucide-react';
 import Link from 'next/link';
 import { ColorLabel } from '@/components/ui/color-label';
+import { useRouter } from 'next/dist/client/components/navigation';
 
 const columnHelper = createColumnHelper<Partial<ClientType>>();
 
 const AdminClientsPage = () => {
-  const { clients, isLoading, pagination, updatePage, updateLimit } =
-    useClients();
-
-  const [search, setSearch] = React.useState('');
-  const [debouncedSearch, setDebouncedSearch] = React.useState('');
+  const { clients, isLoading, pagination, updatePage, updateLimit } = useClients();
 
   const router = useRouter();
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
 
-  React.useEffect(() => {
-    const timeout = setTimeout(() => {
-      setDebouncedSearch(search);
-    }, 300);
-
+  useEffect(() => {
+    const timeout = setTimeout(() => setDebouncedSearch(search), 300);
     return () => clearTimeout(timeout);
   }, [search]);
 
@@ -66,9 +62,7 @@ const AdminClientsPage = () => {
           return (
             <div className="flex items-center gap-2">
               <Avatar className="size-14 text-2xl">
-                {client.profileUrl && (
-                  <AvatarImage src={client.profileUrl} />
-                )}
+                {client.profileUrl && <AvatarImage src={client.profileUrl} />}
               </Avatar>
               <div>
                 <p className="text-sm text-gray-600">{client.companyName}</p>
@@ -83,9 +77,7 @@ const AdminClientsPage = () => {
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="Status" />
         ),
-        cell: ({ getValue }) => {
-          return <ClientStatus status={getValue()} />;
-        },
+        cell: ({ getValue }) => <ClientStatus status={getValue()} />,
       }),
 
       columnHelper.accessor('projects', {
@@ -121,16 +113,11 @@ const AdminClientsPage = () => {
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="Edit" />
         ),
-        cell: ({ row }) => {
-          return (
-            <Link href={`/admin/client/${row.original.id}`}>
-              <Button
-                variant="ghost"
-                icon={<EditIcon size={16} />}
-              ></Button>
-            </Link>
-          );
-        },
+        cell: ({ row }) => (
+          <Link href={`/admin/client/${row.original.id}`}>
+            <Button variant="ghost" icon={<EditIcon size={16} />} />
+          </Link>
+        ),
       }),
     ];
   }, []);
@@ -139,7 +126,7 @@ const AdminClientsPage = () => {
     <>
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-semibold">Client Information</h1>
-        <Button onClick={() => router.push('/admin/new-project/2-client-info')}>
+        <Button onClick={() => router.push(`/admin/client/create`)}>
           + Add New Information
         </Button>
       </div>
