@@ -10,12 +10,12 @@ export function authorize(...roles: UserRoleType[]) {
       return res.status(401).json({ error: 'Unauthorized: No user context' });
     }
 
-    if (!roles.includes(user.userRole)) {
+    if (!roles.includes(user.role)) {
       return res.status(403).json({ error: 'Forbidden: Access denied' });
     }
 
     if (
-      user.userRole === UserRoleType.client &&
+      user.role === UserRoleType.client &&
       req.params.clientId &&
       req.params.clientId !== user.id
     ) {
