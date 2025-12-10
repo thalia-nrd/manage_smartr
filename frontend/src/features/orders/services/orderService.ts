@@ -1,9 +1,15 @@
 import { fetchApi } from '@/lib/api';
 import { ServerResponse, PaginationParams } from '@/types/backend';
 import { Order } from '@backend/types';
-import { NoteMessageType, OrderType } from '../types/orderType';
+import {
+  NoteMessageType,
+  OrderStatusValue,
+  OrderType,
+} from '../types/orderType';
 import { ProjectType } from '@/features/projects/types/project';
 import { PdfDocumentType } from '@/features/pdfs/types/pdf';
+
+const BASE_URL = '/api/order';
 
 export const fetchAllOrders = async (params?: PaginationParams) => {
   const queryParams = new URLSearchParams();
@@ -43,3 +49,13 @@ export const fetchAllOrders = async (params?: PaginationParams) => {
     ),
   };
 };
+
+export async function updateOrderStatus(
+  id: string,
+  data: { status: OrderStatusValue }
+): Promise<OrderType> {
+  return fetchApi<OrderType>(`${BASE_URL}/status/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+}
