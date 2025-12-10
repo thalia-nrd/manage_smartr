@@ -1,6 +1,6 @@
 // TODO:This code will be like this: they'll be add later
 import { ClientType } from '@/features/clients/types/clientTypes';
-import { ClientFormType } from '@/features/orders/components/display/CreateClientForm';
+import { ClientFormType } from '@/features/clients/components/CreateClientForm';
 import { PaginationParams, ServerResponse } from '@/types/backend';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';

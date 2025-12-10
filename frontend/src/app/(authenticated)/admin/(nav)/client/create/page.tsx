@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft } from 'lucide-react';
 
-import CreateClientForm from '@/features/orders/components/display/CreateClientForm';
+import CreateClientForm from '@/features/clients/components/CreateClientForm';
 
 const ClientFormPage = () => {
   const router = useRouter();
@@ -28,12 +28,12 @@ const ClientFormPage = () => {
         Back
       </Button>
 
-        <div className="flex justify-center my-10">
-            <div className="bg-white rounded-md shadow-md p-12 mb-6 w-full max-w-md">
-                <h3 className="text-2xl font-bold mb-8 text-center">Client Information</h3>
-              <CreateClientForm />
-            </div>
+      <div className="flex justify-center my-10">
+        <div className="bg-white rounded-md shadow-md p-12 mb-6 w-full max-w-md">
+          <h3 className="text-2xl font-bold mb-8 text-center">Client Information</h3>
+          <CreateClientForm />
         </div>
+      </div>
     </div>
   );
 };

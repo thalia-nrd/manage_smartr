@@ -18,7 +18,7 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import ProjectForm from './ProjectForm';
 import { useStore } from '@/store';
-import CreateClientForm from '@/features/orders/components/display/CreateClientForm';
+import CreateClientForm from '@/features/clients/components/CreateClientForm';
 
 interface ProjectAdminInformationFormProps {
   clients?: { id: string; name: string }[];
@@ -100,18 +100,18 @@ const ProjectAdminInformationForm = ({
               {clients.length === 0
                 ? 'No Client'
                 : clients.map((client) => (
-                    <SelectItem
-                      key={client.id}
-                      value={client.id}
-                      className="cursor-pointer border-b last:border-b-0"
-                    >
-                      <div className="flex flex-col">
-                        <span className="text-sm font-semibold">
-                          {client.name}
-                        </span>
-                      </div>
-                    </SelectItem>
-                  ))}
+                  <SelectItem
+                    key={client.id}
+                    value={client.id}
+                    className="cursor-pointer border-b last:border-b-0"
+                  >
+                    <div className="flex flex-col">
+                      <span className="text-sm font-semibold">
+                        {client.name}
+                      </span>
+                    </div>
+                  </SelectItem>
+                ))}
 
               <Dialog
                 open={isClientDialogOpen}
@@ -168,18 +168,18 @@ const ProjectAdminInformationForm = ({
               {projects.length === 0
                 ? 'No Project'
                 : projects.map((project) => (
-                    <SelectItem
-                      key={project.id}
-                      value={project.id}
-                      className="cursor-pointer border-b last:border-b-0"
-                    >
-                      <div className="flex flex-col">
-                        <span className="text-sm font-semibold">
-                          {project.name}
-                        </span>
-                      </div>
-                    </SelectItem>
-                  ))}
+                  <SelectItem
+                    key={project.id}
+                    value={project.id}
+                    className="cursor-pointer border-b last:border-b-0"
+                  >
+                    <div className="flex flex-col">
+                      <span className="text-sm font-semibold">
+                        {project.name}
+                      </span>
+                    </div>
+                  </SelectItem>
+                ))}
 
               <Dialog
                 open={isProjectDialogOpen}
