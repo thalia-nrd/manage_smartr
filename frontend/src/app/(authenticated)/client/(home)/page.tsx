@@ -50,9 +50,9 @@ const ClientHomePage = () => {
       <div className="flex items-center gap-8">
         <h2>
           Hello
-          {selectedProject?.user.name ? `, ${selectedProject?.user.name}` : ''}!
+          {selectedProject?.user?.name ? `, ${selectedProject?.user?.name}` : ''}!
         </h2>
-        <ClientStatus status={selectedProject?.user.status || 'active'} />
+        <ClientStatus status={selectedProject?.user?.status || 'active'} />
       </div>
       <PdfChart />
       <div className="flex gap-4">

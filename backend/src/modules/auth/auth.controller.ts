@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { env } from '../../config/env';
+import { CookieService } from './cookie/cookie_service';
 
 const authService = new AuthService();
 
@@ -8,26 +9,12 @@ export class AuthController {
   async signin(req: Request, res: Response) {
     try {
       const { email, password } = req.body;
-      const { token, supabaseToken, user } = await authService.signin({
-        email,
-        password,
-      });
+      const { supabaseToken, refreshToken, user } = await authService.signin({ email, password });
 
-      res.cookie('sb_token', token, {
-        httpOnly: true,
-        secure: env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 3600 * 1000, // 1h
-      });
+      CookieService.setSignInCookies(res, { id: user.id, role: user.role } as any);
+      CookieService.setCookies(res, supabaseToken, refreshToken);
 
-      res.cookie('supabase_token', supabaseToken, {
-        httpOnly: true,
-        secure: env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 3600 * 1000, // 1h
-      });
-
-      res.json({ message: 'Logged in', token, user });
+      res.json({ message: 'Logged in', user });
     } catch (err) {
       res.status(401).json({ error: (err as Error).message });
     }
@@ -61,11 +48,7 @@ export class AuthController {
     try {
       await authService.signout(req.user?.id);
 
-      res.clearCookie('sb_token', {
-        httpOnly: true,
-        secure: env.NODE_ENV === 'production',
-        sameSite: 'lax',
-      });
+      CookieService.clearCookies(res);
 
       res.json({ message: 'Logged out successfully' });
     } catch (err) {

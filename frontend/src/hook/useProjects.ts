@@ -5,7 +5,6 @@ import {
   createProject,
   updateProject,
   // deleteProject,
-  ProjectUpdateForm,
 } from '../features/projects/services/projectService';
 import { ProjectType } from '../features/projects/types/project';
 import { useMemo, useState } from 'react';
@@ -86,7 +85,7 @@ export function useProjectMutations() {
   });
 
   const update = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: ProjectUpdateForm }) =>
+    mutationFn: ({ id, data }: { id: string; data: FormData }) =>
       updateProject(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });

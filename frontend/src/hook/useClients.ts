@@ -1,5 +1,6 @@
 // TODO:This code will be like this: they'll be add later
 import { ClientType } from '@/features/clients/types/clientTypes';
+import { ClientFormType } from '@/features/clients/components/CreateClientForm';
 import { PaginationParams, ServerResponse } from '@/types/backend';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -7,6 +8,8 @@ import {
   getAllClients,
   getClientById,
   updateClient,
+  createClient,
+  deleteClient,
 } from '../features/clients/services/clientService';
 
 export function useClients(initialPage = 1, initialLimit = 10) {
@@ -65,21 +68,31 @@ export function useUpdateClient() {
   const queryClient = useQueryClient();
 
   return useMutation({
-     mutationFn:(data: UpdateClientData) => updateClient(data.id, data),
-     onSuccess: (updatedClient) => {
-       queryClient.setQueryData(["clients", updatedClient.id], updatedClient);
-       queryClient.invalidateQueries({ queryKey: ['clients'] });
-     },
- });
+    mutationFn: (data: UpdateClientData) => updateClient(data.id, data),
+    onSuccess: (updatedClient) => {
+      queryClient.setQueryData(["clients", updatedClient.id], updatedClient);
+      queryClient.invalidateQueries({ queryKey: ['clients'] });
+    },
+  });
 }
 
-// export function useCreateClient() {
-//   const queryClient = useQueryClient();
+export function useCreateClient() {
+  const queryClient = useQueryClient();
 
-//   return useMutation({
-//     mutationFn: createClient,
-//     onSuccess: () => {
-//       queryClient.invalidateQueries({ queryKey: ['clients'] });
-//     },
-//   });
-// }
+  return useMutation({
+    mutationFn: (data: ClientFormType) => createClient(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['clients'] });
+    },
+  });
+}
+
+export function useDeleteClient() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteClient(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['clients'] });
+    },
+  });
+}

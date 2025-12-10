@@ -17,12 +17,20 @@ export async function fetchApi<T>(
   url: string,
   options?: RequestInit
 ): Promise<T> {
+  const isFormData = options?.body instanceof FormData;
+
+  const headers: HeadersInit = isFormData
+    ? {
+        ...options?.headers,
+      }
+    : {
+        'Content-Type': 'application/json',
+        ...options?.headers,
+      };
+
   const res = await fetch(`${API_URL}${url}`, {
     ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
+    headers,
     credentials: 'include',
   });
 

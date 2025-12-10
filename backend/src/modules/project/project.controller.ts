@@ -1,6 +1,10 @@
 import { Request, Response } from 'express';
 import { ProjectService } from './project.service';
-import { ShortGetProjectResponse } from './project.type';
+import {
+  ShortGetProjectResponse,
+  CreateProjectDTO,
+  UpdateProjectDTO,
+} from './project.type';
 import { PdfService } from '../pdf/pdf.service';
 import { OrderService } from '../order/order.service';
 import { OrderStatusType } from '@prisma/client';
@@ -40,7 +44,10 @@ export class ProjectController {
     try {
       const { projectId } = req.params;
       const project = await projectService.getById(projectId);
-      res.json(project);
+      const documentUrls =
+        await projectService.getProjectDocumentUrls(projectId);
+
+      res.json(this.formatProjectResponse(project, documentUrls));
     } catch (err) {
       res.status(404).json({ error: (err as Error).message });
     }
@@ -48,8 +55,40 @@ export class ProjectController {
 
   async create(req: Request, res: Response) {
     try {
-      const newProject = await projectService.create(req.body);
-      res.status(201).json(newProject);
+      const projectData: CreateProjectDTO = {
+        name: req.body.name,
+        siteAddress: req.body.siteAddress,
+        totalCost: parseFloat(req.body.totalCost),
+        numberOfPdfs: req.body.numberOfPdfs
+          ? parseInt(req.body.numberOfPdfs)
+          : null,
+        startDate: req.body.startDate ? new Date(req.body.startDate) : null,
+        endDate: req.body.endDate ? new Date(req.body.endDate) : null,
+      };
+
+      const newProject = await projectService.create(projectData);
+
+      if (req.files) {
+        const files = req.files as {
+          [fieldname: string]: Express.Multer.File[];
+        };
+
+        const fileUpdateData = await this.uploadFilesAndGetUpdateData(
+          newProject.id,
+          files
+        );
+
+        if (Object.keys(fileUpdateData).length > 0) {
+          await projectService.update(newProject.id, fileUpdateData);
+        }
+      }
+
+      const project = await projectService.getById(newProject.id);
+      const documentUrls = await projectService.getProjectDocumentUrls(
+        newProject.id
+      );
+
+      res.json(this.formatProjectResponse(project, documentUrls));
     } catch (err) {
       res.status(400).json({ error: (err as Error).message });
     }
@@ -58,8 +97,88 @@ export class ProjectController {
   async set(req: Request, res: Response) {
     try {
       const { projectId } = req.params;
-      const updated = await projectService.update(projectId, req.body);
-      res.json(updated);
+      let updateData: UpdateProjectDTO = {};
+
+      if (!req.body || Object.keys(req.body).length === 0) {
+        console.error('❌ req.body is empty!');
+        return res.status(400).json({
+          error: 'Request body is empty. Check multer configuration.',
+        });
+      }
+
+      if (!req.body.name || !req.body.siteAddress || !req.body.totalCost) {
+        console.error('❌ Missing required fields');
+        console.log('Received fields:', Object.keys(req.body));
+        return res.status(400).json({
+          error: 'Missing required fields: name, siteAddress, totalCost',
+        });
+      }
+
+      if (req.body.name !== undefined) {
+        updateData.name = req.body.name;
+      }
+      if (req.body.siteAddress !== undefined) {
+        updateData.siteAddress = req.body.siteAddress;
+      }
+      if (req.body.totalCost !== undefined) {
+        updateData.totalCost = parseFloat(req.body.totalCost);
+      }
+      if (req.body.numberOfPdfs !== undefined) {
+        updateData.numberOfPdfs =
+          req.body.numberOfPdfs === 'null'
+            ? null
+            : parseInt(req.body.numberOfPdfs);
+      }
+      if (req.body.startDate !== undefined) {
+        updateData.startDate =
+          req.body.startDate === 'null' ? null : new Date(req.body.startDate);
+      }
+      if (req.body.endDate !== undefined) {
+        updateData.endDate =
+          req.body.endDate === 'null' ? null : new Date(req.body.endDate);
+      }
+
+      if (req.body.deleteStructuralDrawings === 'true') {
+        console.log('Deleting structural drawings from storage...');
+        await projectService.deleteProjectDrawingFromStorage(
+          projectId,
+          'structural'
+        );
+        updateData.structuralDrawingsPath = null;
+        updateData.structuralDrawingsFileName = null;
+        console.log('✅ Structural drawings deleted from storage');
+      }
+
+      if (req.body.deleteArchitecturalDrawings === 'true') {
+        console.log('Deleting architectural drawings from storage...');
+        await projectService.deleteProjectDrawingFromStorage(
+          projectId,
+          'architectural'
+        );
+        updateData.architecturalDrawingsPath = null;
+        updateData.architecturalDrawingsFileName = null;
+        console.log('✅ Architectural drawings deleted from storage');
+      }
+
+      if (req.files) {
+        const files = req.files as {
+          [fieldname: string]: Express.Multer.File[];
+        };
+
+        const fileUpdateData = await this.uploadFilesAndGetUpdateData(
+          projectId,
+          files
+        );
+
+        updateData = { ...updateData, ...fileUpdateData };
+      }
+
+      const updatedProject = await projectService.update(projectId, updateData);
+
+      const documentUrls =
+        await projectService.getProjectDocumentUrls(projectId);
+
+      res.json(this.formatProjectResponse(updatedProject, documentUrls));
     } catch (err) {
       res.status(400).json({ error: (err as Error).message });
     }
@@ -116,5 +235,68 @@ export class ProjectController {
     } catch (err) {
       res.status(404).json({ error: (err as Error).message });
     }
+  }
+
+  private formatProjectResponse(
+    project: any,
+    documentUrls: {
+      structuralDrawingsUrl?: string;
+      architecturalDrawingsUrl?: string;
+    }
+  ) {
+    return {
+      ...project,
+      structuralDrawings: documentUrls.structuralDrawingsUrl
+        ? {
+            url: documentUrls.structuralDrawingsUrl,
+            fileName: project.structuralDrawingsFileName,
+          }
+        : undefined,
+      architecturalDrawings: documentUrls.architecturalDrawingsUrl
+        ? {
+            url: documentUrls.architecturalDrawingsUrl,
+            fileName: project.architecturalDrawingsFileName,
+          }
+        : undefined,
+      structuralDrawingsPath: undefined,
+      structuralDrawingsFileName: undefined,
+      architecturalDrawingsPath: undefined,
+      architecturalDrawingsFileName: undefined,
+    };
+  }
+
+  private async uploadFilesAndGetUpdateData(
+    projectId: string,
+    files: { [fieldname: string]: Express.Multer.File[] }
+  ): Promise<UpdateProjectDTO> {
+    const updateData: UpdateProjectDTO = {};
+
+    if (files.structuralDrawings?.[0]) {
+      console.log('Uploading structural drawings...');
+      const file = files.structuralDrawings[0];
+      const path = await projectService.uploadProjectDrawingToStorage(
+        { fileName: file.originalname, file: file },
+        projectId,
+        'structural'
+      );
+      updateData.structuralDrawingsPath = path;
+      updateData.structuralDrawingsFileName = file.originalname;
+      console.log('✅ Structural drawings uploaded');
+    }
+
+    if (files.architecturalDrawings?.[0]) {
+      console.log('Uploading architectural drawings...');
+      const file = files.architecturalDrawings[0];
+      const path = await projectService.uploadProjectDrawingToStorage(
+        { fileName: file.originalname, file: file },
+        projectId,
+        'architectural'
+      );
+      updateData.architecturalDrawingsPath = path;
+      updateData.architecturalDrawingsFileName = file.originalname;
+      console.log('✅ Architectural drawings uploaded');
+    }
+
+    return updateData;
   }
 }
