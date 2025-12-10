@@ -3,38 +3,51 @@
 import { EmployeeHeader } from '@/components/layout/EmployeeHeader';
 import { EmployeeSectionHeader } from '@/components/layout/EmployeeSectionHeader';
 import { ClientList } from '@/features/clients/components/ClientList';
-
-// Mock data for display
-const mockClients = [
-  {
-    id: 'client-1',
-    name: 'John Doe',
-    status: 'active' as const,
-    projects: [
-      { id: '#########1', name: 'Project 1' },
-      { id: '#########2', name: 'Project 2' },
-      { id: '#########3', name: 'Project 3' },
-    ],
-  },
-  {
-    id: 'client-2',
-    name: 'John Doe',
-    status: 'active' as const,
-    projects: [
-      { id: '#########4', name: 'Project 4' },
-      { id: '#########5', name: 'Project 5' },
-      { id: '#########6', name: 'Project 6' },
-    ],
-  },
-];
+import { useClients } from '@/features/clients/hooks/useClients';
 
 const SalesPage = () => {
+  const { clients, isLoading, isError } = useClients();
+
+  if (isLoading) {
+    return (
+      <>
+        <EmployeeHeader title="Sales" />
+        <main className="container mx-auto px-8 py-8">
+          <EmployeeSectionHeader title="Clients" />
+          <div className="flex justify-center items-center h-64">
+            <p className="text-gray-500">Loading...</p>
+          </div>
+        </main>
+      </>
+    );
+  }
+
+  if (isError) {
+    return (
+      <>
+        <EmployeeHeader title="Sales" />
+        <main className="container mx-auto px-8 py-8">
+          <EmployeeSectionHeader title="Clients" />
+          <div className="flex justify-center items-center h-64">
+            <p className="text-red-500">Error loading clients. Please try again.</p>
+          </div>
+        </main>
+      </>
+    );
+  }
+
   return (
     <>
       <EmployeeHeader title="Sales" />
       <main className="container mx-auto px-8 py-8">
         <EmployeeSectionHeader title="Clients" />
-        <ClientList clients={mockClients} />
+        {clients.length === 0 ? (
+          <div className="flex justify-center items-center h-64">
+            <p className="text-gray-500">No clients found.</p>
+          </div>
+        ) : (
+          <ClientList clients={clients} />
+        )}
       </main>
     </>
   );

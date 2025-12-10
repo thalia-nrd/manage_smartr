@@ -12,7 +12,7 @@ const clientController = new ClientController();
 router.get(
   '/',
   authenticate,
-  authorize(UserRoleType.admin),
+  authorize(UserRoleType.admin, UserRoleType.sales),
   clientController.getAll.bind(clientController)
 );
 router.post(
