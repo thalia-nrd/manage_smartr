@@ -43,3 +43,27 @@ export const fetchAllOrders = async (params?: PaginationParams) => {
     ),
   };
 };
+
+export const fetchManufacturingOrders = async () => {
+  const orders = await fetchApi<
+    Array<
+      Order & {
+        pdfs: PdfDocumentType[];
+        noteMessages: NoteMessageType[];
+      }
+    >
+  >('/api/order/manufacturing');
+
+  return orders.map(
+    (order): Omit<OrderType, 'project'> => ({
+      ...order,
+      orderDate: order.orderDate ? new Date(order.orderDate) : new Date(),
+      deliveryDate: order.deliveryDate
+        ? new Date(order.deliveryDate)
+        : new Date(),
+      createdAt: order.createdAt ? new Date(order.createdAt) : new Date(),
+      pdfs: order.pdfs as PdfDocumentType[],
+      noteMessages: order.noteMessages as NoteMessageType[],
+    })
+  );
+};

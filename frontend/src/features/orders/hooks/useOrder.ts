@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { fetchAllOrders } from '../services/orderService';
+import { fetchAllOrders, fetchManufacturingOrders } from '../services/orderService';
 import { OrderType } from '../types/orderType';
 import { ServerResponse, PaginationParams } from '@/types/backend';
 
@@ -39,5 +39,27 @@ export function useOrders(initialPage = 1, initialLimit = 10) {
     pagination: orders?.pagination,
     updatePage,
     updateLimit,
+  };
+}
+
+export function useManufacturingOrders() {
+  const {
+    data: orders,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<Omit<OrderType, 'project'>[]>({
+    queryKey: ['manufacturing-orders'],
+    queryFn: () => fetchManufacturingOrders(),
+    staleTime: 1000 * 60 * 1, // 1 minute cache
+    refetchOnMount: true, // refetch if stale
+    refetchOnWindowFocus: false, // don't refetch on focus
+  });
+
+  return {
+    orders: orders ?? [],
+    isLoading,
+    isError,
+    refetch,
   };
 }

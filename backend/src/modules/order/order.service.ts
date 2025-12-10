@@ -46,6 +46,7 @@ export class OrderService {
       include: {
         pdfs: status === OrderStatusType.manufacturing,
         project: true,
+        noteMessages: true,
       },
     });
 
