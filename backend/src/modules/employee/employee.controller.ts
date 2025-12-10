@@ -14,4 +14,73 @@ export class EmployeeController {
       res.status(400).json({ error: (err as Error).message });
     }
   }
+
+  async getById(req: Request, res: Response) {
+    try {
+      const clientId = req.params.employeeId;
+      const user = await employeeService.getEmployeeById(clientId);
+      res.status(200).json(user);
+    } catch (err) {
+      res.status(404).json({ error: (err as Error).message });
+    }
+  }
+
+  async set(req: Request, res: Response) {
+    var fileName: string | undefined;
+    try {
+      const file = req.file;
+      const employeeId = req.params.employeeId;
+      const fileExt = file?.originalname.split('.').pop();
+      fileName = `${Date.now()}.${fileExt}`;
+
+      // get the client info before change
+      const previousEmployee = await employeeService.getEmployeeById(employeeId);
+
+      var profileUrl: string | undefined;
+      if (file) {
+        //generate the new file
+        const profileImage = await employeeService.uploadProfileImage(
+          fileName,
+          file,
+          employeeId
+        );
+        profileUrl = profileImage.url;
+      }
+
+      const employee = await employeeService.updateEmployee(employeeId, {
+        ...req.body,
+        profileUrl,
+      });
+
+      //delete the previous file
+      if (previousEmployee?.profileUrl) {
+        const fileName = new URL(previousEmployee.profileUrl).pathname
+          .split('/')
+          .pop();
+        await employeeService.deleteProfileImage(fileName!);
+      }
+
+      res.status(200).json(employee);
+    } catch (err) {
+      if (fileName) {
+        await employeeService.deleteProfileImage(fileName);
+      }
+      res.status(400).json({ error: (err as Error).message });
+    }
+  }
+
+  async delete(req: Request, res: Response) {
+    try {
+      const employeeId = req.params.employeeId;
+      const employee = await employeeService.getEmployeeById(employeeId);
+      if (employee?.profileUrl) {
+        const fileName = new URL(employee.profileUrl).pathname.split('/').pop();
+        await employeeService.deleteProfileImage(fileName!);
+      }
+      await employeeService.deleteClient(employeeId);
+      res.status(204).send();
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
+    }
+  }
 }
