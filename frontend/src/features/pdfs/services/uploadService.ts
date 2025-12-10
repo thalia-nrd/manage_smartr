@@ -103,7 +103,7 @@ export const deleteUploadedFile = async (
   }
 };
 
-const sanitizeFilename = (originalName: string): string => {
+export const sanitizeFilename = (originalName: string): string => {
   const lastDotIndex = originalName.lastIndexOf('.');
   const extension =
     lastDotIndex > 0 ? originalName.substring(lastDotIndex) : '';

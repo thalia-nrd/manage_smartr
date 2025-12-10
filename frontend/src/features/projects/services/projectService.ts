@@ -1,28 +1,5 @@
 import { fetchApi } from '@/lib/api';
 import { ProjectType } from '../types/project';
-import { PdfDocumentType } from '@/features/pdfs/types/pdf';
-export interface ProjectForm {
-  name: string;
-  siteAddress: string;
-  totalCost: number;
-  numberOfPdfs: number;
-  startDate?: Date;
-  endDate?: Date;
-  StructuralDrawings?: File;
-  ArchitecturalDrawings?: File;
-}
-export interface ProjectUpdateForm {
-  name?: string;
-  siteAddress?: string;
-  totalCost?: number;
-  numberOfPdfs?: number;
-  userId?: string;
-  startDate?: Date;
-  endDate?: Date;
-  StructuralDrawings?: File;
-  ArchitecturalDrawings?: File;
-  pdfDocuments?: PdfDocumentType[];
-}
 export interface ProjectCard {
   id: string;
   name: string;
@@ -43,20 +20,20 @@ export async function fetchProjectById(id: string): Promise<ProjectType> {
   return fetchApi<ProjectType>(`${BASE_URL}/${id}`);
 }
 
-export async function createProject(data: ProjectForm): Promise<ProjectType> {
+export async function createProject(data: FormData): Promise<ProjectType> {
   return fetchApi<ProjectType>(BASE_URL, {
     method: 'POST',
-    body: JSON.stringify(data),
+    body: data,
   });
 }
 
 export async function updateProject(
   id: string,
-  data: ProjectUpdateForm
+  data: FormData
 ): Promise<ProjectType> {
   return fetchApi<ProjectType>(`${BASE_URL}/${id}`, {
     method: 'PUT',
-    body: JSON.stringify(data),
+    body: data,
   });
 }
 
