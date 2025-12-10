@@ -34,5 +34,12 @@ router.delete(
   authorize(UserRoleType.admin),
   employeeController.delete.bind(employeeController)
 );
+router.post(
+  '/',
+  authenticate,
+  authorize(UserRoleType.admin),
+  upload.single('file'),
+  employeeController.create.bind(employeeController)
+);
 
 export { router as employeeRouter };

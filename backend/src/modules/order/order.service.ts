@@ -11,7 +11,11 @@ export class OrderService {
     pagination: PaginationParams
   ): Promise<PaginationResult<Order>> {
     return paginate(
-      (args) => prisma.order.findMany({ ...args, include: { pdfs: true, invoice: true } }),
+      (args) =>
+        prisma.order.findMany({
+          ...args,
+          include: { pdfs: true, invoice: true },
+        }),
       () => prisma.order.count(),
       pagination
     );
@@ -24,7 +28,11 @@ export class OrderService {
     const where = { project: { userId } };
     return paginate(
       (args) =>
-        prisma.order.findMany({ ...args, where, include: { pdfs: true, invoice: true } }),
+        prisma.order.findMany({
+          ...args,
+          where,
+          include: { pdfs: true, invoice: true },
+        }),
       () => prisma.order.count({ where }),
       pagination
     );

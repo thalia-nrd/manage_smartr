@@ -8,7 +8,10 @@ export class AuthController {
   async signin(req: Request, res: Response) {
     try {
       const { email, password } = req.body;
-      const { token, supabaseToken ,user } = await authService.signin({ email, password });
+      const { token, supabaseToken, user } = await authService.signin({
+        email,
+        password,
+      });
 
       res.cookie('sb_token', token, {
         httpOnly: true,

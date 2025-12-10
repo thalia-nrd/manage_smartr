@@ -12,9 +12,15 @@ export class EmployeeService {
   async pagination(
     pagination: PaginationParams
   ): Promise<PaginationResult<User>> {
-    const where = { role: {
-        in: [UserRoleType.driver, UserRoleType.manufacturer, UserRoleType.sales]
-    } };
+    const where = {
+      role: {
+        in: [
+          UserRoleType.driver,
+          UserRoleType.manufacturer,
+          UserRoleType.sales,
+        ],
+      },
+    };
     return paginate(
       (args) =>
         prisma.user.findMany({
@@ -34,13 +40,40 @@ export class EmployeeService {
     );
   }
 
+  async createEmployee(data: ClientPayload): Promise<User> {
+    const { email, password, name, role, phoneNumber } = data;
+
+    const { data: signUpData, error } = await supabase.auth.signUp({
+      email,
+      password,
+    });
+    if (error) throw new Error(error.message);
+
+    const supabaseUser = signUpData.user;
+    if (!supabaseUser) throw new Error('Failed to create Supabase user');
+
+    return await prisma.user.create({
+      data: {
+        id: supabaseUser.id,
+        email,
+        name,
+        role,
+        phoneNumber,
+      },
+    });
+  }
+
   async getEmployeeById(clientId: string): Promise<User | null> {
     return await prisma.user.findFirst({
-      where: { 
-        id: clientId, 
+      where: {
+        id: clientId,
         AND: {
           role: {
-            in: [UserRoleType.driver, UserRoleType.manufacturer, UserRoleType.sales]
+            in: [
+              UserRoleType.driver,
+              UserRoleType.manufacturer,
+              UserRoleType.sales,
+            ],
           },
         },
       },
@@ -50,7 +83,7 @@ export class EmployeeService {
             id: true,
             name: true,
           },
-        }
+        },
       },
     });
   }
@@ -59,8 +92,7 @@ export class EmployeeService {
     clientId: string,
     data: Partial<ClientPayload>
   ): Promise<User> {
-    const { email, password, name, companyName, role, address, phoneNumber } =
-      data;
+    const { email, password, name, role, phoneNumber } = data;
     if (email || password) {
       const { error } = await supabase.auth.admin.updateUserById(clientId, {
         email,
@@ -71,21 +103,41 @@ export class EmployeeService {
     }
 
     return await prisma.user.update({
-      where: { id: clientId },
+      where: {
+        id: clientId,
+        AND: {
+          role: {
+            in: [
+              UserRoleType.driver,
+              UserRoleType.manufacturer,
+              UserRoleType.sales,
+            ],
+          },
+        },
+      },
       data: {
         email,
         name,
-        companyName,
         role,
         phoneNumber,
-        address,
       },
     });
   }
 
   async deleteClient(clientId: string): Promise<void> {
     await prisma.user.delete({
-      where: { id: clientId },
+      where: {
+        id: clientId,
+        AND: {
+          role: {
+            in: [
+              UserRoleType.driver,
+              UserRoleType.manufacturer,
+              UserRoleType.sales,
+            ],
+          },
+        },
+      },
     });
 
     await supabase.auth.admin.deleteUser(clientId);

@@ -27,17 +27,10 @@ export async function paginate<T>(
   const args = {
     ...queryArgs,
     skip,
-    ...(
-      limit ?
-      {take: limit,} :
-      {}
-    )
+    ...(limit ? { take: limit } : {}),
   };
 
-  const [data, total] = await Promise.all([
-    modelQuery(args),
-    countQuery(),
-  ]);
+  const [data, total] = await Promise.all([modelQuery(args), countQuery()]);
 
   return {
     data,
