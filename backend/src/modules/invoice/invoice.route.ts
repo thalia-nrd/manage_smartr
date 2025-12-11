@@ -8,10 +8,16 @@ const router = Router();
 const invoiceController = new InvoiceController();
 
 router.get(
-  '/',
+  '/:projectId',
   authenticate,
-  authorize(UserRoleType.client),
+  authorize(UserRoleType.admin),
   invoiceController.getAll.bind(invoiceController)
 );
+router.post(
+  '/generate/:orderId',
+  authenticate,
+  authorize(UserRoleType.admin),
+  invoiceController.generateInvoice.bind(invoiceController)
+);
 
-export { router as orderRouter };
+export { router as invoiceRouter };

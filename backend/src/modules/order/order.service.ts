@@ -5,6 +5,7 @@ import {
   PaginationParams,
   PaginationResult,
 } from '../../core/pagination/pagination';
+import { InvoiceService } from '../invoice/invoice.service';
 
 export class OrderService {
   async pagination(
@@ -74,26 +75,11 @@ export class OrderService {
 
         if (!project) return updatedOrder;
 
-        const projectPdfs = await prisma.pdfDocument.findMany({
-          where: { projectId: project!.id },
-          distinct: ['pdfNumber'],
-        });
-
-        const orderPdfs = await prisma.pdfDocument.findMany({
-          where: { orderId: updatedOrder.id },
-          distinct: ['pdfNumber'],
-        });
-
-        const totalAmount =
-          project!.totalCost * (orderPdfs.length / projectPdfs.length);
-
-        await prisma.invoice.create({
-          data: {
-            orderId,
-            totalAmount,
-            dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // 14 dias
-          },
-        });
+        await new InvoiceService().createInvoice(
+          project.id,
+          updatedOrder.id,
+          project!.totalCost
+        );
       }
     }
 
