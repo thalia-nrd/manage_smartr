@@ -9,7 +9,7 @@ import { DataTableColumnHeader } from '@/components/table/DataTableColumnHeader'
 import { createColumnHelper } from '@tanstack/react-table';
 import { ClientType } from '@/features/clients/types/clientTypes';
 import { Avatar, AvatarImage } from '@/components/ui/avatar';
-import { ClientSearchBar } from '@/features/clients/components/ClientSearchBar';
+import { SearchBar } from '@/components/common/SearchBar';
 import { EditIcon } from 'lucide-react';
 import Link from 'next/link';
 import { ColorLabel } from '@/components/ui/color-label';
