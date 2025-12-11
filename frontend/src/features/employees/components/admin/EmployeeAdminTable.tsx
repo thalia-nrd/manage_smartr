@@ -10,11 +10,13 @@ import { EmployeeType } from '../../types/employeeTypes';
 import { Avatar, AvatarImage } from '@/components/ui/avatar';
 import { EditIcon } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { SearchBar } from '@/components/common/SearchBar';
 
 const columnHelper = createColumnHelper<Partial<EmployeeType>>();
 
 const EmployeeAdminTable = () => {
+  const router = useRouter();
   const { employees, isLoading, pagination, updatePage, updateLimit } =
     useEmployees();
   const [search, setSearch] = React.useState('');
@@ -83,7 +85,7 @@ const EmployeeAdminTable = () => {
         ),
         cell: ({ row }) => {
           return (
-            <Link href={`/admin/client/${row.original.id}`}>
+            <Link href={`/admin/employee/${row.original.id}`}>
               <Button
                 variant="ghost"
                 icon={<EditIcon size={16} />}
@@ -99,7 +101,7 @@ const EmployeeAdminTable = () => {
     <>
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-semibold">Employee Information</h1>
-        <Button onClick={() => console.log('+ Add New Info Clicked')}>
+        <Button onClick={() => router.push('/admin/employee/create')}>
           + Add New Information
         </Button>
       </div>
