@@ -14,5 +14,12 @@ export interface OrderType extends OrderBase {
   noteMessages: NoteMessageType[];
 }
 
+export interface OrderListType extends OrderBase {
+  pdfs: PdfDocumentType[];
+  invoiceId: string;
+}
+
 export const OrderStatusType = ServerOrderStatusType;
 export type OrderStatusType = typeof ServerOrderStatusType;
+export type OrderStatusValue =
+  (typeof OrderStatusType)[keyof typeof OrderStatusType];
