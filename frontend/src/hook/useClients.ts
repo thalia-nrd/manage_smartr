@@ -31,8 +31,6 @@ export function useClients(initialPage = 1, initialLimit = 10) {
     refetchOnWindowFocus: false, // don't refetch on focus
   });
 
-  console.log('useClients fetched data:', clients);
-
   const updatePage = (page: number) => {
     setPagination((prev) => ({ ...prev, page }));
   };

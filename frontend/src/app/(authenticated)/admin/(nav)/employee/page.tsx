@@ -1,17 +1,11 @@
 'use client';
 
-import Link from 'next/dist/client/link';
-import { Button } from '@/components/ui/button';
-
-//todo: implement employee list + navigation to detail page
+import EmployeeAdminTable from '@/features/employees/components/admin/EmployeeAdminTable';
 
 const AdminEmployeesPage = () => {
   return (
     <div>
-      <h1>EmployeesPage</h1>
-      <Link href="/admin/employee/1">
-        <Button>detail page</Button>
-      </Link>
+      <EmployeeAdminTable />
     </div>
   );
 };
