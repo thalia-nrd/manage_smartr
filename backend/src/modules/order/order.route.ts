@@ -25,7 +25,7 @@ router.get(
   '/manufacturing',
   authenticate,
   authorize(UserRoleType.manufacturer),
-  orderController.getAllDelivery.bind(orderController)
+  orderController.getAllManufacturing.bind(orderController)
 );
 
 router.put(

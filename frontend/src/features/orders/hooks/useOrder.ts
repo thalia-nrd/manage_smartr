@@ -1,6 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { fetchAllOrders, updateOrderStatus } from '../services/orderService';
+import {
+  fetchAllOrders,
+  fetchManufacturingOrders,
+  updateOrderStatus,
+} from '../services/orderService';
 import { OrderType, OrderStatusValue } from '../types/orderType';
 import { ServerResponse, PaginationParams } from '@/types/backend';
 import { toast } from 'sonner';
@@ -93,4 +97,26 @@ export function useOrderMutations() {
   });
 
   return { updateStatus };
+}
+
+export function useManufacturingOrders() {
+  const {
+    data: orders,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<Omit<OrderType, 'project'>[]>({
+    queryKey: ['manufacturing-orders'],
+    queryFn: () => fetchManufacturingOrders(),
+    staleTime: 1000 * 60 * 1, // 1 minute cache
+    refetchOnMount: true, // refetch if stale
+    refetchOnWindowFocus: false, // don't refetch on focus
+  });
+
+  return {
+    orders: orders ?? [],
+    isLoading,
+    isError,
+    refetch,
+  };
 }

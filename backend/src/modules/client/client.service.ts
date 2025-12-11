@@ -76,7 +76,7 @@ export class ClientService {
             id: true,
             name: true,
           },
-        }
+        },
       },
     });
   }
