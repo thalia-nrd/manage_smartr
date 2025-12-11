@@ -1,8 +1,13 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { fetchAllOrders, fetchManufacturingOrders } from '../services/orderService';
-import { OrderType } from '../types/orderType';
+import {
+  fetchAllOrders,
+  fetchManufacturingOrders,
+  updateOrderStatus,
+} from '../services/orderService';
+import { OrderType, OrderStatusValue } from '../types/orderType';
 import { ServerResponse, PaginationParams } from '@/types/backend';
+import { toast } from 'sonner';
 
 export function useOrders(initialPage = 1, initialLimit = 10) {
   const [pagination, setPagination] = useState<PaginationParams>({
@@ -40,6 +45,58 @@ export function useOrders(initialPage = 1, initialLimit = 10) {
     updatePage,
     updateLimit,
   };
+}
+
+export function useOrderMutations() {
+  const queryClient = useQueryClient();
+
+  const updateStatus = useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: { status: OrderStatusValue };
+    }) => updateOrderStatus(id, data),
+
+    onMutate: async ({ id, data }) => {
+      await queryClient.cancelQueries({ queryKey: ['orders'] });
+
+      const previousData = queryClient.getQueriesData({ queryKey: ['orders'] });
+
+      queryClient.setQueriesData<ServerResponse<OrderType>>(
+        { queryKey: ['orders'] },
+        (old) => {
+          if (!old) return old;
+          return {
+            ...old,
+            data: old.data.map((order) =>
+              order.id === id ? { ...order, status: data.status } : order
+            ),
+          };
+        }
+      );
+
+      return { previousData };
+    },
+
+    onError: (err, variables, context) => {
+      if (context?.previousData) {
+        context.previousData.forEach(([queryKey, data]) => {
+          queryClient.setQueryData(queryKey, data);
+        });
+      }
+
+      toast.error('Status update failed');
+      console.error('Status update failed:', err);
+    },
+
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+    },
+  });
+
+  return { updateStatus };
 }
 
 export function useManufacturingOrders() {

@@ -13,13 +13,13 @@ export class PdfService {
    * @returns
    */
   async get(id: string) {
-    const pdfDocument = prisma.pdfDocument.findUnique({
+    const pdfDocument = await prisma.pdfDocument.findUnique({
       where: { id },
     });
 
     return {
       ...pdfDocument,
-      url: await this._generateSignedUrl((await pdfDocument)?.name || ''),
+      url: await this._generateSignedUrl(pdfDocument?.name || ''),
     };
   }
 

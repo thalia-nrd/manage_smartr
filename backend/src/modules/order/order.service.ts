@@ -1,4 +1,4 @@
-import { Order, OrderStatusType, PdfDocument } from '@prisma/client';
+import { NoteMessage, Order, OrderStatusType, PdfDocument } from '@prisma/client';
 import { prisma } from '../../infrastructure/database/prisma';
 import {
   paginate,
@@ -40,7 +40,7 @@ export class OrderService {
 
   async getAllByStatus(
     status: OrderStatusType
-  ): Promise<(Order & { pdfs: PdfDocument[] })[]> {
+  ) {
     const orders = await prisma.order.findMany({
       where: { status },
       include: {

@@ -8,12 +8,12 @@ const orderService = new OrderService();
 export class OrderController {
   async getAll(req: Request, res: Response) {
     try {
-      const { id, userRole } = req.user!;
+      const { id, role } = req.user!;
       const page = parseInt(req.query.page as string) || 1;
       const limit = parseInt(req.query.limit as string) || 10;
 
       var paginationOrder: PaginationResult<Order> | null = null;
-      if (userRole === UserRoleType.admin) {
+      if (role === UserRoleType.admin) {
         paginationOrder = await orderService.pagination({ page, limit });
       } else {
         paginationOrder = await orderService.paginationByUser(id, {

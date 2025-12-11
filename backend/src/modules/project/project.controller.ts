@@ -1,7 +1,6 @@
 import { Request, Response } from 'express';
 import { ProjectService } from './project.service';
 import {
-  ShortGetProjectResponse,
   CreateProjectDTO,
   UpdateProjectDTO,
 } from './project.type';
@@ -17,8 +16,8 @@ export class ProjectController {
   async getAll(req: Request, res: Response) {
     try {
       const { user } = req;
-      const projects: ShortGetProjectResponse[] = await projectService.getAll(
-        user!.userRole,
+      const projects = await projectService.getAll(
+        user!.role,
         user!.id
       );
       res.json(
