@@ -10,13 +10,13 @@ import {
 import { EmployeeType } from '@/features/employees/types/employeeTypes';
 
 export function useEmployee(id: string | null) {
-  const { data: employee, isLoading } = useQuery<EmployeeType>({
+  const { data: employee, isLoading, isError, error } = useQuery<EmployeeType>({
     queryKey: ['employees', id],
     queryFn: () => getEmployeeById(id as string),
     enabled: !!id,
   });
 
-  return { employee, isLoading };
+  return { employee, isLoading, isError, error };
 }
 
 export function useCreateEmployee() {
