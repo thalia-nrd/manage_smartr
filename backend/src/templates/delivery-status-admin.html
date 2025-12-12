@@ -1,0 +1,12 @@
+<h2>Delivery Status Update</h2>
+<p>An order delivery status has been updated:</p>
+<div class="info-box">
+  <ul>
+    <li><strong>Order ID:</strong> {{orderId}}</li>
+    <li><strong>Client:</strong> {{clientName}} ({{clientEmail}})</li>
+    <li><strong>Project:</strong> {{projectName}}</li>
+    <li><strong>Previous Status:</strong> {{previousStatus}}</li>
+    <li><strong>New Status:</strong> <span class="status-badge status-{{statusClass}}">{{newStatus}}</span></li>
+    <li><strong>Delivery Date:</strong> {{deliveryDate}}</li>
+  </ul>
+</div>
