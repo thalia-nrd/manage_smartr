@@ -19,7 +19,7 @@ router.get(
 router.post(
   '/edit-request',
   authenticate,
-  authorize(UserRoleType.admin),
+  authorize(UserRoleType.client),
   upload.array('files'),
   orderController.createEditRequest.bind(orderController)
 );
@@ -27,7 +27,7 @@ router.post(
 router.get(
   '/edit-request/file/:editRequestId',
   authenticate,
-  authorize(UserRoleType.admin),
+  authorize(UserRoleType.client),
   orderController.getEditRequestFile.bind(orderController)
 );
 
