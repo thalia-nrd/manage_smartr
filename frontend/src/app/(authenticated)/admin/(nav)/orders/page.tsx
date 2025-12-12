@@ -1,5 +1,6 @@
+import OrderAdminTable from '@/features/orders/components/display/OrderAdminTable';
 const AdminOrdersPage = () => {
-  return <div>OrdersPage</div>;
+  return <OrderAdminTable />;
 };
 
 export default AdminOrdersPage;

@@ -1,10 +1,16 @@
-import { NoteMessage, Order, OrderStatusType, PdfDocument } from '@prisma/client';
+import {
+  NoteMessage,
+  Order,
+  OrderStatusType,
+  PdfDocument,
+} from '@prisma/client';
 import { prisma } from '../../infrastructure/database/prisma';
 import {
   paginate,
   PaginationParams,
   PaginationResult,
 } from '../../core/pagination/pagination';
+import { InvoiceService } from '../invoice/invoice.service';
 
 export class OrderService {
   async pagination(
@@ -38,9 +44,7 @@ export class OrderService {
     );
   }
 
-  async getAllByStatus(
-    status: OrderStatusType
-  ) {
+  async getAllByStatus(status: OrderStatusType) {
     const orders = await prisma.order.findMany({
       where: { status },
       include: {
@@ -72,32 +76,27 @@ export class OrderService {
           where: { id: updatedOrder.projectId },
         });
 
-        if (!project) return updatedOrder;
+        if (!project) {
+          // Return order with invoice relation
+          return await prisma.order.findUnique({
+            where: { id: orderId },
+            include: { invoice: true },
+          });
+        }
 
-        const projectPdfs = await prisma.pdfDocument.findMany({
-          where: { projectId: project!.id },
-          distinct: ['pdfNumber'],
-        });
-
-        const orderPdfs = await prisma.pdfDocument.findMany({
-          where: { orderId: updatedOrder.id },
-          distinct: ['pdfNumber'],
-        });
-
-        const totalAmount =
-          project!.totalCost * (orderPdfs.length / projectPdfs.length);
-
-        await prisma.invoice.create({
-          data: {
-            orderId,
-            totalAmount,
-            dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // 14 dias
-          },
-        });
+        await new InvoiceService().createInvoice(
+          project.id,
+          updatedOrder.id,
+          project.totalCost
+        );
       }
     }
 
-    return updatedOrder;
+    // Return order with invoice relation to include newly created invoice
+    return await prisma.order.findUnique({
+      where: { id: orderId },
+      include: { invoice: true },
+    });
   }
 
   async getById(orderId: string): Promise<Order | null> {

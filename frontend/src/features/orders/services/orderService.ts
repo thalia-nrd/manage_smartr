@@ -30,6 +30,7 @@ export const fetchAllOrders = async (params?: PaginationParams) => {
         project: ProjectType;
         pdfs: PdfDocumentType[];
         noteMessages: NoteMessageType[];
+        invoice?: { id: string } | null;
       }
     >
   >(url);
@@ -45,6 +46,7 @@ export const fetchAllOrders = async (params?: PaginationParams) => {
         project: order.project as ProjectType,
         pdfs: order.pdfs as PdfDocumentType[],
         noteMessages: order.noteMessages as NoteMessageType[],
+        invoiceId: order.invoice?.id || '',
       })
     ),
   };
@@ -54,10 +56,24 @@ export async function updateOrderStatus(
   id: string,
   data: { status: OrderStatusValue }
 ): Promise<OrderType> {
-  return fetchApi<OrderType>(`${BASE_URL}/status/${id}`, {
+  const order = await fetchApi<
+    Order & {
+      invoice?: { id: string } | null;
+    }
+  >(`${BASE_URL}/status/${id}`, {
     method: 'PUT',
     body: JSON.stringify(data),
   });
+
+  return {
+    ...order,
+    orderDate: order.orderDate ? new Date(order.orderDate) : new Date(),
+    deliveryDate: order.deliveryDate
+      ? new Date(order.deliveryDate)
+      : new Date(),
+    createdAt: order.createdAt ? new Date(order.createdAt) : new Date(),
+    invoiceId: order.invoice?.id || '',
+  } as OrderType;
 }
 
 export const fetchManufacturingOrders = async () => {
