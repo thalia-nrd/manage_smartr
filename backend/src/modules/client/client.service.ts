@@ -85,7 +85,7 @@ export class ClientService {
     clientId: string,
     data: Partial<ClientPayload>
   ): Promise<User> {
-    const { email, password, name, companyName, role, address, phoneNumber } =
+    const { email, password, name, companyName, role, address, phoneNumber, status, profileUrl } =
       data;
     if (email || password) {
       const { error } = await supabase.auth.admin.updateUserById(clientId, {
@@ -105,6 +105,8 @@ export class ClientService {
         role,
         phoneNumber,
         address,
+        status,
+        profileUrl,
       },
     });
   }

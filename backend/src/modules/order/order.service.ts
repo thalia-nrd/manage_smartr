@@ -58,8 +58,12 @@ export class OrderService {
     const orders = await prisma.order.findMany({
       where: { status },
       include: {
-        pdfs: status === OrderStatusType.manufacturing,
-        project: true,
+        pdfs: status === OrderStatusType.manufacturing || status === OrderStatusType.delivery,
+        project: {
+          include: {
+            user: true,
+          },
+        },
         noteMessages: true,
       },
     });

@@ -36,7 +36,14 @@ export class OrderController {
       res.status(201).json(
         orders.map((order) => ({
           id: order.id,
-          date: order.orderDate,
+          projectId: order.projectId,
+          status: order.status,
+          orderDate: order.orderDate,
+          deliveryDate: order.deliveryDate,
+          createdAt: order.createdAt,
+          pdfs: order.pdfs,
+          noteMessages: order.noteMessages,
+          project: order.project,
         }))
       );
     } catch (err) {
