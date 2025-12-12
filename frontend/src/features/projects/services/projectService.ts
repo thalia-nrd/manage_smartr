@@ -29,11 +29,13 @@ export async function createProject(data: FormData): Promise<ProjectType> {
 
 export async function updateProject(
   id: string,
-  data: FormData
+  data: FormData | Record<string, any>
 ): Promise<ProjectType> {
+  const body = data instanceof FormData ? data : JSON.stringify(data);
+
   return fetchApi<ProjectType>(`${BASE_URL}/${id}`, {
     method: 'PUT',
-    body: data,
+    body,
   });
 }
 
