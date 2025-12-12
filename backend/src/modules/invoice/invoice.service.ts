@@ -25,27 +25,40 @@ export class InvoiceService {
     );
   }
 
-  async createInvoice(projectId: string, orderId: string, totalCost: number): Promise<void> {
-    const projectPdfs = await prisma.pdfDocument.findMany({
-      where: { projectId: projectId },
-      distinct: ['pdfNumber'],
-    });
+  async createInvoice(
+    projectId: string,
+    orderId: string,
+    totalCost: number
+  ): Promise<void> {
+    try {
+      const projectPdfs = await prisma.pdfDocument.findMany({
+        where: { projectId: projectId },
+        distinct: ['pdfNumber'],
+      });
 
-    const orderPdfs = await prisma.pdfDocument.findMany({
-      where: { orderId: orderId },
-      distinct: ['pdfNumber'],
-    });
+      const orderPdfs = await prisma.pdfDocument.findMany({
+        where: { orderId: orderId },
+        distinct: ['pdfNumber'],
+      });
 
-    const totalAmount = totalCost * (orderPdfs.length / projectPdfs.length);
+      if (projectPdfs.length === 0) {
+        throw new Error('No PDFs found for project');
+      }
 
-    const { id } = await prisma.invoice.create({
-      data: {
-        orderId,
-        totalAmount,
-        dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // 14 dias
-      },
-    });
-    this.generateInvoicePDF(id);
+      const totalAmount = totalCost * (orderPdfs.length / projectPdfs.length);
+
+      const { id } = await prisma.invoice.create({
+        data: {
+          orderId,
+          totalAmount,
+          dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // 14 dias
+        },
+      });
+
+      await this.generateInvoicePDF(id);
+    } catch (error) {
+      throw error;
+    }
   }
 
   async generateInvoicePDF(invoiceId: string) {
@@ -61,8 +74,8 @@ export class InvoiceService {
                 salesPerson: true,
               },
             },
-            pdfs: true
-          }
+            pdfs: true,
+          },
         },
       },
     });
@@ -137,14 +150,18 @@ export class InvoiceService {
                 </tr>
               </thead>
               <tbody>
-                ${invoice.order.pdfs.map(item => `
+                ${invoice.order.pdfs
+                  .map(
+                    (item) => `
                   <tr>
                     <td>${item.name}</td>
                     <td>1</td>
                     <td>$0.00</td>
                     <td>$0.00</td>
                   </tr>
-                `).join('')}
+                `
+                  )
+                  .join('')}
               </tbody>
             </table>
           </div>
@@ -155,7 +172,9 @@ export class InvoiceService {
     `;
 
     // 3. Generate PDF with Puppeteer
-    const browser = await puppeteer.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+    const browser = await puppeteer.launch({
+      args: ['--no-sandbox', '--disable-setuid-sandbox'],
+    });
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: 'networkidle0' });
     const pdfBuffer = await page.pdf({ format: 'A4', printBackground: true });
@@ -167,7 +186,7 @@ export class InvoiceService {
       .from('invoices')
       .upload(fileName, pdfBuffer, {
         contentType: 'application/pdf',
-        upsert: true
+        upsert: true,
       });
 
     if (error) throw error;
@@ -184,12 +203,12 @@ export class InvoiceService {
         projectId: project.id,
         orderId: invoice.order.id,
         name: `Invoice #${invoiceNumber}`,
-      }
+      },
     });
 
     return {
       pdfDocument,
-      url: urlData.publicUrl
+      url: urlData.publicUrl,
     };
   }
 }
