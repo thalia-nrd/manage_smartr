@@ -105,4 +105,19 @@ export class OrderService {
       where: { id: orderId },
     });
   }
+
+  async create(projectId: string, deliveryDate: Date, pdfs: string[]): Promise<Order> {
+    const newOrder = await prisma.order.create({
+      data: {
+        projectId,
+        status: OrderStatusType.pending,
+        deliveryDate,
+        pdfs: {
+          connect: pdfs.map((pdfId) => ({ id: pdfId })),
+        },
+      },
+    });
+
+    return newOrder;
+  }
 }

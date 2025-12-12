@@ -14,6 +14,13 @@ router.get(
   orderController.getAll.bind(orderController)
 );
 
+router.post(
+  '/:projectId',
+  authenticate,
+  authorize(UserRoleType.client),
+  orderController.create.bind(orderController)
+);
+
 router.get(
   '/delivery',
   authenticate,
