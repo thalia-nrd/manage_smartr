@@ -1,4 +1,9 @@
-import { NoteMessage, Order, OrderStatusType, PdfDocument } from '@prisma/client';
+import {
+  NoteMessage,
+  Order,
+  OrderStatusType,
+  PdfDocument,
+} from '@prisma/client';
 import { prisma } from '../../infrastructure/database/prisma';
 import {
   paginate,
@@ -39,9 +44,7 @@ export class OrderService {
     );
   }
 
-  async getAllByStatus(
-    status: OrderStatusType
-  ) {
+  async getAllByStatus(status: OrderStatusType) {
     const orders = await prisma.order.findMany({
       where: { status },
       include: {
@@ -73,17 +76,27 @@ export class OrderService {
           where: { id: updatedOrder.projectId },
         });
 
-        if (!project) return updatedOrder;
+        if (!project) {
+          // Return order with invoice relation
+          return await prisma.order.findUnique({
+            where: { id: orderId },
+            include: { invoice: true },
+          });
+        }
 
         await new InvoiceService().createInvoice(
           project.id,
           updatedOrder.id,
-          project!.totalCost
+          project.totalCost
         );
       }
     }
 
-    return updatedOrder;
+    // Return order with invoice relation to include newly created invoice
+    return await prisma.order.findUnique({
+      where: { id: orderId },
+      include: { invoice: true },
+    });
   }
 
   async getById(orderId: string): Promise<Order | null> {
