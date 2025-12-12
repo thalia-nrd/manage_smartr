@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find:*)",
+      "Bash(cat:*)",
+      "Bash(git -C /Users/yugomatsuda/Desktop/CICCC/final-project-managesmartr-still-steel log --oneline --all)",
+      "Bash(git -C /Users/yugomatsuda/Desktop/CICCC/final-project-managesmartr-still-steel branch -a)",
+      "Bash(git -C /Users/yugomatsuda/Desktop/CICCC/final-project-managesmartr-still-steel log --oneline impl-notification-mail)",
+      "Bash(npm install:*)"
+    ]
+  }
+}
