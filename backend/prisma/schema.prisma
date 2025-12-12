@@ -151,7 +151,8 @@ model EditRequest {
 model EditRequestFiles {
   id             String   @id @default(uuid())
   editRequestId  String
-  fileUrl        String
+  fileName       String
+  fileId         String
   createdAt      DateTime @default(now())
 
   editRequest    EditRequest @relation(fields: [editRequestId], references: [id])

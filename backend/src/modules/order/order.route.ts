@@ -3,8 +3,10 @@ import { authenticate } from '../auth/middlewares/authenticate';
 import { authorize } from '../auth/middlewares/authorize';
 import { UserRoleType } from '@prisma/client';
 import { OrderController } from './order.controller';
+import multer from 'multer';
 
 const router = Router();
+const upload = multer({ storage: multer.memoryStorage() });
 const orderController = new OrderController();
 
 router.get(
@@ -12,6 +14,21 @@ router.get(
   authenticate,
   authorize(UserRoleType.admin, UserRoleType.client),
   orderController.getAll.bind(orderController)
+);
+
+router.post(
+  '/edit-request',
+  authenticate,
+  authorize(UserRoleType.admin),
+  upload.array('files'),
+  orderController.createEditRequest.bind(orderController)
+);
+
+router.get(
+  '/edit-request/file/:editRequestId',
+  authenticate,
+  authorize(UserRoleType.admin),
+  orderController.getEditRequestFile.bind(orderController)
 );
 
 router.post(
