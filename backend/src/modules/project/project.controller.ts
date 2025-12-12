@@ -1,9 +1,6 @@
 import { Request, Response } from 'express';
 import { ProjectService } from './project.service';
-import {
-  CreateProjectDTO,
-  UpdateProjectDTO,
-} from './project.type';
+import { CreateProjectDTO, UpdateProjectDTO } from './project.type';
 import { PdfService } from '../pdf/pdf.service';
 import { OrderService } from '../order/order.service';
 import { OrderStatusType } from '@prisma/client';
@@ -16,10 +13,7 @@ export class ProjectController {
   async getAll(req: Request, res: Response) {
     try {
       const { user } = req;
-      const projects = await projectService.getAll(
-        user!.role,
-        user!.id
-      );
+      const projects = await projectService.getAll(user!.role, user!.id);
       res.json(
         projects.map((p) => ({
           id: p.id,
@@ -105,7 +99,14 @@ export class ProjectController {
         });
       }
 
-      if (!req.body.name || !req.body.siteAddress || !req.body.totalCost) {
+      if (req.body.userId && Object.keys(req.body).length === 1) {
+        // No validation required
+        updateData.userId = req.body.userId;
+      } else if (
+        !req.body.name ||
+        !req.body.siteAddress ||
+        !req.body.totalCost
+      ) {
         console.error('❌ Missing required fields');
         console.log('Received fields:', Object.keys(req.body));
         return res.status(400).json({
@@ -172,8 +173,10 @@ export class ProjectController {
         updateData = { ...updateData, ...fileUpdateData };
       }
 
-      const updatedProject = await projectService.update(projectId, updateData);
+      await projectService.update(projectId, updateData);
 
+      // Fetch the updated project with all relations (user, salesPerson, etc.)
+      const updatedProject = await projectService.getById(projectId);
       const documentUrls =
         await projectService.getProjectDocumentUrls(projectId);
 
