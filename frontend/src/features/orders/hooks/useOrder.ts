@@ -3,6 +3,7 @@ import { useState } from 'react';
 import {
   fetchAllOrders,
   fetchManufacturingOrders,
+  fetchDeliveryOrders,
   updateOrderStatus,
 } from '../services/orderService';
 import { OrderType, OrderStatusValue } from '../types/orderType';
@@ -225,5 +226,137 @@ export function useManufacturingOrders() {
     isLoading,
     isError,
     refetch,
+  };
+}
+
+export function useManufacturingOrderMutations() {
+  const queryClient = useQueryClient();
+
+  const updateStatus = useMutation({
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: { status: OrderStatusValue };
+    }) => {
+      return await updateOrderStatus(id, data);
+    },
+
+    onMutate: async ({ id, data }) => {
+      await queryClient.cancelQueries({ queryKey: ['manufacturing-orders'] });
+
+      const previousData = queryClient.getQueryData<Omit<OrderType, 'project'>[]>(['manufacturing-orders']);
+
+      queryClient.setQueryData<Omit<OrderType, 'project'>[]>(
+        ['manufacturing-orders'],
+        (old) => {
+          if (!old) return old;
+          return old.map((order) =>
+            order.id === id ? { ...order, status: data.status } : order
+          );
+        }
+      );
+
+      return { previousData };
+    },
+
+    onSuccess: () => {
+      toast.success('Order status updated successfully');
+    },
+
+    onError: (err, variables, context) => {
+      if (context?.previousData) {
+        queryClient.setQueryData(['manufacturing-orders'], context.previousData);
+      }
+      toast.error('Failed to update order status');
+      console.error('Status update failed:', err);
+    },
+
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['manufacturing-orders'] });
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+    },
+  });
+
+  return {
+    updateStatus,
+  };
+}
+
+export function useDeliveryOrders() {
+  const {
+    data: orders,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<OrderType[]>({
+    queryKey: ['delivery-orders'],
+    queryFn: () => fetchDeliveryOrders(),
+    staleTime: 1000 * 60 * 1, // 1 minute cache
+    refetchOnMount: true,
+    refetchOnWindowFocus: false,
+  });
+
+  return {
+    orders: orders ?? [],
+    isLoading,
+    isError,
+    refetch,
+  };
+}
+
+export function useDeliveryOrderMutations() {
+  const queryClient = useQueryClient();
+
+  const updateStatus = useMutation({
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: { status: OrderStatusValue };
+    }) => {
+      return await updateOrderStatus(id, data);
+    },
+
+    onMutate: async ({ id, data }) => {
+      await queryClient.cancelQueries({ queryKey: ['delivery-orders'] });
+
+      const previousData = queryClient.getQueryData<OrderType[]>(['delivery-orders']);
+
+      queryClient.setQueryData<OrderType[]>(
+        ['delivery-orders'],
+        (old) => {
+          if (!old) return old;
+          return old.map((order) =>
+            order.id === id ? { ...order, status: data.status } : order
+          );
+        }
+      );
+
+      return { previousData };
+    },
+
+    onSuccess: () => {
+      toast.success('Delivery status updated successfully');
+    },
+
+    onError: (err, variables, context) => {
+      if (context?.previousData) {
+        queryClient.setQueryData(['delivery-orders'], context.previousData);
+      }
+      toast.error('Failed to update delivery status');
+      console.error('Status update failed:', err);
+    },
+
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['delivery-orders'] });
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+    },
+  });
+
+  return {
+    updateStatus,
   };
 }

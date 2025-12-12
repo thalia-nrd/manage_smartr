@@ -99,3 +99,29 @@ export const fetchManufacturingOrders = async () => {
     })
   );
 };
+
+export const fetchDeliveryOrders = async () => {
+  const orders = await fetchApi<
+    Array<
+      Order & {
+        pdfs: PdfDocumentType[];
+        noteMessages: NoteMessageType[];
+        project: ProjectType;
+      }
+    >
+  >('/api/order/delivery');
+
+  return orders.map(
+    (order): OrderType => ({
+      ...order,
+      orderDate: order.orderDate ? new Date(order.orderDate) : new Date(),
+      deliveryDate: order.deliveryDate
+        ? new Date(order.deliveryDate)
+        : new Date(),
+      createdAt: order.createdAt ? new Date(order.createdAt) : new Date(),
+      pdfs: order.pdfs as PdfDocumentType[],
+      noteMessages: order.noteMessages as NoteMessageType[],
+      project: order.project as ProjectType,
+    })
+  );
+};
