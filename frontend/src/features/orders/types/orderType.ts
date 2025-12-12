@@ -12,6 +12,7 @@ export interface OrderType extends OrderBase {
   project: ProjectType;
   pdfs: PdfDocumentType[];
   noteMessages: NoteMessageType[];
+  invoiceId?: string;
 }
 
 export interface OrderListType extends OrderBase {
