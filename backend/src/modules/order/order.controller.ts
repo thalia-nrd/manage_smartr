@@ -81,4 +81,20 @@ export class OrderController {
       res.status(400).json({ error: (err as Error).message });
     }
   }
+
+  async create(req: Request, res: Response) {
+    const { projectId } = req.params;
+    const { deliveryDate, pdfIds } = req.body;
+
+    try {
+      const newOrder = await orderService.create(
+        projectId,
+        deliveryDate,
+        pdfIds,
+      );
+      res.status(201).json(newOrder);
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
+    }
+  }
 }
