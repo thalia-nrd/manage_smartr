@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   getAllClients,
+  getAllClientsNoPagination,
   getClientById,
   updateClient,
   createClient,
@@ -26,9 +27,9 @@ export function useClients(initialPage = 1, initialLimit = 10) {
   } = useQuery<ServerResponse<ClientType>>({
     queryKey: ['clients', pagination.page, pagination.limit],
     queryFn: () => getAllClients(pagination),
-    staleTime: 1000 * 60 * 1, // 1 minute cache
-    refetchOnMount: true, // refetch if stale
-    refetchOnWindowFocus: false, // don't refetch on focus
+    staleTime: 1000 * 60 * 1,
+    refetchOnMount: true,
+    refetchOnWindowFocus: false,
   });
 
   const updatePage = (page: number) => {
@@ -36,7 +37,7 @@ export function useClients(initialPage = 1, initialLimit = 10) {
   };
 
   const updateLimit = (limit: number) => {
-    setPagination((prev) => ({ ...prev, limit, page: 1 })); // Reset to page 1 when changing limit
+    setPagination((prev) => ({ ...prev, limit, page: 1 }));
   };
 
   return {
@@ -47,6 +48,28 @@ export function useClients(initialPage = 1, initialLimit = 10) {
     pagination: clients?.pagination,
     updatePage,
     updateLimit,
+  };
+}
+
+export function useAllClientsNoPagination() {
+  const {
+    data: clients,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<ServerResponse<ClientType>>({
+    queryKey: ['all-clients'],
+    queryFn: getAllClientsNoPagination,
+    staleTime: 1000 * 60 * 5,
+    refetchOnMount: true,
+    refetchOnWindowFocus: false,
+  });
+
+  return {
+    clients,
+    isLoading,
+    isError,
+    refetch,
   };
 }
 
