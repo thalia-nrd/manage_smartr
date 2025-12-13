@@ -85,8 +85,13 @@ export function useProjectMutations() {
   });
 
   const update = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: FormData }) =>
-      updateProject(id, data),
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: FormData | Record<string, any>;
+    }) => updateProject(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
     },

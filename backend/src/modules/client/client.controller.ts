@@ -2,9 +2,12 @@ import { Request, Response } from 'express';
 import { ClientService } from './client.service';
 import { ProjectService } from '../project/project.service';
 import { PdfService } from '../pdf/pdf.service';
-import { User } from '@prisma/client';
+import { User, UserStatusType } from '@prisma/client';
+import { NodemailerAdapter } from '../../infrastructure/mail/nodeMailerAdapter';
+import { templateService } from '../../infrastructure/mail/templateService';
 
 const clientService = new ClientService();
+const emailService = new NodemailerAdapter();
 const projectService = new ProjectService();
 const pdfService = new PdfService();
 
@@ -120,9 +123,36 @@ export class ClientController {
   async updateStatus(req: Request, res: Response) {
     try {
       const clientId = req.params.clientId;
+      const newStatus = req.body.status as UserStatusType;
+
       const updated = await clientService.updateClient(clientId, {
-        status: req.body.status,
+        status: newStatus,
       });
+
+      // Send account status change notification
+      if (newStatus === UserStatusType.active || newStatus === UserStatusType.onHold) {
+        try {
+          const templateName = newStatus === UserStatusType.active
+            ? 'account-status-active'
+            : 'account-status-onhold';
+
+          const html = templateService.render(templateName, {
+            clientName: updated.name,
+            companyName: updated.companyName || 'N/A',
+          });
+
+          const statusLabel = newStatus === UserStatusType.active ? 'Active' : 'On Hold';
+
+          await emailService.sendMail({
+            to: updated.email,
+            subject: `Account Status Updated: ${statusLabel} - ManageSmartr`,
+            html,
+          });
+        } catch (error) {
+          console.error('Failed to send account status change email:', error);
+        }
+      }
+
       res.status(200).json(updated);
     } catch (err) {
       res.status(400).json({ error: (err as Error).message });

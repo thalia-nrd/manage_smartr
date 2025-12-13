@@ -4,13 +4,13 @@ import { useRouter } from 'next/navigation';
 import ProjectAdminInformationForm from '@/features/projects/components/ProjectAdminInformationForm';
 import { useStore } from '@/store';
 import { useProjects } from '@/hook/useProjects';
-import { useClients } from '@/hook/useClients';
+import { useAllClientsNoPagination } from '@/hook/useClients';
 
 const ProjectInfoPage = () => {
   const router = useRouter();
   const BASE_ROUTE = '/admin/new-project';
   const { projects, isLoading: isLoadingProjects } = useProjects();
-  const { clients, isLoading: isLoadingClients } = useClients();
+  const { clients, isLoading: isLoadingClients } = useAllClientsNoPagination();
   const { selectedProject, selectProject } = useStore((state) => state.project);
   const { selectedClientId, selectClient } = useStore((state) => state.client);
 

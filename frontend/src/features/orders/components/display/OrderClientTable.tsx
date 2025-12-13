@@ -27,10 +27,7 @@ const OrderClientTable = () => {
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="Order Date" />
         ),
-        cell: ({ getValue }) =>
-          getValue()?.toLocaleDateString() +
-          ' ' +
-          getValue()?.toLocaleTimeString(),
+        cell: ({ getValue }) => getValue()?.toLocaleDateString(),
       }),
       columnHelper.accessor('pdfs', {
         enableSorting: true,
@@ -47,10 +44,7 @@ const OrderClientTable = () => {
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="Delivery Date" />
         ),
-        cell: ({ getValue }) =>
-          getValue()?.toLocaleDateString() +
-          ' ' +
-          getValue()?.toLocaleTimeString(),
+        cell: ({ getValue }) => getValue()?.toLocaleDateString(),
       }),
       columnHelper.accessor('status', {
         header: ({ column }) => (

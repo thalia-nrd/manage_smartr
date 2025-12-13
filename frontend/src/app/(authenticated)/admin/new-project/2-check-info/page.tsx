@@ -10,8 +10,8 @@ import { useStore } from '@/store';
 const CheckInfoPage = () => {
   const router = useRouter();
   const { update } = useProjectMutations();
-  const { selectedProject } = useStore((state) => state.project);
-  const { selectedClientId } = useStore((state) => state.client);
+  const { selectedProject, selectProject } = useStore((state) => state.project);
+  const { selectedClientId, selectClient } = useStore((state) => state.client);
 
   const onNext = async () => {
     try {
@@ -21,10 +21,14 @@ const CheckInfoPage = () => {
       if (!selectedClientId) {
         throw new Error('No client selected');
       }
-      await update.mutateAsync({
+      const updatedProject = await update.mutateAsync({
         id: selectedProject.id,
         data: { userId: selectedClientId },
       });
+      selectProject(updatedProject);
+      if (updatedProject.user?.id) {
+        selectClient(updatedProject.user.id);
+      }
       router.push('/admin/new-project/3-saved-info');
     } catch (error) {
       console.error(error);

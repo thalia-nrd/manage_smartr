@@ -2,7 +2,7 @@
 import { fetchApi } from '@/lib/api';
 import { ClientType } from '../types/clientTypes';
 import { PaginationParams, ServerResponse } from '@/types/backend';
-import { ClientFormType } from '@/app/(authenticated)/admin/new-project/2-client-info/page';
+import { ClientFormType } from '../components/CreateClientForm';
 
 const BASE_URL = '/api/client';
 
@@ -21,6 +21,12 @@ export async function getAllClients(
     queryParams.toString() ? `?${queryParams.toString()}` : ''
   }`;
   return fetchApi<ServerResponse<ClientType>>(url);
+}
+
+export async function getAllClientsNoPagination(): Promise<ServerResponse<ClientType>> {
+  const url = `${BASE_URL}?limit=null`;
+  const result = await fetchApi<ServerResponse<ClientType>>(url);
+  return result;
 }
 
 export async function getClientById(id: string): Promise<ClientType> {

@@ -1,25 +1,25 @@
 'use client';
 
-import UserFormTemplate from "@/components/common/UserForm";
-import React from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useClient, useUpdateClient, useDeleteClient } from "@/hook/useClients";
-import * as z from "zod";
-import ClientStatus from "@/features/clients/components/ClientStatus";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { usePathname } from "next/navigation";
-import { Spinner } from "@/components/ui/spinner";
-import { ColorLabel } from "@/components/ui/color-label";
+import UserFormTemplate from '@/components/common/UserForm';
+import React from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useClient, useUpdateClient, useDeleteClient } from '@/hook/useClients';
+import * as z from 'zod';
+import ClientStatus from '@/features/clients/components/ClientStatus';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { usePathname } from 'next/navigation';
+import { Spinner } from '@/components/ui/spinner';
+import { ColorLabel } from '@/components/ui/color-label';
 
 const clientSchema = z.object({
-  name: z.string().min(1, "Name is required"),
+  name: z.string().min(1, 'Name is required'),
   companyName: z.string().optional(),
   phoneNumber: z.string().optional(),
-  email: z.email("Invalid email address"),
+  email: z.email('Invalid email address'),
   address: z.string().optional(),
 });
 
@@ -27,7 +27,7 @@ type ClientFormType = z.infer<typeof clientSchema>;
 
 const AdminClientDetailPage = () => {
   const pathname = usePathname();
-  const id = pathname.split("/").pop();
+  const id = pathname.split('/').pop();
 
   const { client, isLoading } = useClient(id!);
   const updateClient = useUpdateClient();
@@ -42,10 +42,10 @@ const AdminClientDetailPage = () => {
   React.useEffect(() => {
     if (client) {
       form.reset({
-        name: client.name ?? "",
+        name: client.name ?? '',
         companyName: client.companyName ?? undefined,
         phoneNumber: client.phoneNumber ?? undefined,
-        email: client.email ?? "",
+        email: client.email ?? '',
         address: client.address ?? undefined,
       });
     }
@@ -69,7 +69,7 @@ const AdminClientDetailPage = () => {
 
   const handleDelete = () => {
     const confirmed = confirm(
-      "Are you sure you want to delete this client? This action cannot be undone."
+      'Are you sure you want to delete this client? This action cannot be undone.'
     );
 
     if (!confirmed) return;
@@ -77,7 +77,7 @@ const AdminClientDetailPage = () => {
     deleteClient.mutate(id!, {
       onSuccess: () => router.back(),
     });
-  }
+  };
 
   if (isLoading || !client) return <Spinner />;
 
@@ -99,41 +99,45 @@ const AdminClientDetailPage = () => {
               <AvatarImage src={client.profileUrl} />
             ) : (
               <AvatarFallback className="text-muted-foreground opacity-70">
-                {client?.companyName?.slice(0, 2).toUpperCase() || client?.name?.slice(0, 2).toUpperCase() || "??"}
+                {client?.companyName?.slice(0, 2).toUpperCase() ||
+                  client?.name?.slice(0, 2).toUpperCase() ||
+                  '??'}
               </AvatarFallback>
             )}
           </Avatar>
 
           <h3 className="font-semibold text-lg">{client?.name}</h3>
-          <p className="text-sm text-gray-500">
+          <div className="text-sm text-gray-500">
             <ClientStatus status={client?.status} />
-          </p>
+          </div>
         </div>
 
         <div className="flex flex-col gap-3">
           <div>
             <label className="block font-medium mb-1 text-sm">Name</label>
-            <Input {...form.register("name")} />
+            <Input {...form.register('name')} />
           </div>
 
           <div>
-            <label className="block font-medium mb-1 text-sm">Company Name</label>
-            <Input {...form.register("companyName")} />
+            <label className="block font-medium mb-1 text-sm">
+              Company Name
+            </label>
+            <Input {...form.register('companyName')} />
           </div>
 
           <div>
             <label className="block font-medium mb-1 text-sm">Telephone</label>
-            <Input {...form.register("phoneNumber")} />
+            <Input {...form.register('phoneNumber')} />
           </div>
 
           <div>
             <label className="block font-medium mb-1 text-sm">Email</label>
-            <Input {...form.register("email")} />
+            <Input {...form.register('email')} />
           </div>
 
           <div>
             <label className="block font-medium mb-1 text-sm">Address</label>
-            <Input {...form.register("address")} />
+            <Input {...form.register('address')} />
           </div>
 
           <div>
@@ -142,32 +146,37 @@ const AdminClientDetailPage = () => {
               {client.projects && client.projects.length > 0 ? (
                 client.projects.map((p) => (
                   <ColorLabel
-                    key={typeof p === "string" ? p : p.id}
+                    key={typeof p === 'string' ? p : p.id}
                     variant="outline"
                     size="sm"
                     color="gray"
                   >
-                    {typeof p === "string" ? p : p.name}
+                    {typeof p === 'string' ? p : p.name}
                   </ColorLabel>
                 ))
               ) : (
-                <ColorLabel variant="outline" size="sm" color="gray">—</ColorLabel>
+                <ColorLabel variant="outline" size="sm" color="gray">
+                  —
+                </ColorLabel>
               )}
             </div>
           </div>
         </div>
 
         <div className="flex justify-center">
-          <Button onClick={form.handleSubmit(handleSave)} className="w-full mt-4">
+          <Button
+            onClick={form.handleSubmit(handleSave)}
+            className="w-full mt-4"
+          >
             Save
           </Button>
         </div>
       </UserFormTemplate>
 
-      <div className= "flex justify-center">
-          <Button variant="blue" className="my-6" onClick={handleDelete}>
-            Delete Client
-          </Button>
+      <div className="flex justify-center">
+        <Button variant="blue" className="my-6" onClick={handleDelete}>
+          Delete Client
+        </Button>
       </div>
     </div>
   );

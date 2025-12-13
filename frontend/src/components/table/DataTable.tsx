@@ -42,6 +42,7 @@ interface DataTableProps<TData> {
   tbodyClass?: string;
   hideNoResults?: boolean;
   maxHeight?: string;
+  useDirectData?: boolean;
 }
 
 export function DataTable<TData>({
@@ -55,8 +56,9 @@ export function DataTable<TData>({
   tbodyClass,
   hideNoResults,
   maxHeight,
+  useDirectData = false,
 }: DataTableProps<TData>) {
-  const [data, setData] = React.useState<TData[]>(originalData);
+  const [localData, setLocalData] = React.useState<TData[]>(originalData);
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     []
@@ -64,6 +66,8 @@ export function DataTable<TData>({
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
+
+  const data = useDirectData ? originalData : localData;
 
   const table = useReactTable({
     data,
@@ -92,8 +96,10 @@ export function DataTable<TData>({
   });
 
   React.useEffect(() => {
-    setData(originalData);
-  }, [originalData]);
+    if (!useDirectData) {
+      setLocalData(originalData);
+    }
+  }, [originalData, useDirectData]);
 
   React.useEffect(() => {
     if (pagination) {

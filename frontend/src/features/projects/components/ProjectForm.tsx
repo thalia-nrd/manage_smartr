@@ -258,26 +258,18 @@ const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
       formData.append('architecturalDrawings', 'null');
     } else if (
       isEditMode &&
-      !deleteStructural &&
-      project?.structuralDrawings?.fileName
+      !deleteArchitectural &&
+      project?.architecturalDrawings?.fileName
     ) {
       // If in edit mode, no new file, no delete flag, and an existing file is present
       // Do nothing (the backend will retain the existing file)
-    } else if (isEditMode && deleteStructural) {
+    } else if (isEditMode && deleteArchitectural) {
       // If in edit mode and the delete flag is set
       // Prioritize the delete flag, send as no file
       formData.append('architecturalDrawings', 'null');
     } else {
       // If in edit mode, no new file, no existing file, and no delete flag
       formData.append('architecturalDrawings', 'null');
-    }
-
-    for (let [key, value] of formData.entries()) {
-      if (value instanceof File) {
-        console.log(`  ${key}:`, value.name, value.size, 'bytes');
-      } else {
-        console.log(`  ${key}:`, value);
-      }
     }
 
     try {
@@ -414,7 +406,15 @@ const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
                       : 'text-gray-600'
                   }`}
                 >
-                  Current file: {project.structuralDrawings.fileName}
+                  Current file:{' '}
+                  <a
+                    href={project.structuralDrawings.url || ''}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="cursor-pointer hover:underline"
+                  >
+                    {project.structuralDrawings.fileName}
+                  </a>
                 </p>
                 <Button
                   type="button"
@@ -463,7 +463,15 @@ const ProjectForm = ({ onCancel, onSuccess, project }: ProjectFormProps) => {
                       : 'text-gray-600'
                   }`}
                 >
-                  Current file: {project.architecturalDrawings.fileName}
+                  Current file:{' '}
+                  <a
+                    href={project.architecturalDrawings.url || ''}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="cursor-pointer hover:underline"
+                  >
+                    {project.architecturalDrawings.fileName}
+                  </a>
                 </p>
                 <Button
                   type="button"

@@ -23,3 +23,18 @@ export async function fetchAllPdfs(
 ): Promise<GetAllPdfResponse> {
   return fetchApi<GetAllPdfResponse>(`${BASE_URL}/${projectId}`);
 }
+
+export async function fetchPdfUrl(
+  projectId: string,
+  fileId: string
+): Promise<string> {
+  const url = `${BASE_URL}/${projectId}/${fileId}`;
+
+  const response = await fetchApi<{ url: string }>(url);
+
+  if (!response?.url) {
+    throw new Error('URL not found in response');
+  }
+
+  return response.url;
+}

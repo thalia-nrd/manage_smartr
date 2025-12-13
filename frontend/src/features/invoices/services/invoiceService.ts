@@ -3,7 +3,9 @@ import { fetchApi } from '@/lib/api';
 import { PaginationParams, ServerResponse } from '@/types/backend';
 import { InvoiceType } from '../types/invoiceType';
 
-export const fetchAllInvoices = async (params?: PaginationParams) => {
+const BASE_URL = '/api/invoice';
+
+export const fetchAllInvoices = async (projectId: string, params?: PaginationParams) => {
   const queryParams = new URLSearchParams();
   if (params?.page) {
     queryParams.append('page', params.page.toString());
@@ -12,7 +14,7 @@ export const fetchAllInvoices = async (params?: PaginationParams) => {
     queryParams.append('limit', params.limit.toString());
   }
 
-  const url = `/api/invoice${
+  const url = `/api/invoice/${projectId}${
     queryParams.toString() ? `?${queryParams.toString()}` : ''
   }`;
 
@@ -33,3 +35,11 @@ export const fetchAllInvoices = async (params?: PaginationParams) => {
     ),
   };
 };
+
+export async function createInvoice(
+  orderId: string
+): Promise<Partial<InvoiceType>> {
+  return fetchApi<Partial<InvoiceType>>(`${BASE_URL}/generate/${orderId}`, {
+    method: 'POST',
+  });
+}

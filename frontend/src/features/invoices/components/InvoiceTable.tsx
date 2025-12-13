@@ -28,17 +28,14 @@ const InvoiceTable = () => {
           <DataTableColumnHeader column={column} title="Order #" />
         ),
       }),
-      columnHelper.accessor('order.createdAt', {
+      columnHelper.accessor('createdAt', {
         enableSorting: true,
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="Order Date" />
         ),
-        cell: ({ getValue }) =>
-          getValue()?.toLocaleDateString() +
-          ' ' +
-          getValue()?.toLocaleTimeString(),
+        cell: ({ getValue }) => getValue()?.toLocaleDateString(),
       }),
-      columnHelper.accessor('pdfs', {
+      columnHelper.accessor('order.pdfs', {
         enableSorting: true,
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="PDF List" />
@@ -53,10 +50,7 @@ const InvoiceTable = () => {
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="Delivery Date" />
         ),
-        cell: ({ getValue }) =>
-          getValue()?.toLocaleDateString() +
-          ' ' +
-          getValue()?.toLocaleTimeString(),
+        cell: ({ getValue }) => getValue()?.toLocaleDateString(),
       }),
       columnHelper.accessor('invoicePdf', {
         header: ({ column }) => (

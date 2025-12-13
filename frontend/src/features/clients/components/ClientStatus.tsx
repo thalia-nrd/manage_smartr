@@ -1,27 +1,27 @@
 import React from 'react';
-import { ClientStatusType } from '../types/client';
+import { UserStatusType } from '@backend/types';
 import { cn } from '@/lib/utils';
 
 interface ClientStatusProps {
-  status: ClientStatusType;
+  status: UserStatusType;
 }
 
 const ClientStatus = ({ status }: ClientStatusProps) => {
   const iconClassMap = {
     active: 'bg-blue-500',
-    on_hold: 'bg-yellow-500',
+    onHold: 'bg-yellow-500',
     inactive: 'bg-red-500',
   };
 
   const textClassMap = {
     active: 'text-blue-500',
-    on_hold: 'text-yellow-500',
+    onHold: 'text-yellow-500',
     inactive: 'text-red-500',
   };
 
   const statusMap = {
     active: 'Active',
-    on_hold: 'On Hold',
+    onHold: 'On Hold',
     inactive: 'Inactive',
   };
 

@@ -17,9 +17,15 @@ export class PdfService {
       where: { id },
     });
 
+    if (!pdfDocument) {
+      throw new Error('PDF document not found');
+    }
+
+    const signedUrl = await this._generateSignedUrl(pdfDocument.name || '');
+
     return {
       ...pdfDocument,
-      url: await this._generateSignedUrl(pdfDocument?.name || ''),
+      url: signedUrl,
     };
   }
 
