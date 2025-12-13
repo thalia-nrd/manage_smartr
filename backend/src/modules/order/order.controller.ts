@@ -97,4 +97,46 @@ export class OrderController {
       res.status(400).json({ error: (err as Error).message });
     }
   }
+
+  async createEditRequest(req: Request, res: Response) {
+    const files = req.files;
+    const { pdfNumber, pdfId, description } = req.body;
+    var editRequestId: string | null = null;
+
+    try {
+      const editRequestOrder = await orderService.createEditRequest(
+        pdfNumber,
+        pdfId,
+        description
+      );
+      editRequestId = editRequestOrder.id;
+
+      for(const file of files as Express.Multer.File[]) {
+        await orderService.addFilesToEditRequest(
+          editRequestId!,
+          file,
+        );
+      }
+      res.status(201).json(editRequestOrder);
+    } catch (err) {
+      if(editRequestId) {
+        await orderService.deleteEditRequest(editRequestId!);
+      }
+      res.status(400).json({ error: (err as Error).message });
+    }
+  }
+
+  async getEditRequestFile(req: Request, res: Response) {
+    const { editRequestId } = req.params;
+
+    try {
+      const data = await orderService.getEditRequestFile(
+        editRequestId as string
+      );
+
+      res.status(200).send({ data });
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
+    }
+  }
 }

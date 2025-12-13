@@ -10,6 +10,7 @@ import {
   PaginationParams,
   PaginationResult,
 } from '../../core/pagination/pagination';
+import { supabase } from '../../config/supabase';
 import { InvoiceService } from '../invoice/invoice.service';
 import { NodemailerAdapter } from '../../infrastructure/mail/nodeMailerAdapter';
 import { templateService } from '../../infrastructure/mail/templateService';
@@ -261,5 +262,75 @@ export class OrderService {
     });
 
     return newOrder;
+  }
+
+  async createEditRequest(
+    pdfNumber: string,
+    pdfId: string,
+    description: string,
+  ) {
+    const newEditRequest = await prisma.editRequest.create({
+      data: {
+        pdfNumber,
+        previousPdfDocumentId: pdfId,
+        description,
+      },
+    });
+
+    return newEditRequest;
+  }
+
+  async deleteEditRequest(editRequestId: string) {
+    await prisma.editRequest.delete({
+      where: { id: editRequestId },
+      include: { files: true }
+    });
+  }
+
+  async addFilesToEditRequest(
+    editRequestId: string,
+    file: Express.Multer.File,
+  ) {
+    const { data, error } = await supabase.storage
+      .from("edit-request-files")
+      .upload(file.originalname, file.buffer, {
+        contentType: file.mimetype,
+        cacheControl: '3600',
+        upsert: false,
+      });
+    if (error) {
+      throw new Error(`Failed to upload file: ${error.message}`);
+    }
+    
+    await prisma.editRequestFiles.create({
+      data: {
+        editRequestId,
+        fileName: file.originalname,
+        fileId: data.id,
+      },
+    });
+  }
+
+  async getEditRequestFile(
+    id: string
+  ) {
+    const editRequestFile = await prisma.editRequestFiles.findUnique({
+      where: { id },
+    });
+
+    if (!editRequestFile) {
+      throw new Error('Edit request file not found');
+    }
+    
+    const fileName = editRequestFile.fileName;
+    const { data } = await supabase.storage
+        .from('edit-request-files')
+        .createSignedUrl(fileName, 3600);
+
+    if (!data || !data.signedUrl) {
+      throw new Error('Failed to generate signed URL');
+    }
+
+    return { ...editRequestFile, url: data.signedUrl }
   }
 }
