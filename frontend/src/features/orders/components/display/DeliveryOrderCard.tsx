@@ -1,27 +1,57 @@
 'use client';
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { OrderType } from '../../types/orderType';
-import { OrderStatus } from './OrderStatus';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { OrderType, OrderStatusValue } from '../../types/orderType';
 
 interface DeliveryOrderCardProps {
   order: OrderType;
+  onStatusChange?: (orderId: string, newStatus: OrderStatusValue) => void;
+  isUpdating?: boolean;
 }
 
-export const DeliveryOrderCard = ({ order }: DeliveryOrderCardProps) => {
+const driverStatusOptions = [
+  { value: 'delivery', label: 'Delivering' },
+  { value: 'delivered', label: 'Delivered' },
+];
+
+export const DeliveryOrderCard = ({
+  order,
+  onStatusChange,
+  isUpdating = false,
+}: DeliveryOrderCardProps) => {
+  const [note, setNote] = useState('');
+
+  const handleStatusChange = (newStatus: string) => {
+    if (onStatusChange && newStatus !== order.status) {
+      onStatusChange(order.id, newStatus as OrderStatusValue);
+    }
+  };
+
+  const currentStatusLabel = driverStatusOptions.find(
+    (opt) => opt.value === order.status
+  )?.label || order.status;
+
   return (
     <div className="bg-white rounded-xl shadow-md p-6 space-y-4">
-      {/* Order# and Date */}
+      {/* Order# and Delivery Date */}
       <div className="grid grid-cols-2 gap-4">
         <div>
           <p className="text-sm text-gray-600 mb-1">Order#</p>
-          <p className="font-medium text-gray-800">#{order.id}</p>
+          <p className="font-medium text-gray-800 text-sm">#{order.id.slice(0, 8)}...</p>
         </div>
         <div>
-          <p className="text-sm text-gray-600 mb-1">Date</p>
+          <p className="text-sm text-gray-600 mb-1">Delivery Date</p>
           <p className="font-medium text-gray-800">
-            {order.orderDate.toLocaleDateString('default', {
+            {order.deliveryDate.toLocaleDateString('default', {
               day: '2-digit',
               month: '2-digit',
               year: 'numeric',
@@ -30,15 +60,33 @@ export const DeliveryOrderCard = ({ order }: DeliveryOrderCardProps) => {
         </div>
       </div>
 
-      {/* View Invoice PDF Button */}
+      {/* Delivery Address */}
       <div>
-        <Button
-          variant="default"
-          className="bg-slate-800 hover:bg-slate-700 text-white"
-        >
-          View Invoice PDF
-        </Button>
+        <p className="text-sm text-gray-600 mb-1">Delivery Address</p>
+        <p className="font-medium text-gray-800">
+          {order.project?.siteAddress || 'No address provided'}
+        </p>
       </div>
+
+      {/* Client Info */}
+      <div>
+        <p className="text-sm text-gray-600 mb-1">Client</p>
+        <p className="font-medium text-gray-800">
+          {order.project?.user?.name || 'Unknown'}
+        </p>
+      </div>
+
+      {/* View Invoice PDF Button */}
+      {order.invoiceId && (
+        <div>
+          <Button
+            variant="default"
+            className="bg-slate-800 hover:bg-slate-700 text-white"
+          >
+            View Invoice PDF
+          </Button>
+        </div>
+      )}
 
       {/* Note Field */}
       <div>
@@ -46,12 +94,29 @@ export const DeliveryOrderCard = ({ order }: DeliveryOrderCardProps) => {
         <Textarea
           placeholder="Tap to add text"
           className="min-h-[60px] resize-none"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
         />
       </div>
 
-      {/* Status */}
+      {/* Status Dropdown */}
       <div className="flex justify-center bg-blue-50 rounded-lg py-3">
-        <OrderStatus status={order.status} isEditable={false} />
+        <Select
+          value={order.status}
+          onValueChange={handleStatusChange}
+          disabled={isUpdating}
+        >
+          <SelectTrigger className="w-48 bg-transparent border-none font-medium">
+            <SelectValue>{currentStatusLabel}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {driverStatusOptions.map((opt) => (
+              <SelectItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
     </div>
   );

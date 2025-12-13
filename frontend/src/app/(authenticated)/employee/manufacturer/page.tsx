@@ -1,13 +1,16 @@
 'use client';
 
+import { useState } from 'react';
 import { EmployeeHeader } from '@/components/layout/EmployeeHeader';
 import { EmployeeSectionHeader } from '@/components/layout/EmployeeSectionHeader';
 import { ManufacturingOrderList } from '@/features/orders/components/display/ManufacturingOrderList';
-import { useManufacturingOrders } from '@/features/orders/hooks/useOrder';
-import { OrderType } from '@/features/orders/types/orderType';
+import { useManufacturingOrders, useManufacturingOrderMutations } from '@/features/orders/hooks/useOrder';
+import { OrderType, OrderStatusValue } from '@/features/orders/types/orderType';
 
 const ManufacturerPage = () => {
   const { orders, isLoading, isError } = useManufacturingOrders();
+  const { updateStatus } = useManufacturingOrderMutations();
+  const [updatingOrderId, setUpdatingOrderId] = useState<string | undefined>();
 
   // Add dummy project data to match OrderType interface
   const ordersWithProject: OrderType[] = orders.map((order) => ({
@@ -34,6 +37,18 @@ const ManufacturerPage = () => {
       pdfDocuments: [],
     },
   }));
+
+  const handleStatusChange = (orderId: string, newStatus: OrderStatusValue) => {
+    setUpdatingOrderId(orderId);
+    updateStatus.mutate(
+      { id: orderId, data: { status: newStatus } },
+      {
+        onSettled: () => {
+          setUpdatingOrderId(undefined);
+        },
+      }
+    );
+  };
 
   if (isLoading) {
     return (
@@ -73,7 +88,11 @@ const ManufacturerPage = () => {
             <p className="text-gray-500">No manufacturing orders found.</p>
           </div>
         ) : (
-          <ManufacturingOrderList orders={ordersWithProject} />
+          <ManufacturingOrderList
+            orders={ordersWithProject}
+            onStatusChange={handleStatusChange}
+            updatingOrderId={updatingOrderId}
+          />
         )}
       </main>
     </>

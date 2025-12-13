@@ -57,3 +57,15 @@ export async function deleteClient(id: string): Promise<void> {
     method: 'DELETE',
   });
 }
+
+export type ClientStatusType = 'active' | 'onHold' | 'inactive';
+
+export async function updateClientStatus(
+  id: string,
+  status: ClientStatusType
+): Promise<ClientType> {
+  return fetchApi<ClientType>(`${BASE_URL}/status/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify({ status }),
+  });
+}
