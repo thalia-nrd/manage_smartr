@@ -80,6 +80,7 @@ export const uploadPdfToStorage = async (
 
     // Send request
     xhr.open('POST', `${BACKEND_URL}/api/pdf/${projectId}/upload`);
+    xhr.withCredentials = true;
     xhr.send(formData);
   });
 };

@@ -5,7 +5,7 @@ import { InvoiceType } from '../types/invoiceType';
 
 const BASE_URL = '/api/invoice';
 
-export const fetchAllInvoices = async (params?: PaginationParams) => {
+export const fetchAllInvoices = async (projectId: string, params?: PaginationParams) => {
   const queryParams = new URLSearchParams();
   if (params?.page) {
     queryParams.append('page', params.page.toString());
@@ -14,7 +14,7 @@ export const fetchAllInvoices = async (params?: PaginationParams) => {
     queryParams.append('limit', params.limit.toString());
   }
 
-  const url = `/api/invoice${
+  const url = `/api/invoice/${projectId}${
     queryParams.toString() ? `?${queryParams.toString()}` : ''
   }`;
 

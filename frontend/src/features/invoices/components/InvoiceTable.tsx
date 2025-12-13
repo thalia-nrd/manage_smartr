@@ -28,14 +28,14 @@ const InvoiceTable = () => {
           <DataTableColumnHeader column={column} title="Order #" />
         ),
       }),
-      columnHelper.accessor('order.createdAt', {
+      columnHelper.accessor('createdAt', {
         enableSorting: true,
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="Order Date" />
         ),
         cell: ({ getValue }) => getValue()?.toLocaleDateString(),
       }),
-      columnHelper.accessor('pdfs', {
+      columnHelper.accessor('order.pdfs', {
         enableSorting: true,
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="PDF List" />
