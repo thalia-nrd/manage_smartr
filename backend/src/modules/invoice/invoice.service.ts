@@ -18,12 +18,40 @@ export class InvoiceService {
         prisma.invoice.findMany({
           ...args,
           where: { order: { projectId: projectId } },
-          include: { order: true },
+          include: { order: {
+            include: { 
+              pdfs: true 
+            }
+          } },
         }),
       () => prisma.invoice.count(),
       pagination
     );
   }
+
+  async getInvoice(projectId: string, invoiceId: string) {
+    const invoice = await prisma.invoice.findFirst({
+      where: {
+        id: invoiceId,
+        order: {
+          projectId: projectId,
+        },
+      },
+      include: { order: true },
+    });
+
+    const { data, error } = await supabase.storage
+      .from('invoices')
+      .createSignedUrl(`${invoice!.invoiceNumber}.pdf`, 3600);
+
+    if (error || !data?.signedUrl) {
+      throw new Error(
+        `Failed to create signed URL: ${error?.message || 'Unknown error'}`
+      );
+    }
+
+    return { ...invoice, url: data.signedUrl };
+  } 
 
   async createInvoice(
     projectId: string,

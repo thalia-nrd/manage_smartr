@@ -5,6 +5,18 @@ import { prisma } from '../../infrastructure/database/prisma';
 const invoiceService = new InvoiceService();
 
 export class InvoiceController {
+  async get(req: Request, res: Response) {
+    try {
+      const { projectId, invoiceId } = req.params;
+
+      const invoice = await invoiceService.getInvoice(projectId, invoiceId);
+
+      res.status(200).json(invoice);
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
+    }
+  }
+
   async getAll(req: Request, res: Response) {
     try {
       const { projectId } = req.params;

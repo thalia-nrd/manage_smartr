@@ -3,12 +3,15 @@ import { useState } from 'react';
 import { fetchAllInvoices, createInvoice } from '../services/invoiceService';
 import { InvoiceType } from '../types/invoiceType';
 import { ServerResponse, PaginationParams } from '@/types/backend';
+import { useStore } from '@/store';
 
 export function useInvoice(initialPage = 1, initialLimit = 10) {
   const [pagination, setPagination] = useState<PaginationParams>({
     page: initialPage,
     limit: initialLimit,
   });
+
+  const { selectedProject } = useStore((state) => state.project);
 
   const {
     data: invoices,
@@ -17,7 +20,7 @@ export function useInvoice(initialPage = 1, initialLimit = 10) {
     refetch,
   } = useQuery<ServerResponse<InvoiceType>>({
     queryKey: ['invoices', pagination.page, pagination.limit],
-    queryFn: () => fetchAllInvoices(pagination),
+    queryFn: () => fetchAllInvoices(selectedProject!.id, pagination),
     staleTime: 1000 * 60 * 1, // 1 minute cache
     refetchOnMount: true, // refetch if stale
     refetchOnWindowFocus: false, // don't refetch on focus

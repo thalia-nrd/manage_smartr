@@ -10,8 +10,14 @@ const invoiceController = new InvoiceController();
 router.get(
   '/:projectId',
   authenticate,
-  authorize(UserRoleType.admin),
+  authorize(UserRoleType.admin, UserRoleType.client),
   invoiceController.getAll.bind(invoiceController)
+);
+router.get(
+  '/:projectId/:invoiceId',
+  authenticate,
+  authorize(UserRoleType.admin, UserRoleType.client),
+  invoiceController.get.bind(invoiceController)
 );
 router.post(
   '/generate/:orderId',
