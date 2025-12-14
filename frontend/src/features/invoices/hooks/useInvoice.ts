@@ -1,6 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { fetchAllInvoices, createInvoice } from '../services/invoiceService';
+import {
+  fetchAllInvoices,
+  createInvoice,
+  fetchInvoicePdf,
+} from '../services/invoiceService';
 import { InvoiceType } from '../types/invoiceType';
 import { ServerResponse, PaginationParams } from '@/types/backend';
 import { useStore } from '@/store';
@@ -43,6 +47,15 @@ export function useInvoice(initialPage = 1, initialLimit = 10) {
     updatePage,
     updateLimit,
   };
+}
+
+export function useInvoicePdf(projectId: string, invoiceId: string) {
+  return useQuery({
+    queryKey: ['invoicePdf', projectId, invoiceId],
+    queryFn: () => fetchInvoicePdf(projectId, invoiceId),
+    enabled: false, // manual fetch only
+    staleTime: 1000 * 60 * 5, // 5 minutes cache
+  });
 }
 
 export function useInvoiceMutations() {

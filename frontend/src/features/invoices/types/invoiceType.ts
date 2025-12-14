@@ -1,6 +1,6 @@
 import { OrderType } from '@/features/orders/types/orderType';
 import { PdfDocumentType } from '@/features/pdfs/types/pdf';
-// import type { Invoice as InvoiceBase } from '@backend/types';
+import { OrderStatusType } from '@backend/types';
 
 type InvoiceBase = {
   id: string;
@@ -25,4 +25,25 @@ export interface InvoiceType
   updatedAt: Date;
   deletedAt: Date | null;
   order: OrderType;
+}
+
+export interface InvoiceResponse {
+  url: string;
+  order?:
+    | {
+        projectId: string;
+        id: string;
+        createdAt: Date;
+        status: OrderStatusType;
+        orderDate: Date;
+        deliveryDate: Date;
+      }
+    | undefined;
+  id?: string | undefined;
+  orderId?: string | undefined;
+  invoiceNumber?: string | undefined;
+  totalAmount?: number | undefined;
+  issueDate?: Date | undefined;
+  dueDate?: Date | null | undefined;
+  createdAt?: Date | undefined;
 }

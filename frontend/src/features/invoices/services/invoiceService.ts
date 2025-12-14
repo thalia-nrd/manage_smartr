@@ -1,11 +1,14 @@
 import { PdfDocumentType } from '@/features/pdfs/types/pdf';
 import { fetchApi } from '@/lib/api';
 import { PaginationParams, ServerResponse } from '@/types/backend';
-import { InvoiceType } from '../types/invoiceType';
+import { InvoiceType, InvoiceResponse } from '../types/invoiceType';
 
 const BASE_URL = '/api/invoice';
 
-export const fetchAllInvoices = async (projectId: string, params?: PaginationParams) => {
+export const fetchAllInvoices = async (
+  projectId: string,
+  params?: PaginationParams
+) => {
   const queryParams = new URLSearchParams();
   if (params?.page) {
     queryParams.append('page', params.page.toString());
@@ -38,8 +41,27 @@ export const fetchAllInvoices = async (projectId: string, params?: PaginationPar
 
 export async function createInvoice(
   orderId: string
-): Promise<Partial<InvoiceType>> {
-  return fetchApi<Partial<InvoiceType>>(`${BASE_URL}/generate/${orderId}`, {
-    method: 'POST',
-  });
+): Promise<ServerResponse<InvoiceType>> {
+  return fetchApi<ServerResponse<InvoiceType>>(
+    `${BASE_URL}/generate/${orderId}`,
+    {
+      method: 'POST',
+    }
+  );
+}
+
+export async function fetchInvoicePdf(
+  projectId: string,
+  invoiceId: string
+): Promise<string> {
+  const data = await fetchApi<InvoiceResponse>(
+    `/api/invoice/${projectId}/${invoiceId}`
+  );
+
+  const fileUrl = data.url;
+  if (!fileUrl) {
+    throw new Error('PDF URL not found in response');
+  }
+
+  return fileUrl;
 }
