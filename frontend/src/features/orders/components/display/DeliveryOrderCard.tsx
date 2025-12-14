@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
@@ -11,6 +10,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { OrderType, OrderStatusValue } from '../../types/orderType';
+import { InvoicePdfButton } from '@/features/invoices/components/InvoicePdfButton';
 
 interface DeliveryOrderCardProps {
   order: OrderType;
@@ -36,9 +36,9 @@ export const DeliveryOrderCard = ({
     }
   };
 
-  const currentStatusLabel = driverStatusOptions.find(
-    (opt) => opt.value === order.status
-  )?.label || order.status;
+  const currentStatusLabel =
+    driverStatusOptions.find((opt) => opt.value === order.status)?.label ||
+    order.status;
 
   return (
     <div className="bg-white rounded-xl shadow-md p-6 space-y-4">
@@ -46,7 +46,9 @@ export const DeliveryOrderCard = ({
       <div className="grid grid-cols-2 gap-4">
         <div>
           <p className="text-sm text-gray-600 mb-1">Order#</p>
-          <p className="font-medium text-gray-800 text-sm">#{order.id.slice(0, 8)}...</p>
+          <p className="font-medium text-gray-800 text-sm">
+            #{order.id.slice(0, 8)}...
+          </p>
         </div>
         <div>
           <p className="text-sm text-gray-600 mb-1">Delivery Date</p>
@@ -79,12 +81,13 @@ export const DeliveryOrderCard = ({
       {/* View Invoice PDF Button */}
       {order.invoiceId && (
         <div>
-          <Button
-            variant="default"
-            className="bg-slate-800 hover:bg-slate-700 text-white"
-          >
-            View Invoice PDF
-          </Button>
+          <InvoicePdfButton
+            invoiceId={order.invoiceId}
+            orderId={order.id}
+            projectId={order.projectId}
+            variant={'default'}
+            display="View Invoice PDF"
+          />
         </div>
       )}
 

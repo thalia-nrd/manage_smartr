@@ -16,7 +16,7 @@ router.get(
 router.get(
   '/:projectId/:invoiceId',
   authenticate,
-  authorize(UserRoleType.admin, UserRoleType.client),
+  authorize(UserRoleType.admin, UserRoleType.client, UserRoleType.driver),
   invoiceController.get.bind(invoiceController)
 );
 router.post(
