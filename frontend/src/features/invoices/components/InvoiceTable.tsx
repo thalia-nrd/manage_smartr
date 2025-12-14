@@ -6,7 +6,9 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { useInvoice } from '../hooks/useInvoice';
 import { InvoiceType } from '../types/invoiceType';
-import { PdfDocumentType } from '@/features/pdfs/types/pdf';
+import { PdfListCard } from '@/components/common/PdfListCard';
+import { InvoicePdfButton } from './InvoicePdfButton';
+import { FileText } from 'lucide-react';
 
 const columnHelper = createColumnHelper<Partial<InvoiceType>>();
 
@@ -40,10 +42,15 @@ const InvoiceTable = () => {
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="PDF List" />
         ),
-        cell: ({ getValue }) =>
-          getValue()
-            ?.map((pdf: PdfDocumentType) => pdf.name)
-            .join(', '),
+        cell: ({ row }) =>
+          row.original.pdfs &&
+          row.original.projectId &&
+          row.original.pdfs.length > 0 && (
+            <PdfListCard
+              projectId={row.original.projectId}
+              files={row.original.pdfs}
+            />
+          ),
       }),
       columnHelper.accessor('deliveryDate', {
         enableSorting: true,
@@ -54,10 +61,23 @@ const InvoiceTable = () => {
       }),
       columnHelper.accessor('invoicePdf', {
         header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="Status" />
+          <DataTableColumnHeader column={column} title="Invoice" />
         ),
-        // TODO: Add a link to show the invoice PDF
-        cell: ({ getValue }) => <div>{getValue()?.name}</div>,
+        cell: ({ row }) => {
+          const invoiceId = row.original.id;
+
+          if (!invoiceId) {
+            return null;
+          }
+
+          return (
+            <InvoicePdfButton
+              invoiceId={invoiceId}
+              orderId={row.original.orderId}
+              display={<FileText className="w-4 h-4" />}
+            />
+          );
+        },
       }),
     ],
     []
