@@ -8,13 +8,13 @@ const router = Router();
 const invoiceController = new InvoiceController();
 
 router.get(
-  '/:projectId',
+  '/',
   authenticate,
   authorize(UserRoleType.admin, UserRoleType.client),
   invoiceController.getAll.bind(invoiceController)
 );
 router.get(
-  '/:projectId/:invoiceId',
+  '/:invoiceId',
   authenticate,
   authorize(UserRoleType.admin, UserRoleType.client, UserRoleType.driver),
   invoiceController.get.bind(invoiceController)

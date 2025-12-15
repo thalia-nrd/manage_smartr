@@ -6,7 +6,6 @@ import { InvoiceType, InvoiceResponse } from '../types/invoiceType';
 const BASE_URL = '/api/invoice';
 
 export const fetchAllInvoices = async (
-  projectId: string,
   params?: PaginationParams
 ) => {
   const queryParams = new URLSearchParams();
@@ -17,7 +16,7 @@ export const fetchAllInvoices = async (
     queryParams.append('limit', params.limit.toString());
   }
 
-  const url = `/api/invoice/${projectId}${
+  const url = `/api/invoice${
     queryParams.toString() ? `?${queryParams.toString()}` : ''
   }`;
 
@@ -51,11 +50,10 @@ export async function createInvoice(
 }
 
 export async function fetchInvoicePdf(
-  projectId: string,
   invoiceId: string
 ): Promise<string> {
   const data = await fetchApi<InvoiceResponse>(
-    `/api/invoice/${projectId}/${invoiceId}`
+    `/api/invoice/${invoiceId}`
   );
 
   const fileUrl = data.url;
