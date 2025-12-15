@@ -59,13 +59,16 @@ export class OrderService {
     const orders = await prisma.order.findMany({
       where: { status },
       include: {
-        pdfs: status === OrderStatusType.manufacturing || status === OrderStatusType.delivery,
+        pdfs:
+          status === OrderStatusType.manufacturing ||
+          status === OrderStatusType.delivery,
         project: {
           include: {
             user: true,
           },
         },
         noteMessages: true,
+        invoice: true,
       },
     });
 
@@ -142,7 +145,9 @@ export class OrderService {
           orderId: updatedOrder.id,
           projectName: updatedOrder.project.name,
           pdfCount: String(updatedOrder.pdfs.length),
-          deliveryDate: new Date(updatedOrder.deliveryDate).toLocaleDateString(),
+          deliveryDate: new Date(
+            updatedOrder.deliveryDate
+          ).toLocaleDateString(),
         });
 
         await this.emailService.sendMail({
@@ -165,31 +170,39 @@ export class OrderService {
     ];
 
     if (deliveryStatuses.includes(status)) {
-      const statusConfig: Record<string, { label: string; class: string; message: string }> = {
+      const statusConfig: Record<
+        string,
+        { label: string; class: string; message: string }
+      > = {
         manufacturing: {
           label: 'Manufacturing',
           class: 'manufacturing',
-          message: 'Your order is now being manufactured. We will notify you when production is complete.',
+          message:
+            'Your order is now being manufactured. We will notify you when production is complete.',
         },
         manufactured: {
           label: 'Manufactured',
           class: 'manufactured',
-          message: 'Your order has been manufactured and is ready for delivery.',
+          message:
+            'Your order has been manufactured and is ready for delivery.',
         },
         delivery: {
           label: 'Out for Delivery',
           class: 'delivering',
-          message: 'Your order is on its way! It will arrive on the scheduled delivery date.',
+          message:
+            'Your order is on its way! It will arrive on the scheduled delivery date.',
         },
         delivered: {
           label: 'Delivered',
           class: 'delivered',
-          message: 'Your order has been delivered. Thank you for your business!',
+          message:
+            'Your order has been delivered. Thank you for your business!',
         },
         rejected: {
           label: 'Rejected',
           class: 'rejected',
-          message: 'Unfortunately, your order has been rejected. Please contact our team for more details.',
+          message:
+            'Unfortunately, your order has been rejected. Please contact our team for more details.',
         },
       };
 
@@ -204,7 +217,9 @@ export class OrderService {
           previousStatus: '-',
           newStatus: config.label,
           statusClass: config.class,
-          deliveryDate: new Date(updatedOrder.deliveryDate).toLocaleDateString(),
+          deliveryDate: new Date(
+            updatedOrder.deliveryDate
+          ).toLocaleDateString(),
           statusMessage: config.message,
         });
 
@@ -227,7 +242,9 @@ export class OrderService {
           previousStatus: '-',
           newStatus: config.label,
           statusClass: config.class,
-          deliveryDate: new Date(updatedOrder.deliveryDate).toLocaleDateString(),
+          deliveryDate: new Date(
+            updatedOrder.deliveryDate
+          ).toLocaleDateString(),
         });
 
         await this.emailService.sendMail({
@@ -253,7 +270,11 @@ export class OrderService {
     });
   }
 
-  async create(projectId: string, deliveryDate: Date, pdfs: string[]): Promise<Order> {
+  async create(
+    projectId: string,
+    deliveryDate: Date,
+    pdfs: string[]
+  ): Promise<Order> {
     const newOrder = await prisma.order.create({
       data: {
         projectId,
@@ -271,7 +292,7 @@ export class OrderService {
   async createEditRequest(
     pdfNumber: string,
     pdfId: string,
-    description: string,
+    description: string
   ) {
     const newEditRequest = await prisma.editRequest.create({
       data: {
@@ -287,16 +308,16 @@ export class OrderService {
   async deleteEditRequest(editRequestId: string) {
     await prisma.editRequest.delete({
       where: { id: editRequestId },
-      include: { files: true }
+      include: { files: true },
     });
   }
 
   async addFilesToEditRequest(
     editRequestId: string,
-    file: Express.Multer.File,
+    file: Express.Multer.File
   ) {
     const { data, error } = await supabase.storage
-      .from("edit-request-files")
+      .from('edit-request-files')
       .upload(file.originalname, file.buffer, {
         contentType: file.mimetype,
         cacheControl: '3600',
@@ -305,7 +326,7 @@ export class OrderService {
     if (error) {
       throw new Error(`Failed to upload file: ${error.message}`);
     }
-    
+
     await prisma.editRequestFiles.create({
       data: {
         editRequestId,
@@ -315,9 +336,7 @@ export class OrderService {
     });
   }
 
-  async getEditRequestFile(
-    id: string
-  ) {
+  async getEditRequestFile(id: string) {
     const editRequestFile = await prisma.editRequestFiles.findUnique({
       where: { id },
     });
@@ -325,16 +344,16 @@ export class OrderService {
     if (!editRequestFile) {
       throw new Error('Edit request file not found');
     }
-    
+
     const fileName = editRequestFile.fileName;
     const { data } = await supabase.storage
-        .from('edit-request-files')
-        .createSignedUrl(fileName, 3600);
+      .from('edit-request-files')
+      .createSignedUrl(fileName, 3600);
 
     if (!data || !data.signedUrl) {
       throw new Error('Failed to generate signed URL');
     }
 
-    return { ...editRequestFile, url: data.signedUrl }
+    return { ...editRequestFile, url: data.signedUrl };
   }
 }

@@ -44,6 +44,7 @@ export class OrderController {
           pdfs: order.pdfs,
           noteMessages: order.noteMessages,
           project: order.project,
+          invoiceId: order.invoice?.id,
         }))
       );
     } catch (err) {
@@ -97,7 +98,7 @@ export class OrderController {
       const newOrder = await orderService.create(
         projectId,
         deliveryDate,
-        pdfIds,
+        pdfIds
       );
       res.status(201).json(newOrder);
     } catch (err) {
@@ -118,15 +119,12 @@ export class OrderController {
       );
       editRequestId = editRequestOrder.id;
 
-      for(const file of files as Express.Multer.File[]) {
-        await orderService.addFilesToEditRequest(
-          editRequestId!,
-          file,
-        );
+      for (const file of files as Express.Multer.File[]) {
+        await orderService.addFilesToEditRequest(editRequestId!, file);
       }
       res.status(201).json(editRequestOrder);
     } catch (err) {
-      if(editRequestId) {
+      if (editRequestId) {
         await orderService.deleteEditRequest(editRequestId!);
       }
       res.status(400).json({ error: (err as Error).message });
