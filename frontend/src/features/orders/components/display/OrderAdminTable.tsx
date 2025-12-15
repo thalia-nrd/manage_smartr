@@ -18,8 +18,9 @@ import {
   SelectTrigger,
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
-import { PdfListCard } from './PdfListCard';
+import { PdfListCard } from '@/components/common/PdfListCard';
 import { useState } from 'react';
+import { InvoicePdfButton } from '@/features/invoices/components/InvoicePdfButton';
 
 const columnHelper = createColumnHelper<Partial<OrderListType>>();
 
@@ -97,6 +98,7 @@ const OrderAdminTable = () => {
         cell: ({ getValue, row }) => {
           const invoiceId = getValue();
           const orderId = row.original.id;
+          const projectId = row.original.projectId;
           const isGenerating =
             orderId && generatingInvoiceOrderIds.has(orderId);
 
@@ -111,7 +113,18 @@ const OrderAdminTable = () => {
             );
           }
 
-          return invoiceId ? invoiceId : '-';
+          return invoiceId ? (
+            <InvoicePdfButton
+              invoiceId={invoiceId}
+              projectId={projectId}
+              orderId={orderId}
+              display={invoiceId}
+              variant="link"
+              className="hover:cursor-pointer p-0"
+            />
+          ) : (
+            '-'
+          );
         },
       }),
       columnHelper.accessor('orderDate', {
