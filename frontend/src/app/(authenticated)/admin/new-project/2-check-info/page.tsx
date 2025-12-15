@@ -6,6 +6,7 @@ import ClientAdminInfoCard from '@/features/clients/components/ClientAdminInform
 import { Button } from '@/components/ui/button';
 import { useProjectMutations } from '@/hook/useProjects';
 import { useStore } from '@/store';
+import { Spinner } from '@/components/ui/spinner';
 
 const CheckInfoPage = () => {
   const router = useRouter();
@@ -46,11 +47,21 @@ const CheckInfoPage = () => {
         <ClientAdminInfoCard />
         <ProjectAdminInfoCard />
         <div className="flex gap-4 pt-4">
-          <Button onClick={onBack} variant={'ghost'} size={'lg'}>
+          <Button
+            onClick={onBack}
+            variant={'ghost'}
+            size={'lg'}
+            disabled={update.isPending}
+          >
             Go Back
           </Button>
-          <Button onClick={onNext} size={'lg'} className="flex-1 w-full">
-            Next
+          <Button
+            onClick={onNext}
+            size={'lg'}
+            className="flex-1 w-full"
+            disabled={update.isPending}
+          >
+            {update.isPending ? <Spinner /> : 'Next'}
           </Button>
         </div>
       </div>

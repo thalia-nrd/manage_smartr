@@ -14,11 +14,14 @@ import { Plus } from 'lucide-react';
 import { ProjectType } from '../types/project';
 import { useEffect } from 'react';
 import { Spinner } from '@/components/ui/spinner';
+import { useCurrentRole } from '@/hook/useCurrentRole';
 
 const ProjectSelect = () => {
   const { projects, isLoading } = useProjects();
   const { selectedProject, selectProject } = useStore((state) => state.project);
   const selectClient = useStore((state) => state.client.selectClient);
+
+  const { isAdmin } = useCurrentRole();
 
   useEffect(() => {
     if (projects.length > 0 && !selectedProject) {
@@ -103,14 +106,16 @@ const ProjectSelect = () => {
                 </div>
               </SelectItem>
             ))}
-          <Button
-            variant={'ghost'}
-            href={'/admin/new-project/1-project-info'}
-            className="w-full hover:scale-100 active:scale-100 justify-start"
-          >
-            <Plus />
-            Add new Project
-          </Button>
+          {isAdmin && (
+            <Button
+              variant={'ghost'}
+              href={'/admin/new-project/1-project-info'}
+              className="w-full hover:scale-100 active:scale-100 justify-start"
+            >
+              <Plus />
+              Add new Project
+            </Button>
+          )}
         </SelectContent>
       </Select>
     </div>

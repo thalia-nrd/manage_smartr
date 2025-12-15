@@ -7,6 +7,7 @@ import { useMemo } from 'react';
 import { useOrders } from '../../hooks/useOrder';
 import { OrderType } from '../../types/orderType';
 import { OrderStatus } from './OrderStatus';
+import { PdfListCard } from '@/components/common/PdfListCard';
 
 const columnHelper = createColumnHelper<Partial<OrderType>>();
 
@@ -34,10 +35,15 @@ const OrderClientTable = () => {
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="PDF List" />
         ),
-        cell: ({ getValue }) =>
-          getValue()
-            ?.map((pdf) => pdf.name)
-            .join(', '),
+        cell: ({ row }) =>
+          row.original.pdfs &&
+          row.original.projectId &&
+          row.original.pdfs.length > 0 && (
+            <PdfListCard
+              projectId={row.original.projectId}
+              files={row.original.pdfs}
+            />
+          ),
       }),
       columnHelper.accessor('deliveryDate', {
         enableSorting: true,
