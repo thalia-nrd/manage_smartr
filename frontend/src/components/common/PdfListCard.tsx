@@ -99,11 +99,7 @@ export const PdfListCard = ({ files, projectId }: PdfListCardProps) => {
                       file={fileUrl}
                       buttons={createCustomButtons(fileUrl, file.name)}
                     >
-                      <Button
-                        variant="link"
-                        size="sm"
-                        className="h-auto p-0 text-blue-600 hover:underline"
-                      >
+                      <Button variant="link" size="md" className="h-full p-0">
                         Preview
                       </Button>
                     </PdfViewerDialog>
