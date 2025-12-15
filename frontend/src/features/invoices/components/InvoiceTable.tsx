@@ -43,12 +43,12 @@ const InvoiceTable = () => {
           <DataTableColumnHeader column={column} title="PDF List" />
         ),
         cell: ({ row }) =>
-          row.original.pdfs &&
-          row.original.projectId &&
-          row.original.pdfs.length > 0 && (
+          row.original.order?.pdfs &&
+          row.original.order?.projectId &&
+          row.original.order?.pdfs.length > 0 && (
             <PdfListCard
-              projectId={row.original.projectId}
-              files={row.original.pdfs}
+              projectId={row.original.order?.projectId}
+              files={row.original.order?.pdfs}
             />
           ),
       }),
