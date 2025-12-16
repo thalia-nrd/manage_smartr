@@ -69,16 +69,30 @@ export class PdfController {
   }
 
   async getAllAsPagination(req: Request, res: Response) {
-      try {
-        const { projectId } = req.params;
-        const page = parseInt(req.query.page as string) || 1;
-        const limit = parseInt(req.query.limit as string) || null;
-  
-        var pagination = await pdfService.paginationByProject(projectId, { page, limit });
-  
-        res.status(201).json(pagination);
-      } catch (err) {
-        res.status(400).json({ error: (err as Error).message });
-      }
+    try {
+      const { projectId } = req.params;
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || null;
+
+      var pagination = await pdfService.paginationByProject(projectId, { page, limit });
+
+      res.status(201).json(pagination);
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
     }
+  }
+
+  async getAllHistoryAsPagination(req: Request, res: Response) {
+    try {
+      const { projectId } = req.params;
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || null;
+
+      var pagination = await pdfService.paginationHistoryByProject(projectId, { page, limit });
+
+      res.status(201).json(pagination);
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
+    }
+  }
 }
