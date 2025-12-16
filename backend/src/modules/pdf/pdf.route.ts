@@ -25,6 +25,13 @@ router.get(
 );
 
 router.get(
+  '/management/:projectId/history',
+  authenticate,
+  authorize(UserRoleType.admin),
+  controller.getAllHistoryAsPagination.bind(controller)
+);
+
+router.get(
   '/:projectId/',
   authenticate,
   authorize(UserRoleType.admin, UserRoleType.client),

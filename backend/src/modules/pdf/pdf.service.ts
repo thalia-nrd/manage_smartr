@@ -277,11 +277,49 @@ export class PdfService {
       ...editRequests[editRequests.length - 1]?.nextPdfDocument ? [editRequests[editRequests.length - 1]?.nextPdfDocument] : []
     ];
 
+    // Get Latest Edit Request
+    const editRequest = editRequests ? editRequests[editRequests.length - 1] : null;
+
     data.push({
       updateAt: editRequests[editRequests.length - 1]?.createdAt ?? pdf.createdAt,
       pdfNumber: pdf.pdfNumber,
       pdfs: allPdfs,
+      editRequest,
       status: status
     });
+  }
+
+  async paginationHistoryByProject(
+      projectId: string,
+      pagination: PaginationParams
+    ) {
+    return await paginate(
+      async (args) => {
+        return await prisma.editRequest.findMany({
+          ...args,
+          include: {
+            previousPdfDocument: true,
+            nextPdfDocument: true,
+            files: true,
+          },
+          where: { 
+            previousPdfDocument: { projectId },
+          },
+        });
+      },
+      async () => {
+        const pdfs = await prisma.editRequest.findMany({
+          include: {
+            previousPdfDocument: true,
+            nextPdfDocument: true,
+          },
+          where: { 
+            previousPdfDocument: { projectId },
+          },
+        });
+        return pdfs.length;
+      },
+      pagination
+    );
   }
 }
