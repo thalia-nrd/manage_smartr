@@ -25,6 +25,7 @@ interface PdfEditRequestConfirmDialogProps {
   attachedFiles: AttachedFile[];
   onConfirm: () => void;
   onCancel: () => void;
+  isSubmitting?: boolean;
 }
 
 const formatFileSize = (bytes: number): string => {
@@ -41,6 +42,7 @@ const PdfEditRequestConfirmDialog: React.FC<PdfEditRequestConfirmDialogProps> = 
   attachedFiles,
   onConfirm,
   onCancel,
+  isSubmitting = false,
 }) => {
   const handlePreview = (file: File) => {
     const url = URL.createObjectURL(file);
@@ -113,6 +115,7 @@ const PdfEditRequestConfirmDialog: React.FC<PdfEditRequestConfirmDialogProps> = 
             variant="ghost"
             className="font-medium"
             onClick={onCancel}
+            disabled={isSubmitting}
           >
             Cancel
           </Button>
@@ -120,8 +123,9 @@ const PdfEditRequestConfirmDialog: React.FC<PdfEditRequestConfirmDialogProps> = 
             variant="default"
             className="flex-1 bg-black hover:bg-gray-800"
             onClick={onConfirm}
+            disabled={isSubmitting}
           >
-            Confirm your Request
+            {isSubmitting ? 'Submitting...' : 'Confirm your Request'}
           </Button>
         </div>
       </DialogContent>

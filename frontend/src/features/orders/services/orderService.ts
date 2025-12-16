@@ -159,3 +159,26 @@ export const fetchDeliveryOrders = async () => {
     })
   );
 };
+
+export async function createEditRequest(data: {
+  pdfId: string;
+  pdfNumber: string;
+  description: string;
+  files?: File[];
+}): Promise<void> {
+  const formData = new FormData();
+  formData.append('pdfId', data.pdfId);
+  formData.append('pdfNumber', data.pdfNumber);
+  formData.append('description', data.description);
+
+  if (data.files) {
+    for (const file of data.files) {
+      formData.append('files', file);
+    }
+  }
+
+  await fetchApi<void>(`${BASE_URL}/edit-request`, {
+    method: 'POST',
+    body: formData,
+  });
+}

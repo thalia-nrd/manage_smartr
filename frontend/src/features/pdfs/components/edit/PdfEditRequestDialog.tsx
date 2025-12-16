@@ -14,6 +14,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { PdfIcon } from '@/components/common/PdfIcon';
 import { EditIcon, Trash2, CircleCheck, Send } from 'lucide-react';
 import PdfEditRequestConfirmDialog from './PdfEditRequestConfirmDialog';
+import { createEditRequest } from '@/features/orders/services/orderService';
+import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface AttachedFile {
   file: File;
@@ -44,7 +47,9 @@ const PdfEditRequestDialog: React.FC<PdfEditRequestDialogProps> = ({
   const [attachedFiles, setAttachedFiles] = useState<AttachedFile[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const queryClient = useQueryClient();
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -99,13 +104,31 @@ const PdfEditRequestDialog: React.FC<PdfEditRequestDialogProps> = ({
     setIsConfirmOpen(true);
   };
 
-  const handleConfirm = () => {
-    // TODO: API call to submit edit request
-    console.log('Submitting edit request:', { pdfId, requestText, attachedFiles });
-    setIsConfirmOpen(false);
-    setIsOpen(false);
-    onClose?.();
-    handleReset();
+  const handleConfirm = async () => {
+    if (!pdfId || !pdfName) {
+      toast.error('PDF information is missing');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await createEditRequest({
+        pdfId,
+        pdfNumber: pdfName,
+        description: requestText,
+        files: attachedFiles.map((f) => f.file),
+      });
+      await queryClient.invalidateQueries({ queryKey: ['pdfs'] });
+      toast.success('Edit request submitted successfully');
+      setIsConfirmOpen(false);
+      setIsOpen(false);
+      onClose?.();
+      handleReset();
+    } catch (error) {
+      console.error('Failed to submit edit request:', error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCancelConfirm = () => {
@@ -231,6 +254,7 @@ const PdfEditRequestDialog: React.FC<PdfEditRequestDialogProps> = ({
         attachedFiles={attachedFiles}
         onConfirm={handleConfirm}
         onCancel={handleCancelConfirm}
+        isSubmitting={isSubmitting}
       />
     </>
   );
