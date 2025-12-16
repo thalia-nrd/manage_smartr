@@ -32,6 +32,14 @@ router.get(
 );
 
 router.post(
+  '/edit-request/:projectId/:editRequestId',
+  authenticate,
+  authorize(UserRoleType.admin),
+  upload.single('file'),
+  orderController.approveEditRequest.bind(orderController)
+);
+
+router.post(
   '/:projectId',
   authenticate,
   authorize(UserRoleType.client),

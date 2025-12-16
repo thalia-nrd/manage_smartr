@@ -1,4 +1,5 @@
 import {
+  EditRequestStatusType,
   NoteMessage,
   Order,
   OrderStatusType,
@@ -355,5 +356,18 @@ export class OrderService {
     }
 
     return { ...editRequestFile, url: data.signedUrl };
+  }
+
+  async approveEditRequest(
+    editRequestId: string,
+    pdfId: string,
+  ) {
+    return await prisma.editRequest.update({
+      data: {
+        status: EditRequestStatusType.approved,
+        nextPdfDocumentId: pdfId,
+      },
+      where: { id: editRequestId },
+    });
   }
 }

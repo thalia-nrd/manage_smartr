@@ -2,8 +2,13 @@ import { Request, Response } from 'express';
 import { OrderService } from './order.service';
 import { Order, OrderStatusType, UserRoleType } from '@prisma/client';
 import { PaginationResult } from '../../core/pagination/pagination';
+import { PdfService } from '../pdf/pdf.service';
+import { ProjectService } from '../project/project.service';
+import { PdfFile } from '../pdf/pdf.type';
 
 const orderService = new OrderService();
+const pdfService = new PdfService();
+const projectService = new ProjectService();
 
 export class OrderController {
   async getAll(req: Request, res: Response) {
@@ -141,6 +146,39 @@ export class OrderController {
 
       res.status(200).send({ data });
     } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
+    }
+  }
+
+  async approveEditRequest(req: Request, res: Response) {
+    const file = req.file;
+    const { projectId, editRequestId } = req.params;
+
+    try {
+      if (!file) return res.status(400).json({ message: 'No file uploaded' });
+      const pdfFile: PdfFile = {
+        originalName: file.originalname,
+        buffer: file.buffer,
+        mimetype: file.mimetype,
+      };
+
+      const pdfResult = await pdfService.uploadPdf(pdfFile);
+      await projectService.registerPdf(
+        projectId,
+        pdfResult.id,
+        pdfResult.fileName
+      );
+
+      const editRequestOrder = await orderService.approveEditRequest(
+        editRequestId,
+        pdfResult.id
+      );
+
+      res.status(201).json(editRequestOrder);
+    } catch (err) {
+      await pdfService.deletePdfByStorage(
+        (req.file as Express.Multer.File).originalname
+      );
       res.status(400).json({ error: (err as Error).message });
     }
   }
