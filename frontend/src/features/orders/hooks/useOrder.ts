@@ -5,6 +5,7 @@ import {
   fetchManufacturingOrders,
   fetchDeliveryOrders,
   updateOrderStatus,
+  createOrder,
 } from '../services/orderService';
 import { OrderType, OrderStatusValue } from '../types/orderType';
 import { ServerResponse, PaginationParams } from '@/types/backend';
@@ -194,9 +195,17 @@ export function useOrderMutations() {
     },
   });
 
+  const create = useMutation({
+    mutationFn: createOrder,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+    },
+  });
+
   return {
     updateStatus,
     generatingInvoiceOrderIds,
+    create,
   };
 }
 
@@ -246,7 +255,9 @@ export function useManufacturingOrderMutations() {
     onMutate: async ({ id, data }) => {
       await queryClient.cancelQueries({ queryKey: ['manufacturing-orders'] });
 
-      const previousData = queryClient.getQueryData<Omit<OrderType, 'project'>[]>(['manufacturing-orders']);
+      const previousData = queryClient.getQueryData<
+        Omit<OrderType, 'project'>[]
+      >(['manufacturing-orders']);
 
       queryClient.setQueryData<Omit<OrderType, 'project'>[]>(
         ['manufacturing-orders'],
@@ -267,7 +278,10 @@ export function useManufacturingOrderMutations() {
 
     onError: (err, variables, context) => {
       if (context?.previousData) {
-        queryClient.setQueryData(['manufacturing-orders'], context.previousData);
+        queryClient.setQueryData(
+          ['manufacturing-orders'],
+          context.previousData
+        );
       }
       toast.error('Failed to update order status');
       console.error('Status update failed:', err);
@@ -323,17 +337,16 @@ export function useDeliveryOrderMutations() {
     onMutate: async ({ id, data }) => {
       await queryClient.cancelQueries({ queryKey: ['delivery-orders'] });
 
-      const previousData = queryClient.getQueryData<OrderType[]>(['delivery-orders']);
+      const previousData = queryClient.getQueryData<OrderType[]>([
+        'delivery-orders',
+      ]);
 
-      queryClient.setQueryData<OrderType[]>(
-        ['delivery-orders'],
-        (old) => {
-          if (!old) return old;
-          return old.map((order) =>
-            order.id === id ? { ...order, status: data.status } : order
-          );
-        }
-      );
+      queryClient.setQueryData<OrderType[]>(['delivery-orders'], (old) => {
+        if (!old) return old;
+        return old.map((order) =>
+          order.id === id ? { ...order, status: data.status } : order
+        );
+      });
 
       return { previousData };
     },
