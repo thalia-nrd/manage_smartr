@@ -7,9 +7,9 @@ const invoiceService = new InvoiceService();
 export class InvoiceController {
   async get(req: Request, res: Response) {
     try {
-      const { projectId, invoiceId } = req.params;
+      const { invoiceId } = req.params;
 
-      const invoice = await invoiceService.getInvoice(projectId, invoiceId);
+      const invoice = await invoiceService.getInvoice(invoiceId);
 
       res.status(200).json(invoice);
     } catch (err) {
@@ -19,11 +19,10 @@ export class InvoiceController {
 
   async getAll(req: Request, res: Response) {
     try {
-      const { projectId } = req.params;
       const page = parseInt(req.query.page as string) || 1;
       const limit = parseInt(req.query.limit as string) || null;
 
-      const pagination = await invoiceService.pagination(projectId, {
+      const pagination = await invoiceService.pagination(req.user!.id, {
         page,
         limit,
       });

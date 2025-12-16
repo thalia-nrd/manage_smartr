@@ -7,15 +7,12 @@ import {
 } from '../services/invoiceService';
 import { InvoiceType } from '../types/invoiceType';
 import { ServerResponse, PaginationParams } from '@/types/backend';
-import { useStore } from '@/store';
 
 export function useInvoice(initialPage = 1, initialLimit = 10) {
   const [pagination, setPagination] = useState<PaginationParams>({
     page: initialPage,
     limit: initialLimit,
   });
-
-  const { selectedProject } = useStore((state) => state.project);
 
   const {
     data: invoices,
@@ -24,7 +21,7 @@ export function useInvoice(initialPage = 1, initialLimit = 10) {
     refetch,
   } = useQuery<ServerResponse<InvoiceType>>({
     queryKey: ['invoices', pagination.page, pagination.limit],
-    queryFn: () => fetchAllInvoices(selectedProject!.id, pagination),
+    queryFn: () => fetchAllInvoices(pagination),
     staleTime: 1000 * 60 * 1, // 1 minute cache
     refetchOnMount: true, // refetch if stale
     refetchOnWindowFocus: false, // don't refetch on focus
@@ -52,7 +49,7 @@ export function useInvoice(initialPage = 1, initialLimit = 10) {
 export function useInvoicePdf(projectId: string, invoiceId: string) {
   return useQuery({
     queryKey: ['invoicePdf', projectId, invoiceId],
-    queryFn: () => fetchInvoicePdf(projectId, invoiceId),
+    queryFn: () => fetchInvoicePdf(invoiceId),
     enabled: false, // manual fetch only
     staleTime: 1000 * 60 * 5, // 5 minutes cache
   });

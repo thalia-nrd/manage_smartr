@@ -10,14 +10,14 @@ import puppeteer from 'puppeteer';
 
 export class InvoiceService {
   async pagination(
-    projectId: string,
+    userId: string,
     pagination: PaginationParams
   ): Promise<PaginationResult<Invoice>> {
     return paginate(
       (args) =>
         prisma.invoice.findMany({
           ...args,
-          where: { order: { projectId: projectId } },
+          where: { order: { project: { userId: userId } } },
           include: { order: {
             include: { 
               pdfs: true 
@@ -29,13 +29,10 @@ export class InvoiceService {
     );
   }
 
-  async getInvoice(projectId: string, invoiceId: string) {
+  async getInvoice(invoiceId: string) {
     const invoice = await prisma.invoice.findFirst({
       where: {
         id: invoiceId,
-        order: {
-          projectId: projectId,
-        },
       },
       include: { order: true },
     });
