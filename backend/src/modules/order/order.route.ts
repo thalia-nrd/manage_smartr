@@ -32,7 +32,7 @@ router.get(
 );
 
 router.post(
-  '/edit-request/:projectId/:editRequestId',
+  '/edit-request/:projectId/:editRequestId/approve',
   authenticate,
   authorize(UserRoleType.admin),
   upload.single('file'),
