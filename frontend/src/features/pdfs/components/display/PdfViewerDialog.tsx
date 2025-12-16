@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { EditIcon } from 'lucide-react';
+import { useStore } from '@/store';
+import { toast } from 'sonner';
 
 // lazy load
 const PdfViewer = dynamic(() => import('./PdfViewer'), {
@@ -22,6 +24,7 @@ const PdfViewer = dynamic(() => import('./PdfViewer'), {
 interface PdfViewerDialogProps {
   file?: File | string;
   name?: string;
+  pdfId?: string;
   buttons?: React.ReactNode;
   children?: React.ReactNode;
 }
@@ -29,9 +32,12 @@ interface PdfViewerDialogProps {
 const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
   file,
   name,
+  pdfId,
   buttons,
   children,
 }) => {
+  const { addToCart, isInCart } = useStore((state) => state.cart);
+
   const pdfFile = file || '/dummy.pdf';
   // todo: replace the dummy URL with real PDF from backend
 
@@ -40,6 +46,19 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
     (file instanceof File
       ? file.name
       : pdfFile.toString().split('/').pop() || 'PDF Viewer');
+
+  const handleAddToCart = () => {
+    if (!pdfId) {
+      toast.error('PDF ID is missing');
+      return;
+    }
+    if (isInCart(pdfId)) {
+      toast.info('This PDF is already in your cart');
+      return;
+    }
+    addToCart(pdfId);
+    toast.success('Added to Next Delivery');
+  };
 
   return (
     <Dialog>
@@ -73,9 +92,16 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
               Edit Request
             </Button>
 
-            <Button variant="default" className="flex-1" size="xl">
-              + Add to Next Delivery
-            </Button>
+            <DialogClose asChild>
+              <Button
+                variant="default"
+                className="flex-1"
+                size="xl"
+                onClick={handleAddToCart}
+              >
+                + Add to Next Delivery
+              </Button>
+            </DialogClose>
           </div>
         )}
       </DialogContent>

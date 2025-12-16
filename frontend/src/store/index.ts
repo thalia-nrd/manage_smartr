@@ -4,11 +4,13 @@ import { createProjectSlice, ProjectState } from './domain/useProjectStore';
 import { createPdfSlice, PdfState } from './domain/usePdfStore';
 import { createClientSlice, ClientState } from './domain/useClientStore';
 import { createErrorSlice, ErrorUiState } from './domain/useErrorStore';
+import { createCartSlice, CartState } from './domain/useCartStore';
 
 export interface Store {
   project: ProjectState;
   pdf: PdfState;
   client: ClientState;
+  cart: CartState;
 }
 
 export const useStore = create<Store>()(
@@ -18,6 +20,7 @@ export const useStore = create<Store>()(
       pdf: createPdfSlice(...args),
       client: createClientSlice(...args),
       error: createErrorSlice(...args),
+      cart: createCartSlice(...args),
     }),
     {
       name: 'manage-smartr-storage',

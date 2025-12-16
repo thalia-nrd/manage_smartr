@@ -19,7 +19,6 @@ import { useStore } from '@/store';
 import { toast } from 'sonner';
 
 const ReadyToOrderTab = ({ pdfs }: { pdfs: DisplayPdfType[] }) => {
-  const [addedPdfIds, setAddedPdfIds] = useState<string[]>([]);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [dialogStep, setDialogStep] = useState<
     'calendar' | 'confirm' | 'success'
@@ -29,18 +28,21 @@ const ReadyToOrderTab = ({ pdfs }: { pdfs: DisplayPdfType[] }) => {
 
   const { create } = useOrderMutations();
   const selectedProject = useStore((state) => state.project.selectedProject);
+  const { cartPdfIds, addToCart, removeFromCart, clearCart } = useStore(
+    (state) => state.cart
+  );
 
   const pdfsMap = new Map(pdfs.map((pdf) => [pdf.id, pdf]));
-  const pdfList = pdfs.filter((pdf) => !addedPdfIds.includes(pdf.id));
+  const pdfList = pdfs.filter((pdf) => !cartPdfIds.includes(pdf.id));
 
   const handleDrop = (id: string) => {
-    if (!addedPdfIds.includes(id)) {
-      setAddedPdfIds((prev) => [...prev, id]);
+    if (!cartPdfIds.includes(id)) {
+      addToCart(id);
     }
   };
 
   const handleRemove = (id: string) => {
-    setAddedPdfIds((prev) => prev.filter((pdfId) => pdfId !== id));
+    removeFromCart(id);
   };
 
   const handleDateConfirm = () => {
@@ -58,7 +60,7 @@ const ReadyToOrderTab = ({ pdfs }: { pdfs: DisplayPdfType[] }) => {
     try {
       await create.mutateAsync({
         projectId: selectedProject.id,
-        pdfIds: addedPdfIds,
+        pdfIds: cartPdfIds,
         deliveryDate: selectedDate,
       });
 
@@ -77,7 +79,7 @@ const ReadyToOrderTab = ({ pdfs }: { pdfs: DisplayPdfType[] }) => {
       setDialogStep('calendar');
       setSelectedDate(undefined);
       if (dialogStep === 'success') {
-        setAddedPdfIds([]);
+        clearCart();
       }
     }, 200);
   };
@@ -95,14 +97,14 @@ const ReadyToOrderTab = ({ pdfs }: { pdfs: DisplayPdfType[] }) => {
       <div className="flex flex-col gap-4 bg-transparent">
         <PdfGrid pdfs={pdfList} />
         <PdfCart
-          addedPdfIds={addedPdfIds}
+          addedPdfIds={cartPdfIds}
           pdfsMap={pdfsMap}
           onRemove={handleRemove}
           onDrop={handleDrop}
         />
       </div>
       <div className="flex justify-end">
-        {addedPdfIds.length > 0 && (
+        {cartPdfIds.length > 0 && (
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button size={'md'} className="bg-black">
@@ -158,7 +160,7 @@ const ReadyToOrderTab = ({ pdfs }: { pdfs: DisplayPdfType[] }) => {
                       </h3>
                       <div className="grid grid-cols-3 gap-3">
                         <PdfGrid
-                          pdfs={addedPdfIds
+                          pdfs={cartPdfIds
                             .map((id) => pdfsMap.get(id))
                             .filter((pdf): pdf is DisplayPdfType => !!pdf)}
                         />

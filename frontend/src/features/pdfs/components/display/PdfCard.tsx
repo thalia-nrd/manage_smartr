@@ -68,15 +68,15 @@ export const PdfCard = ({
 
   useEffect(() => {
     const url = pdfUrls?.[pdf.id];
-    if (url && dialogTriggerRef.current) {
+    if (isOpen && url && dialogTriggerRef.current) {
       dialogTriggerRef.current.click();
       setIsOpen(false);
     }
-  }, [pdfUrls, pdf.id]);
+  }, [pdfUrls, pdf.id, isOpen]);
 
   return (
     <>
-      <PdfViewerDialog name={pdf.name} file={pdfUrls?.[pdf.id] ?? ''}>
+      <PdfViewerDialog name={pdf.name} file={pdfUrls?.[pdf.id] ?? ''} pdfId={pdf.id}>
         <button
           ref={dialogTriggerRef}
           className="hidden"
