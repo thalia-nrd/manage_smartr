@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { EditIcon } from 'lucide-react';
 import { useStore } from '@/store';
 import { toast } from 'sonner';
+import PdfEditRequestDialog from '../edit/PdfEditRequestDialog';
 
 // lazy load
 const PdfViewer = dynamic(() => import('./PdfViewer'), {
@@ -87,10 +88,12 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
               </Button>
             </DialogClose>
 
-            <Button variant="outline" size="xl" className="flex-1">
-              <EditIcon className="mr-2 h-4 w-4" />
-              Edit Request
-            </Button>
+            <PdfEditRequestDialog pdfId={pdfId} pdfName={displayName}>
+              <Button variant="outline" size="xl" className="flex-1">
+                <EditIcon className="mr-2 h-4 w-4" />
+                Edit Request
+              </Button>
+            </PdfEditRequestDialog>
 
             <DialogClose asChild>
               <Button
