@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
 import {
   Dialog,
@@ -37,6 +37,7 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
   buttons,
   children,
 }) => {
+  const [isOpen, setIsOpen] = useState(false);
   const { addToCart, isInCart } = useStore((state) => state.cart);
 
   const pdfFile = file || '/dummy.pdf';
@@ -62,7 +63,7 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
   };
 
   return (
-    <Dialog>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         {children || <Button variant="outline">Open PDF Viewer</Button>}
       </DialogTrigger>
@@ -88,7 +89,7 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
               </Button>
             </DialogClose>
 
-            <PdfEditRequestDialog pdfId={pdfId} pdfName={displayName}>
+            <PdfEditRequestDialog pdfId={pdfId} pdfName={displayName} onClose={() => setIsOpen(false)}>
               <Button variant="outline" size="xl" className="flex-1">
                 <EditIcon className="mr-2 h-4 w-4" />
                 Edit Request
