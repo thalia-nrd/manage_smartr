@@ -1,10 +1,13 @@
 'use client';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { PdfIcon } from '@/components/common/PdfIcon';
 import { DisplayPdfType } from '../../types/pdf';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import PdfViewerDialog from '../display/PdfViewerDialog';
+import { usePdfUrls } from '../../hoooks/usePdfUrl';
+import { useStore } from '@/store';
+import { Spinner } from '@/components/ui/spinner';
 
 type Variant = 'default' | 'cart';
 
@@ -26,7 +29,17 @@ export const PdfCard = ({
   const [isDragging, setIsDragging] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const isCart = variant === 'cart';
+  const [isOpen, setIsOpen] = useState(false);
+  const dialogTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const { selectedProject } = useStore((state) => state.project);
+  const projectId = selectedProject?.id || '';
 
+  const pdfIds = [pdf.id];
+  const {
+    data: pdfUrls,
+    isLoading,
+    isError,
+  } = usePdfUrls(projectId, pdfIds, isOpen);
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>) => {
     if (isCart) {
       e.preventDefault();
@@ -43,15 +56,41 @@ export const PdfCard = ({
     setIsDragging(false);
   };
 
+  const handleOpenPreview = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    onClick?.();
+    if (!projectId) {
+      console.error('No project selected');
+      return;
+    }
+    setIsOpen(true);
+  };
+
+  useEffect(() => {
+    const url = pdfUrls?.[pdf.id];
+    if (url && dialogTriggerRef.current) {
+      dialogTriggerRef.current.click();
+      setIsOpen(false);
+    }
+  }, [pdfUrls, pdf.id]);
+
   return (
-    // TODO:add file url
-    <PdfViewerDialog name={pdf.name} file={''}>
+    <>
+      <PdfViewerDialog name={pdf.name} file={pdfUrls?.[pdf.id] ?? ''}>
+        <button
+          ref={dialogTriggerRef}
+          className="hidden"
+          aria-hidden
+          type="button"
+        />
+      </PdfViewerDialog>
+
       <div
         ref={cardRef}
         draggable={!isCart}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
-        onClick={onClick}
+        onClick={handleOpenPreview}
         className={`
         relative flex flex-col gap-2 p-4 rounded-xl w-40 h-36 transition-all duration-200 hover:shadow-lg
         ${
@@ -93,7 +132,17 @@ export const PdfCard = ({
             <X className="h-3 w-3" />
           </Button>
         )}
+
+        {isLoading && (
+          <div className="absolute top-2 left-2">
+            <Spinner className="w-4 h-4" />
+          </div>
+        )}
+
+        {isError && (
+          <div className="absolute top-2 left-2 text-xs text-red-500">Err</div>
+        )}
       </div>
-    </PdfViewerDialog>
+    </>
   );
 };

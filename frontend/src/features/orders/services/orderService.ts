@@ -76,6 +76,40 @@ export async function updateOrderStatus(
   } as OrderType;
 }
 
+export async function createOrder(data: {
+  projectId: string;
+  deliveryDate?: Date | null;
+  pdfIds?: string[];
+}): Promise<OrderType> {
+  const order = await fetchApi<
+    Order & {
+      invoice?: { id: string } | null;
+      project: ProjectType;
+      pdfs: PdfDocumentType[];
+      noteMessages: NoteMessageType[];
+    }
+  >(`${BASE_URL}/${data.projectId}`, {
+    method: 'POST',
+    body: JSON.stringify({
+      deliveryDate: data.deliveryDate,
+      pdfIds: data.pdfIds ?? [],
+    }),
+  });
+
+  return {
+    ...order,
+    orderDate: order.orderDate ? new Date(order.orderDate) : new Date(),
+    deliveryDate: order.deliveryDate
+      ? new Date(order.deliveryDate)
+      : new Date(),
+    createdAt: order.createdAt ? new Date(order.createdAt) : new Date(),
+    project: order.project as ProjectType,
+    pdfs: order.pdfs as PdfDocumentType[],
+    noteMessages: order.noteMessages as NoteMessageType[],
+    invoiceId: order.invoice?.id || '',
+  } as OrderType;
+}
+
 export const fetchManufacturingOrders = async () => {
   const orders = await fetchApi<
     Array<
