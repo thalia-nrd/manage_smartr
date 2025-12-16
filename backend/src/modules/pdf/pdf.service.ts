@@ -300,6 +300,7 @@ export class PdfService {
           include: {
             previousPdfDocument: true,
             nextPdfDocument: true,
+            files: true,
           },
           where: { 
             previousPdfDocument: { projectId },
