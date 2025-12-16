@@ -16,6 +16,14 @@ router.post(
   upload.single('file'),
   controller.upload.bind(controller)
 );
+
+router.get(
+  '/management/:projectId/',
+  authenticate,
+  authorize(UserRoleType.admin),
+  controller.getAllAsPagination.bind(controller)
+);
+
 router.get(
   '/:projectId/',
   authenticate,

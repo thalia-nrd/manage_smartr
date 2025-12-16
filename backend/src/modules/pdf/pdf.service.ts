@@ -1,7 +1,8 @@
-import { PdfDocument } from '@prisma/client';
+import { EditRequestStatusType, PdfDocument } from '@prisma/client';
 import { supabase } from '../../config/supabase';
 import { prisma } from '../../infrastructure/database/prisma';
 import { PdfFile } from './pdf.type';
+import { paginate, PaginationParams, PaginationResult } from '../../core/pagination/pagination';
 
 export class PdfService {
   private readonly bucketName = 'pdfs';
@@ -206,5 +207,81 @@ export class PdfService {
     }
 
     return data.signedUrl;
+  }
+
+  async paginationByProject(
+      projectId: string,
+      pagination: PaginationParams
+    ) {
+    return await paginate(
+      async (args) => {
+        const pdfs = await prisma.pdfDocument.findMany({
+          ...args,
+          select: {
+            pdfNumber: true,
+            createdAt: true,
+          },
+          where: { projectId },
+          distinct: ['pdfNumber'],
+        });
+        console.log("PDFs:", pdfs);
+
+        const data: any[] = [];
+        const promises: Promise<void>[] = [];
+        for (const pdf of pdfs) {
+          promises.push(this.getAllFilesFromEditRequests(pdf, data));
+        }
+        await Promise.all(promises);
+
+        return data;
+      },
+      async () => {
+        const pdfs = await prisma.pdfDocument.findMany({
+          select: {
+            pdfNumber: true,
+          },
+          where: { projectId },
+          distinct: ['pdfNumber'],
+        });
+        return pdfs.length;
+      },
+      pagination
+    );
+  }
+
+  async getAllFilesFromEditRequests(pdf: PdfDocument, data: any[]) {
+    const editRequests = await prisma.editRequest.findMany({
+      select: {
+        status: true,
+        createdAt: true,
+        previousPdfDocument: true,
+        nextPdfDocument: true,
+      },
+      where: { pdfNumber: pdf.pdfNumber },
+      orderBy: { updatedAt: 'asc' }
+    });
+
+    // Get a status
+    var status = "ready";
+    if(editRequests && editRequests[editRequests.length - 1]?.status === EditRequestStatusType.requested) {
+      status = "request";
+    } else if(editRequests && editRequests[editRequests.length - 1]?.status === EditRequestStatusType.changed) {
+      status = "changed";
+    } else if(editRequests && editRequests[editRequests.length - 1]?.status === EditRequestStatusType.approved) {
+      status = "approved";
+    }
+    
+    // Get All Files
+    const allPdfs = [
+      ...editRequests.map(item => item.previousPdfDocument),
+      ...editRequests[editRequests.length - 1]?.nextPdfDocument ? [editRequests[editRequests.length - 1]?.nextPdfDocument] : []
+    ];
+
+    data.push({
+      updateAt: editRequests[editRequests.length - 1]?.createdAt ?? pdf.createdAt,
+      pdfNumber: pdf.pdfNumber,
+      pdfs: allPdfs,
+      status: status
+    });
   }
 }
