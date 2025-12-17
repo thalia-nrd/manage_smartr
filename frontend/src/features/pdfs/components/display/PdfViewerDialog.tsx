@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import {
   Dialog,
@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import PdfEditRequestDialog from '../edit/PdfEditRequestDialog';
 import { confirmEditRequest } from '@/features/orders/services/orderService';
 import { useQueryClient } from '@tanstack/react-query';
+import { fetchPdfUrl } from '../../services/getPdfService';
 
 // lazy load
 const PdfViewer = dynamic(() => import('./PdfViewer'), {
@@ -45,12 +46,28 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [isLoadingUrl, setIsLoadingUrl] = useState(false);
   const { addToCart, isInCart } = useStore((state) => state.cart);
+  const { selectedProject } = useStore((state) => state.project);
   const queryClient = useQueryClient();
   const isEditCompleted = !!editRequestId;
 
-  const pdfFile = file || '/dummy.pdf';
-  // todo: replace the dummy URL with real PDF from backend
+  // Fetch PDF URL when dialog opens
+  useEffect(() => {
+    if (isOpen && pdfId && selectedProject?.id && !file) {
+      setIsLoadingUrl(true);
+      fetchPdfUrl(selectedProject.id, pdfId)
+        .then((url) => setPdfUrl(url))
+        .catch((err) => {
+          console.error('Failed to fetch PDF URL:', err);
+          toast.error('Failed to load PDF');
+        })
+        .finally(() => setIsLoadingUrl(false));
+    }
+  }, [isOpen, pdfId, selectedProject?.id, file]);
+
+  const pdfFile = file || pdfUrl || '/dummy.pdf';
 
   const displayName =
     name ||
@@ -106,7 +123,13 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
         </div>
 
         <div className="bg-gray-50 rounded-xl flex-1 overflow-auto py-4">
-          <PdfViewer file={pdfFile} />
+          {isLoadingUrl ? (
+            <p className="text-center py-6 text-muted-foreground">
+              Loading PDF...
+            </p>
+          ) : (
+            <PdfViewer file={pdfFile} />
+          )}
         </div>
 
         {buttons || (
@@ -119,7 +142,11 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
 
             {isEditCompleted ? (
               <>
-                <PdfEditRequestDialog pdfId={pdfId} pdfName={displayName} onClose={() => setIsOpen(false)}>
+                <PdfEditRequestDialog
+                  pdfId={pdfId}
+                  pdfName={displayName}
+                  onClose={() => setIsOpen(false)}
+                >
                   <Button variant="outline" size="xl" className="flex-1">
                     <RefreshCw className="mr-2 h-4 w-4" />
                     Request Another Change
@@ -134,29 +161,37 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
                   disabled={isConfirming}
                 >
                   <CheckCircle className="mr-2 h-4 w-4" />
-                  {isConfirming ? 'Confirming...' : 'Confirm the Change and Ready to Order'}
+                  {isConfirming
+                    ? 'Confirming...'
+                    : 'Confirm the Change and Ready to Order'}
                 </Button>
               </>
-            ) : !hideActions && (
-              <>
-                <PdfEditRequestDialog pdfId={pdfId} pdfName={displayName} onClose={() => setIsOpen(false)}>
-                  <Button variant="outline" size="xl" className="flex-1">
-                    <EditIcon className="mr-2 h-4 w-4" />
-                    Edit Request
-                  </Button>
-                </PdfEditRequestDialog>
-
-                <DialogClose asChild>
-                  <Button
-                    variant="default"
-                    className="flex-1"
-                    size="xl"
-                    onClick={handleAddToCart}
+            ) : (
+              !hideActions && (
+                <>
+                  <PdfEditRequestDialog
+                    pdfId={pdfId}
+                    pdfName={displayName}
+                    onClose={() => setIsOpen(false)}
                   >
-                    + Add to Next Delivery
-                  </Button>
-                </DialogClose>
-              </>
+                    <Button variant="outline" size="xl" className="flex-1">
+                      <EditIcon className="mr-2 h-4 w-4" />
+                      Edit Request
+                    </Button>
+                  </PdfEditRequestDialog>
+
+                  <DialogClose asChild>
+                    <Button
+                      variant="default"
+                      className="flex-1"
+                      size="xl"
+                      onClick={handleAddToCart}
+                    >
+                      + Add to Next Delivery
+                    </Button>
+                  </DialogClose>
+                </>
+              )
             )}
           </div>
         )}

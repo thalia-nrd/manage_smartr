@@ -118,7 +118,7 @@ export function useAllHistoryWithPagination(
     refetch,
   } = useQuery<ServerResponse<PdfHistoryType>>({
     queryKey: [
-      'all-pdfs',
+      'history-pdfs',
       selectedProject?.id,
       pagination.page ?? initialPage,
       pagination.limit ?? initialLimit,

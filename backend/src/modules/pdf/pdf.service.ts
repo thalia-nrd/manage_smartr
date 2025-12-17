@@ -219,9 +219,9 @@ export class PdfService {
   }
 
   async paginationByProject(
-      projectId: string,
-      pagination: PaginationParams
-    ) {
+    projectId: string,
+    pagination: PaginationParams
+  ) {
     return await paginate(
       async (args) => {
         const pdfs = await prisma.pdfDocument.findMany({
@@ -275,38 +275,57 @@ export class PdfService {
       orderBy: { updatedAt: 'asc' }
     });
 
-    // Get a status
-    var status = "ready";
-    if(editRequests && editRequests[editRequests.length - 1]?.status === EditRequestStatusType.requested) {
-      status = "request";
-    } else if(editRequests && editRequests[editRequests.length - 1]?.status === EditRequestStatusType.changed) {
-      status = "changed";
-    } else if(editRequests && editRequests[editRequests.length - 1]?.status === EditRequestStatusType.approved) {
-      status = "approved";
+    // Get a status - Map to frontend PdfStatusType values
+    let status = "ready";
+    const latestEditRequest = editRequests.length > 0 ? editRequests[editRequests.length - 1] : null;
+    if (latestEditRequest?.status === EditRequestStatusType.requested) {
+      status = "editRequested";
+    } else if (latestEditRequest?.status === EditRequestStatusType.changed) {
+      status = "editCompleted";
+    } else if (latestEditRequest?.status === EditRequestStatusType.approved) {
+      status = "ready";
     }
-    
-    // Get All Files
-    const allPdfs = [
-      ...editRequests.map(item => item.previousPdfDocument),
-      ...editRequests[editRequests.length - 1]?.nextPdfDocument ? [editRequests[editRequests.length - 1]?.nextPdfDocument] : []
-    ];
+
+    // Get All PDF files for this pdfNumber (all versions including original and modified)
+    const allPdfDocuments = await prisma.pdfDocument.findMany({
+      where: { pdfNumber: pdf.pdfNumber },
+      orderBy: { createdAt: 'asc' },
+      select: {
+        id: true,
+        name: true,
+        pdfNumber: true,
+        createdAt: true,
+      },
+    });
+
+    // Mark which PDFs are edited versions (appear in nextPdfDocument)
+    const editedPdfIds = new Set(
+      editRequests
+        .filter(er => er.nextPdfDocument)
+        .map(er => er.nextPdfDocument!.id)
+    );
+
+    const pdfsWithMetadata = allPdfDocuments.map(pdfDoc => ({
+      ...pdfDoc,
+      isEdited: editedPdfIds.has(pdfDoc.id),
+    }));
 
     // Get Latest Edit Request
-    const editRequest = editRequests ? editRequests[editRequests.length - 1] : null;
+    const editRequest = editRequests.length > 0 ? editRequests[editRequests.length - 1] : null;
 
     data.push({
-      updateAt: editRequests[editRequests.length - 1]?.createdAt ?? pdf.createdAt,
+      updatedAt: editRequest?.updatedAt ?? pdf.createdAt,
       pdfNumber: pdf.pdfNumber,
-      pdfs: allPdfs,
+      pdfs: pdfsWithMetadata,
       editRequest,
       status: status
     });
   }
 
   async paginationHistoryByProject(
-      projectId: string,
-      pagination: PaginationParams
-    ) {
+    projectId: string,
+    pagination: PaginationParams
+  ) {
     return await paginate(
       async (args) => {
         return await prisma.editRequest.findMany({
@@ -316,7 +335,7 @@ export class PdfService {
             nextPdfDocument: true,
             files: true,
           },
-          where: { 
+          where: {
             previousPdfDocument: { projectId },
           },
         });
@@ -327,7 +346,7 @@ export class PdfService {
             previousPdfDocument: true,
             nextPdfDocument: true,
           },
-          where: { 
+          where: {
             previousPdfDocument: { projectId },
           },
         });

@@ -38,6 +38,8 @@ interface DataTableAccordionProps<TData> {
   renderAccordionContent?: (row: Row<TData>) => React.ReactNode;
   getRowId?: (row: TData, index: number) => string;
   hasAccordionContent?: (row: TData) => boolean;
+  activeRowId?: string | null;
+  onActiveRowIdChange?: (id: string | null) => void;
 }
 
 export function DataTableAccordion<TData>({
@@ -53,6 +55,8 @@ export function DataTableAccordion<TData>({
   renderAccordionContent,
   getRowId,
   hasAccordionContent = () => true,
+  activeRowId,
+  onActiveRowIdChange,
 }: DataTableAccordionProps<TData>) {
   const [localData, setLocalData] = React.useState<TData[]>(originalData);
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -159,7 +163,13 @@ export function DataTableAccordion<TData>({
             <Spinner className="mx-auto w-8 h-8 text-muted-foreground/80" />
           </div>
         ) : table.getRowModel().rows?.length || hideNoResults ? (
-          <Accordion type="single" collapsible className="w-full">
+          <Accordion
+            type="single"
+            collapsible
+            className="w-full"
+            value={activeRowId || undefined}
+            onValueChange={(val) => onActiveRowIdChange?.(val || null)}
+          >
             {table.getRowModel().rows.map((row) => {
               const rowData = row.original;
               const showAccordion = hasAccordionContent(rowData);

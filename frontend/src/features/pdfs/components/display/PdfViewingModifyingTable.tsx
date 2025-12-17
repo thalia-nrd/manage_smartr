@@ -10,12 +10,14 @@ import { PdfManagementListType } from '../../types/pdf';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { PdfIcon } from '@/components/common/PdfIcon';
+import PdfViewerDialog from './PdfViewerDialog';
 
 const columnHelper = createColumnHelper<Partial<PdfManagementListType>>();
 
@@ -26,7 +28,7 @@ const PdfViewingModifyingTable = () => {
 
   const columns = useMemo(
     () => [
-      columnHelper.accessor('updateAt', {
+      columnHelper.accessor('updatedAt', {
         enableSorting: true,
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="Update Date" />
@@ -105,53 +107,47 @@ const PdfViewingModifyingTable = () => {
                   <div className="py-4">
                     {row.original.pdfs && row.original.pdfs.length > 0 ? (
                       <div className="space-y-3">
-                        {row.original.pdfs.map((pdf) => (
-                          <div
-                            key={(pdf as any).id ?? pdf.name}
-                            className="flex items-center justify-between gap-4 rounded-lg border p-3 hover:bg-accent"
-                          >
-                            <div className="flex items-center gap-3 flex-1 min-w-0">
-                              <PdfIcon size="sm" className="shrink-0" />
-                              <span className="text-sm truncate flex-1">
-                                {pdf.name}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-4 shrink-0">
-                              <span className="text-sm text-muted-foreground">
-                                {(pdf as any).size || '5.7MB'}
-                              </span>
-                              <span className="text-xs text-muted-foreground">
-                                {(pdf as any).date || 'dd.mm.yyyy'}
-                              </span>
-                              {(pdf as any).edited && (
-                                <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
-                                  Edited
-                                </span>
-                              )}
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8"
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  width="16"
-                                  height="16"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                >
-                                  <circle cx="12" cy="12" r="1" />
-                                  <circle cx="12" cy="5" r="1" />
-                                  <circle cx="12" cy="19" r="1" />
-                                </svg>
-                              </Button>
-                            </div>
-                          </div>
-                        ))}
+                        {row.original.pdfs.map((pdf) => {
+                          const pdfData = pdf as any;
+                          const createdAt = pdfData.createdAt
+                            ? new Date(pdfData.createdAt).toLocaleDateString()
+                            : '';
+                          return (
+                            <PdfViewerDialog
+                              key={pdfData.id ?? pdfData.name}
+                              pdfId={pdfData.id}
+                              name={pdfData.name}
+                              buttons={
+                                <div className="flex justify-center mt-4">
+                                  <DialogClose asChild>
+                                    <Button variant="ghost" size="xl">
+                                      Go Back
+                                    </Button>
+                                  </DialogClose>
+                                </div>
+                              }
+                            >
+                              <div className="flex items-center justify-between gap-4 rounded-lg border p-3 hover:bg-accent cursor-pointer">
+                                <div className="flex items-center gap-3 flex-1 min-w-0">
+                                  <PdfIcon size="sm" className="shrink-0" />
+                                  <span className="text-sm truncate flex-1">
+                                    {pdfData.name}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-4 shrink-0">
+                                  <span className="text-xs text-muted-foreground">
+                                    {createdAt}
+                                  </span>
+                                  {pdfData.isEdited && (
+                                    <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
+                                      Edited
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </PdfViewerDialog>
+                          );
+                        })}
                       </div>
                     ) : (
                       <p className="text-center text-muted-foreground py-8">
