@@ -261,8 +261,13 @@ export class PdfService {
   async getAllFilesFromEditRequests(pdf: PdfDocument, data: any[]) {
     const editRequests = await prisma.editRequest.findMany({
       select: {
+        id: true,
+        pdfNumber: true,
+        description: true,
+        files: true,
         status: true,
         createdAt: true,
+        updatedAt: true,
         previousPdfDocument: true,
         nextPdfDocument: true,
       },
