@@ -219,9 +219,9 @@ export class PdfService {
   }
 
   async paginationByProject(
-      projectId: string,
-      pagination: PaginationParams
-    ) {
+    projectId: string,
+    pagination: PaginationParams
+  ) {
     return await paginate(
       async (args) => {
         const pdfs = await prisma.pdfDocument.findMany({
@@ -275,16 +275,17 @@ export class PdfService {
       orderBy: { updatedAt: 'asc' }
     });
 
-    // Get a status
-    var status = "ready";
-    if(editRequests && editRequests[editRequests.length - 1]?.status === EditRequestStatusType.requested) {
-      status = "request";
-    } else if(editRequests && editRequests[editRequests.length - 1]?.status === EditRequestStatusType.changed) {
-      status = "changed";
-    } else if(editRequests && editRequests[editRequests.length - 1]?.status === EditRequestStatusType.approved) {
-      status = "approved";
+    // Get a status - Map to frontend PdfStatusType values
+    let status = "ready";
+    const latestEditRequest = editRequests.length > 0 ? editRequests[editRequests.length - 1] : null;
+    if (latestEditRequest?.status === EditRequestStatusType.requested) {
+      status = "editRequested";
+    } else if (latestEditRequest?.status === EditRequestStatusType.changed) {
+      status = "editCompleted";
+    } else if (latestEditRequest?.status === EditRequestStatusType.approved) {
+      status = "ready";
     }
-    
+
     // Get All Files
     const allPdfs = [
       ...editRequests.map(item => item.previousPdfDocument),
@@ -304,9 +305,9 @@ export class PdfService {
   }
 
   async paginationHistoryByProject(
-      projectId: string,
-      pagination: PaginationParams
-    ) {
+    projectId: string,
+    pagination: PaginationParams
+  ) {
     return await paginate(
       async (args) => {
         return await prisma.editRequest.findMany({
@@ -316,7 +317,7 @@ export class PdfService {
             nextPdfDocument: true,
             files: true,
           },
-          where: { 
+          where: {
             previousPdfDocument: { projectId },
           },
         });
@@ -327,7 +328,7 @@ export class PdfService {
             previousPdfDocument: true,
             nextPdfDocument: true,
           },
-          where: { 
+          where: {
             previousPdfDocument: { projectId },
           },
         });
