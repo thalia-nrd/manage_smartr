@@ -317,9 +317,10 @@ export class OrderService {
     editRequestId: string,
     file: Express.Multer.File
   ) {
+    const fileName = `${Date.now()}-${file.originalname}`;
     const { data, error } = await supabase.storage
       .from('edit-request-files')
-      .upload(file.originalname, file.buffer, {
+      .upload(fileName, file.buffer, {
         contentType: file.mimetype,
         cacheControl: '3600',
         upsert: false,
@@ -331,7 +332,7 @@ export class OrderService {
     await prisma.editRequestFiles.create({
       data: {
         editRequestId,
-        fileName: file.originalname,
+        fileName: fileName,
         fileId: data.id,
       },
     });
