@@ -286,19 +286,37 @@ export class PdfService {
       status = "ready";
     }
 
-    // Get All Files
-    const allPdfs = [
-      ...editRequests.map(item => item.previousPdfDocument),
-      ...editRequests[editRequests.length - 1]?.nextPdfDocument ? [editRequests[editRequests.length - 1]?.nextPdfDocument] : []
-    ];
+    // Get All PDF files for this pdfNumber (all versions including original and modified)
+    const allPdfDocuments = await prisma.pdfDocument.findMany({
+      where: { pdfNumber: pdf.pdfNumber },
+      orderBy: { createdAt: 'asc' },
+      select: {
+        id: true,
+        name: true,
+        pdfNumber: true,
+        createdAt: true,
+      },
+    });
+
+    // Mark which PDFs are edited versions (appear in nextPdfDocument)
+    const editedPdfIds = new Set(
+      editRequests
+        .filter(er => er.nextPdfDocument)
+        .map(er => er.nextPdfDocument!.id)
+    );
+
+    const pdfsWithMetadata = allPdfDocuments.map(pdfDoc => ({
+      ...pdfDoc,
+      isEdited: editedPdfIds.has(pdfDoc.id),
+    }));
 
     // Get Latest Edit Request
-    const editRequest = editRequests ? editRequests[editRequests.length - 1] : null;
+    const editRequest = editRequests.length > 0 ? editRequests[editRequests.length - 1] : null;
 
     data.push({
-      updateAt: editRequests[editRequests.length - 1]?.createdAt ?? pdf.createdAt,
+      updateAt: editRequest?.updatedAt ?? pdf.createdAt,
       pdfNumber: pdf.pdfNumber,
-      pdfs: allPdfs,
+      pdfs: pdfsWithMetadata,
       editRequest,
       status: status
     });
