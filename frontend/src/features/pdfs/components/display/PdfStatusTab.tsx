@@ -25,7 +25,7 @@ const PdfStatusTab = ({ data }: PdfStatusTabProps) => {
       label: 'Edit Requested',
       count: data.request.length,
       color: 'yellow',
-      content: <PdfGrid pdfs={data.request} />,
+      content: <PdfGrid pdfs={data.request} hideActions />,
     },
     {
       id: 'editCompleted',
@@ -43,7 +43,7 @@ const PdfStatusTab = ({ data }: PdfStatusTabProps) => {
       content: (
         <div className="space-y-4">
           <h3 className="text-lg font-semibold text-gray-800">Pending</h3>
-          <PdfGrid pdfs={data.ordered} />
+          <PdfGrid pdfs={data.ordered} hideActions />
         </div>
       ),
     },

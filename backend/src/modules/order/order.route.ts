@@ -40,6 +40,13 @@ router.post(
 );
 
 router.post(
+  '/edit-request/:editRequestId/confirm',
+  authenticate,
+  authorize(UserRoleType.client),
+  orderController.confirmEditRequest.bind(orderController)
+);
+
+router.post(
   '/:projectId',
   authenticate,
   authorize(UserRoleType.client),

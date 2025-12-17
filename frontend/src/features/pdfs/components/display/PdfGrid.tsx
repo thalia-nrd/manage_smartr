@@ -7,9 +7,10 @@ type PdfGridProps = {
   pdfs?: DisplayPdfType[];
   selectedId?: string;
   onSelect?: (id: string) => void;
+  hideActions?: boolean;
 };
 
-export const PdfGrid = ({ pdfs = [], selectedId, onSelect }: PdfGridProps) => {
+export const PdfGrid = ({ pdfs = [], selectedId, onSelect, hideActions = false }: PdfGridProps) => {
   const [selected, setSelected] = useState<string | null>(
     selectedId || pdfs[0]?.id || null
   );
@@ -27,6 +28,7 @@ export const PdfGrid = ({ pdfs = [], selectedId, onSelect }: PdfGridProps) => {
           pdf={pdf}
           isSelected={selected === pdf.id}
           onClick={() => handleSelect(pdf.id)}
+          hideActions={hideActions}
         />
       ))}
     </div>

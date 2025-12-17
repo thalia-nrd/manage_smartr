@@ -39,6 +39,7 @@ export const EditRequestStatusMap: Record<EditRequestStatusType, string> = {
 export type DisplayPdfType = {
   id: string;
   name: string;
+  editRequestId?: string;
 };
 
 export interface PdfManagementListType {
