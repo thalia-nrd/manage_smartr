@@ -2,7 +2,7 @@
 
 import { DataTableColumnHeader } from '@/components/table/DataTableColumnHeader';
 import { createColumnHelper } from '@tanstack/react-table';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useAllPdfsWithPagination } from '@/hook/usePdfs';
 import { PDFStatus } from './PdfStatus';
 import { PdfEditRequestedType } from '../../types/pdf';
@@ -10,12 +10,14 @@ import { PdfIcon } from '@/components/common/PdfIcon';
 import { DataTableAccordion } from '@/components/table/DataTableAccordion';
 import { Button } from '@/components/ui/button';
 import { PdfEditRejectDialog } from '../edit/PdfEditRejectDialog';
+import { PdfEditApproveDialog } from '../edit/PdfEditApproveDialog';
 
 const columnHelper = createColumnHelper<PdfEditRequestedType>();
 
 const PdfEditRequestedTable = () => {
   const { editRequestPdf, isLoading, pagination, updatePage, updateLimit } =
     useAllPdfsWithPagination();
+  const [activeRowId, setActiveRowId] = useState<string | null>(null);
 
   const columns = useMemo(
     () => [
@@ -79,6 +81,8 @@ const PdfEditRequestedTable = () => {
       onLimitChange={updateLimit}
       useDirectData={true}
       getRowId={(row) => row.id}
+      activeRowId={activeRowId}
+      onActiveRowIdChange={setActiveRowId}
       hasAccordionContent={(row) => {
         const data = row as any;
         return Boolean(
@@ -139,6 +143,7 @@ const PdfEditRequestedTable = () => {
             <div className="flex justify-end gap-3 pt-2">
               <PdfEditRejectDialog
                 editRequestId={editRequest?.id}
+                onSuccess={() => setActiveRowId(null)}
                 onReject={(reason) => {
                   console.log('Rejected with reason:', reason);
                 }}
@@ -150,14 +155,14 @@ const PdfEditRequestedTable = () => {
                   Reject
                 </Button>
               </PdfEditRejectDialog>
-              <Button
-                className="px-10 py-5 rounded-xl bg-[#2D2E32] hover:bg-[#1A1B1E] text-white font-bold text-[15px] shadow-sm"
-                onClick={() => {
-                  console.log('Approve clicked', editRequest?.id);
-                }}
+              <PdfEditApproveDialog
+                editRequestId={editRequest?.id}
+                onSuccess={() => setActiveRowId(null)}
               >
-                Approve
-              </Button>
+                <Button className="px-10 py-5 rounded-xl bg-[#2D2E32] hover:bg-[#1A1B1E] text-white font-bold text-[15px] shadow-sm">
+                  Approve
+                </Button>
+              </PdfEditApproveDialog>
             </div>
           </div>
         );

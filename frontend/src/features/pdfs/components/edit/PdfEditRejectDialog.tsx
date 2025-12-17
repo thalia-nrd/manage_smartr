@@ -20,12 +20,14 @@ interface PdfEditRejectDialogProps {
   children: React.ReactNode;
   editRequestId?: string;
   onReject?: (reason: string) => void;
+  onSuccess?: () => void;
 }
 
 export const PdfEditRejectDialog: React.FC<PdfEditRejectDialogProps> = ({
   children,
   editRequestId,
   onReject,
+  onSuccess,
 }) => {
   const [reason, setReason] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -43,8 +45,12 @@ export const PdfEditRejectDialog: React.FC<PdfEditRejectDialogProps> = ({
     try {
       await rejectEditRequest(selectedProject.id, editRequestId, reason);
       toast.success('Edit request has been rejected');
+      // Invalidate all PDF related queries to update all tabs
       await queryClient.invalidateQueries({ queryKey: ['all-pdfs'] });
+      await queryClient.invalidateQueries({ queryKey: ['history-pdfs'] });
+      await queryClient.invalidateQueries({ queryKey: ['pdfs'] });
       onReject?.(reason);
+      onSuccess?.();
       setIsOpen(false);
     } catch (error) {
       console.error('Failed to reject edit request:', error);

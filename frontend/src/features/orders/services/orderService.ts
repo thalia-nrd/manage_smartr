@@ -201,3 +201,20 @@ export async function rejectEditRequest(
     }
   );
 }
+
+export async function approveEditRequest(
+  projectId: string,
+  editRequestId: string,
+  file: File
+): Promise<void> {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  await fetchApi<void>(
+    `/api/order/edit-request/${projectId}/${editRequestId}/approve`,
+    {
+      method: 'POST',
+      body: formData,
+    }
+  );
+}
