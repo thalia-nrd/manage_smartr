@@ -314,7 +314,7 @@ export class PdfService {
     const editRequest = editRequests.length > 0 ? editRequests[editRequests.length - 1] : null;
 
     data.push({
-      updateAt: editRequest?.updatedAt ?? pdf.createdAt,
+      updatedAt: editRequest?.updatedAt ?? pdf.createdAt,
       pdfNumber: pdf.pdfNumber,
       pdfs: pdfsWithMetadata,
       editRequest,

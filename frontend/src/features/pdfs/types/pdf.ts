@@ -44,7 +44,7 @@ export type DisplayPdfType = {
 
 export interface PdfManagementListType {
   id: string;
-  updateAt: string;
+  updatedAt: string;
   pdfNumber: string;
   pdfs: PdfDocumentBase[];
   status: string;
@@ -52,7 +52,7 @@ export interface PdfManagementListType {
 
 export interface PdfEditRequestedType {
   id: string;
-  updateAt: string;
+  updatedAt: string;
   pdfNumber: string;
   status: string;
   description: string;
@@ -64,11 +64,11 @@ export interface PdfHistoryType {
   id: string;
   pdfNumber: string;
   pdfs: PdfDocumentBase[];
-  status: typeof EditRequestStatusType;
+  status: string;
   previousPdfDocumentId: string;
   nextPdfDocumentId: string | null;
   description: string;
   createdAt: Date;
-  updateAt: string;
+  updatedAt: string;
   userName: string;
 }

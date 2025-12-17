@@ -47,6 +47,13 @@ router.post(
 );
 
 router.post(
+  '/edit-request/:projectId/:editRequestId/reject',
+  authenticate,
+  authorize(UserRoleType.admin),
+  orderController.rejectEditRequest.bind(orderController)
+);
+
+router.post(
   '/:projectId',
   authenticate,
   authorize(UserRoleType.client),

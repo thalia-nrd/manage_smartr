@@ -11,6 +11,10 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { rejectEditRequest } from '@/features/orders/services/orderService';
+import { useStore } from '@/store';
+import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface PdfEditRejectDialogProps {
   children: React.ReactNode;
@@ -25,10 +29,29 @@ export const PdfEditRejectDialog: React.FC<PdfEditRejectDialogProps> = ({
 }) => {
   const [reason, setReason] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { selectedProject } = useStore((state) => state.project);
+  const queryClient = useQueryClient();
 
-  const handleReject = () => {
-    onReject?.(reason);
-    setIsOpen(false);
+  const handleReject = async () => {
+    if (!editRequestId || !selectedProject?.id) {
+      toast.error('Project or Request ID is missing');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await rejectEditRequest(selectedProject.id, editRequestId, reason);
+      toast.success('Edit request has been rejected');
+      await queryClient.invalidateQueries({ queryKey: ['all-pdfs'] });
+      onReject?.(reason);
+      setIsOpen(false);
+    } catch (error) {
+      console.error('Failed to reject edit request:', error);
+      toast.error('Failed to reject edit request');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -59,10 +82,11 @@ export const PdfEditRejectDialog: React.FC<PdfEditRejectDialogProps> = ({
               </Button>
             </DialogClose>
             <Button
-              className="flex-[2] bg-[#2D2E32] hover:bg-[#1A1B1E] text-white font-bold py-6 rounded-xl shadow-sm"
+              className="flex-[2] bg-[#2D2E32] hover:bg-[#1A1B1E] text-white font-bold py-6 rounded-xl shadow-sm disabled:opacity-50"
               onClick={handleReject}
+              disabled={isSubmitting}
             >
-              Reject
+              {isSubmitting ? 'Rejecting...' : 'Reject'}
             </Button>
           </div>
         </div>

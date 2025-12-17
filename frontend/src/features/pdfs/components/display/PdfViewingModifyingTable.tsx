@@ -28,7 +28,7 @@ const PdfViewingModifyingTable = () => {
 
   const columns = useMemo(
     () => [
-      columnHelper.accessor('updateAt', {
+      columnHelper.accessor('updatedAt', {
         enableSorting: true,
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="Update Date" />

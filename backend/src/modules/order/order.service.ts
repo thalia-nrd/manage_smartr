@@ -380,4 +380,18 @@ export class OrderService {
       where: { id: editRequestId },
     });
   }
+
+  async rejectEditRequest(editRequestId: string, reason?: string) {
+    // We can save the reason in description or a new field.
+    // Spec says "Admin rejects the order request", "All PDFs goes back to READY state".
+    // For EditRequest, we just set status to denied.
+    return await prisma.editRequest.update({
+      data: {
+        status: EditRequestStatusType.denied,
+        // If we had a rejectReason field, we would save it here.
+        // For now just updating status.
+      },
+      where: { id: editRequestId },
+    });
+  }
 }

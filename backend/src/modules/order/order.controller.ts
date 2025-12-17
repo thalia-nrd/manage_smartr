@@ -193,4 +193,19 @@ export class OrderController {
       res.status(400).json({ error: (err as Error).message });
     }
   }
+
+  async rejectEditRequest(req: Request, res: Response) {
+    const { editRequestId } = req.params;
+    const { reason } = req.body;
+
+    try {
+      const editRequest = await orderService.rejectEditRequest(
+        editRequestId,
+        reason
+      );
+      res.status(200).json(editRequest);
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
+    }
+  }
 }

@@ -20,9 +20,8 @@ export const fetchAllOrders = async (params?: PaginationParams) => {
     queryParams.append('limit', params.limit.toString());
   }
 
-  const url = `/api/order${
-    queryParams.toString() ? `?${queryParams.toString()}` : ''
-  }`;
+  const url = `/api/order${queryParams.toString() ? `?${queryParams.toString()}` : ''
+    }`;
 
   const orders = await fetchApi<
     ServerResponse<
@@ -187,4 +186,18 @@ export async function confirmEditRequest(editRequestId: string): Promise<void> {
   await fetchApi<void>(`${BASE_URL}/edit-request/${editRequestId}/confirm`, {
     method: 'POST',
   });
+}
+
+export async function rejectEditRequest(
+  projectId: string,
+  editRequestId: string,
+  reason?: string
+): Promise<void> {
+  await fetchApi<void>(
+    `${BASE_URL}/edit-request/${projectId}/${editRequestId}/reject`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    }
+  );
 }
