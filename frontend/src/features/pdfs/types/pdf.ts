@@ -40,3 +40,34 @@ export type DisplayPdfType = {
   id: string;
   name: string;
 };
+
+export interface PdfManagementListType {
+  id: string;
+  updateAt: string;
+  pdfNumber: string;
+  pdfs: PdfDocumentBase[];
+  status: typeof PdfStatusType;
+}
+
+export interface PdfEditRequestedType {
+  id: string;
+  updateAt: string;
+  pdfNumber: string;
+  status: typeof PdfStatusType;
+  description: string;
+  userName: string;
+  pdfs: PdfDocumentBase[];
+}
+
+export interface PdfHistoryType {
+  id: string;
+  pdfNumber: string;
+  pdfs: PdfDocumentBase[];
+  status: typeof EditRequestStatusType;
+  previousPdfDocumentId: string;
+  nextPdfDocumentId: string | null;
+  description: string;
+  createdAt: Date;
+  updateAt: string;
+  userName: string;
+}

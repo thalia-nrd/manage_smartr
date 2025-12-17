@@ -1,4 +1,10 @@
 import { fetchApi } from '@/lib/api';
+import { ServerResponse } from '@/types/backend';
+import {
+  EditRequestType,
+  PdfHistoryType,
+  PdfManagementListType,
+} from '../types/pdf';
 
 export interface GetAllPdfResponse {
   ready: PdfDocument[];
@@ -37,4 +43,43 @@ export async function fetchPdfUrl(
   }
 
   return response.url;
+}
+
+export async function fetchAllPdfsWithPagination(
+  projectId: string,
+  page: number,
+  limit: number
+): Promise<ServerResponse<PdfManagementListType>> {
+  const params = new URLSearchParams({
+    page: page.toString(),
+    limit: limit.toString(),
+  });
+
+  return fetchApi<ServerResponse<PdfManagementListType>>(
+    `${BASE_URL}/management/${projectId}?${params.toString()}`
+  );
+}
+
+export async function fetchAllHistory(
+  projectId: string,
+  page: number,
+  limit: number
+): Promise<ServerResponse<PdfHistoryType>> {
+  const params = new URLSearchParams({
+    page: page.toString(),
+    limit: limit.toString(),
+  });
+
+  return fetchApi<ServerResponse<PdfHistoryType>>(
+    `${BASE_URL}/management/${projectId}/history?${params.toString()}`
+  );
+}
+
+export async function fetchEditRequestDetail(
+  projectId: string,
+  pdfNumber: string
+): Promise<EditRequestType> {
+  return fetchApi<EditRequestType>(
+    `${BASE_URL}/management/${projectId}/detail/${pdfNumber}`
+  );
 }
