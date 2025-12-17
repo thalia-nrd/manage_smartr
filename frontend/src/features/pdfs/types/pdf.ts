@@ -47,14 +47,14 @@ export interface PdfManagementListType {
   updateAt: string;
   pdfNumber: string;
   pdfs: PdfDocumentBase[];
-  status: typeof PdfStatusType;
+  status: string;
 }
 
 export interface PdfEditRequestedType {
   id: string;
   updateAt: string;
   pdfNumber: string;
-  status: typeof PdfStatusType;
+  status: string;
   description: string;
   userName: string;
   pdfs: PdfDocumentBase[];

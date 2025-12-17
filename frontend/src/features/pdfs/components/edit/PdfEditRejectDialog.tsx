@@ -1,0 +1,72 @@
+'use client';
+
+import React, { useState } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+
+interface PdfEditRejectDialogProps {
+  children: React.ReactNode;
+  editRequestId?: string;
+  onReject?: (reason: string) => void;
+}
+
+export const PdfEditRejectDialog: React.FC<PdfEditRejectDialogProps> = ({
+  children,
+  editRequestId,
+  onReject,
+}) => {
+  const [reason, setReason] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleReject = () => {
+    onReject?.(reason);
+    setIsOpen(false);
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className="max-w-md w-full p-8 rounded-3xl bg-white shadow-xl border-none">
+        <DialogHeader className="mb-6">
+          <DialogTitle className="text-center text-xl font-bold text-gray-800">
+            Write down the reason you rejected
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-6">
+          <Textarea
+            placeholder="Type your reason here..."
+            className="min-h-[150px] rounded-2xl bg-gray-50 border-gray-100 p-4 text-sm text-gray-600 focus:ring-1 focus:ring-gray-200 resize-none"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
+
+          <div className="flex gap-4 items-center pt-2">
+            <DialogClose asChild>
+              <Button
+                variant="ghost"
+                className="flex-1 font-bold text-gray-400 hover:bg-transparent hover:text-gray-600"
+              >
+                Cancel
+              </Button>
+            </DialogClose>
+            <Button
+              className="flex-[2] bg-[#2D2E32] hover:bg-[#1A1B1E] text-white font-bold py-6 rounded-xl shadow-sm"
+              onClick={handleReject}
+            >
+              Reject
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};

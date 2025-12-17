@@ -9,6 +9,7 @@ import { PdfEditRequestedType } from '../../types/pdf';
 import { PdfIcon } from '@/components/common/PdfIcon';
 import { DataTableAccordion } from '@/components/table/DataTableAccordion';
 import { Button } from '@/components/ui/button';
+import { PdfEditRejectDialog } from '../edit/PdfEditRejectDialog';
 
 const columnHelper = createColumnHelper<PdfEditRequestedType>();
 
@@ -24,7 +25,7 @@ const PdfEditRequestedTable = () => {
           <DataTableColumnHeader column={column} title="Update Date" />
         ),
         cell: ({ getValue }) => {
-          const v = getValue();
+          const v = getValue() as any;
           if (!v) return '';
           const d = v instanceof Date ? v : new Date(v);
           if (Number.isNaN(d.getTime())) return '';
@@ -136,15 +137,19 @@ const PdfEditRequestedTable = () => {
 
             {/* Action Buttons */}
             <div className="flex justify-end gap-3 pt-2">
-              <Button
-                variant="outline"
-                className="px-10 py-5 rounded-xl border-gray-200 text-gray-400 font-bold text-[15px] bg-white hover:bg-gray-50"
-                onClick={() => {
-                  console.log('Reject clicked', editRequest?.id);
+              <PdfEditRejectDialog
+                editRequestId={editRequest?.id}
+                onReject={(reason) => {
+                  console.log('Rejected with reason:', reason);
                 }}
               >
-                Reject
-              </Button>
+                <Button
+                  variant="outline"
+                  className="px-10 py-5 rounded-xl border-gray-200 text-gray-400 font-bold text-[15px] bg-white hover:bg-gray-50"
+                >
+                  Reject
+                </Button>
+              </PdfEditRejectDialog>
               <Button
                 className="px-10 py-5 rounded-xl bg-[#2D2E32] hover:bg-[#1A1B1E] text-white font-bold text-[15px] shadow-sm"
                 onClick={() => {
