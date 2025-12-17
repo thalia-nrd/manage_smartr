@@ -43,7 +43,7 @@ const PdfStatusTab = ({ data }: PdfStatusTabProps) => {
       content: (
         <div className="space-y-4">
           <h3 className="text-lg font-semibold text-gray-800">Pending</h3>
-          <PdfGrid pdfs={data.ordered} />
+          <PdfGrid pdfs={data.ordered} hideActions />
         </div>
       ),
     },
