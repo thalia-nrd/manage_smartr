@@ -14,19 +14,30 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEmployee, useUpdateEmployee, useDeleteEmployee } from '@/hook/useEmployees';
-import { EMPLOYEE_ROLES, EmployeeRoleType } from '@/features/employees/types/employeeTypes';
+import {
+  useEmployee,
+  useUpdateEmployee,
+  useDeleteEmployee,
+} from '@/hook/useEmployees';
+import {
+  EMPLOYEE_ROLES,
+  EmployeeRoleType,
+} from '@/features/employees/types/employeeTypes';
 import { UserRoleType } from '@backend/types';
 import * as z from 'zod';
 import React from 'react';
+import { ChevronLeft } from 'lucide-react';
 
 const employeeSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   phoneNumber: z.string().optional(),
   email: z.string().email('Enter a valid email'),
-  role: z.enum([UserRoleType.driver, UserRoleType.manufacturer, UserRoleType.sales], {
-    required_error: 'Role is required',
-  }),
+  role: z.enum(
+    [UserRoleType.driver, UserRoleType.manufacturer, UserRoleType.sales],
+    {
+      required_error: 'Role is required',
+    }
+  ),
   password: z.string().optional(),
 });
 
@@ -109,9 +120,10 @@ const AdminEmployeeDetailPage = () => {
       <Button
         variant="ghost"
         type="button"
-        className="self-start ml-6"
+        className="self-start ml-6 text-lg font-extrabold"
         onClick={() => router.back()}
       >
+        <ChevronLeft className="w-5 h-5" />
         Back
       </Button>
 
@@ -169,7 +181,7 @@ const AdminEmployeeDetailPage = () => {
       </UserFormTemplate>
 
       <div className="flex justify-center">
-        <Button variant="destructive" className="my-6" onClick={handleDelete}>
+        <Button variant="blue" className="my-6" onClick={handleDelete}>
           Delete Employee
         </Button>
       </div>

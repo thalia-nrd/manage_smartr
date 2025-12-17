@@ -39,13 +39,7 @@ const PdfStatusTab = ({ data }: PdfStatusTabProps) => {
       label: 'Ordered',
       count: data.ordered.length,
       color: 'green',
-      // TODO: get status "panding" and "confirmed"
-      content: (
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-gray-800">Pending</h3>
-          <PdfGrid pdfs={data.ordered} hideActions />
-        </div>
-      ),
+      content: <PdfGrid pdfs={data.ordered} hideActions />,
     },
   ];
   return (

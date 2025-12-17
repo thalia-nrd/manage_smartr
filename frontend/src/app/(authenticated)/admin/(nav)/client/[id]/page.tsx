@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { usePathname } from 'next/navigation';
 import { Spinner } from '@/components/ui/spinner';
 import { ColorLabel } from '@/components/ui/color-label';
+import { ChevronLeft } from 'lucide-react';
 
 const clientSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -86,9 +87,10 @@ const AdminClientDetailPage = () => {
       <Button
         variant="none"
         type="button"
-        className="self-start ml-6"
+        className="self-start ml-6 text-lg font-extrabold"
         onClick={() => router.back()}
       >
+        <ChevronLeft className="w-5 h-5" />
         Back
       </Button>
 
