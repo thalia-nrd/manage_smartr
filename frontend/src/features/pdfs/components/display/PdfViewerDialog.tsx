@@ -124,7 +124,9 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
 
         <div className="bg-gray-50 rounded-xl flex-1 overflow-auto py-4">
           {isLoadingUrl ? (
-            <p className="text-center py-6 text-muted-foreground">Loading PDF...</p>
+            <p className="text-center py-6 text-muted-foreground">
+              Loading PDF...
+            </p>
           ) : (
             <PdfViewer file={pdfFile} />
           )}
@@ -140,7 +142,11 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
 
             {isEditCompleted ? (
               <>
-                <PdfEditRequestDialog pdfId={pdfId} pdfName={displayName} onClose={() => setIsOpen(false)}>
+                <PdfEditRequestDialog
+                  pdfId={pdfId}
+                  pdfName={displayName}
+                  onClose={() => setIsOpen(false)}
+                >
                   <Button variant="outline" size="xl" className="flex-1">
                     <RefreshCw className="mr-2 h-4 w-4" />
                     Request Another Change
@@ -155,29 +161,37 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
                   disabled={isConfirming}
                 >
                   <CheckCircle className="mr-2 h-4 w-4" />
-                  {isConfirming ? 'Confirming...' : 'Confirm the Change and Ready to Order'}
+                  {isConfirming
+                    ? 'Confirming...'
+                    : 'Confirm the Change and Ready to Order'}
                 </Button>
               </>
-            ) : !hideActions && (
-              <>
-                <PdfEditRequestDialog pdfId={pdfId} pdfName={displayName} onClose={() => setIsOpen(false)}>
-                  <Button variant="outline" size="xl" className="flex-1">
-                    <EditIcon className="mr-2 h-4 w-4" />
-                    Edit Request
-                  </Button>
-                </PdfEditRequestDialog>
-
-                <DialogClose asChild>
-                  <Button
-                    variant="default"
-                    className="flex-1"
-                    size="xl"
-                    onClick={handleAddToCart}
+            ) : (
+              !hideActions && (
+                <>
+                  <PdfEditRequestDialog
+                    pdfId={pdfId}
+                    pdfName={displayName}
+                    onClose={() => setIsOpen(false)}
                   >
-                    + Add to Next Delivery
-                  </Button>
-                </DialogClose>
-              </>
+                    <Button variant="outline" size="xl" className="flex-1">
+                      <EditIcon className="mr-2 h-4 w-4" />
+                      Edit Request
+                    </Button>
+                  </PdfEditRequestDialog>
+
+                  <DialogClose asChild>
+                    <Button
+                      variant="default"
+                      className="flex-1"
+                      size="xl"
+                      onClick={handleAddToCart}
+                    >
+                      + Add to Next Delivery
+                    </Button>
+                  </DialogClose>
+                </>
+              )
             )}
           </div>
         )}

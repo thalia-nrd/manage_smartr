@@ -8,7 +8,7 @@ import { PDFStatus } from './PdfStatus';
 import { PdfEditRequestedType } from '../../types/pdf';
 import { PdfIcon } from '@/components/common/PdfIcon';
 import { DataTableAccordion } from '@/components/table/DataTableAccordion';
-import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 const columnHelper = createColumnHelper<PdfEditRequestedType>();
 
@@ -66,8 +66,10 @@ const PdfEditRequestedTable = () => {
       data={
         (editRequestPdf || []).map((p) => ({
           ...p,
-          description: (p as any).description ?? '',
+          description:
+            (p as any).description ?? (p as any).editRequest?.description ?? '',
           userName: (p as any).userName ?? '',
+          editRequest: (p as any).editRequest ?? null,
         })) as PdfEditRequestedType[]
       }
       isFetching={isLoading}
@@ -77,51 +79,80 @@ const PdfEditRequestedTable = () => {
       useDirectData={true}
       getRowId={(row) => row.id}
       hasAccordionContent={(row) => {
+        const data = row as any;
         return Boolean(
-          row.description || (row.pdfs && row.pdfs.length > 0) || row.userName
+          data.description ||
+            data.editRequest?.description ||
+            data.editRequest?.files?.length > 0
         );
       }}
       renderAccordionContent={(row) => {
-        const data = row.original;
+        const data = row.original as any;
+        const editRequest = data.editRequest;
+        const files = editRequest?.files || [];
 
         return (
-          <div className="flex gap-3">
-            <img
-              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
-                data.userName || 'User'
-              )}`}
-              alt={data.userName}
-              className="w-10 h-10 rounded-full shrink-0"
-            />
-            <div className="flex-1">
-              <div className="font-semibold text-sm mb-2">{data.userName}</div>
-              {data.description && (
-                <div className="mb-3">
-                  <div className="text-xs font-medium text-gray-600 mb-1">
-                    Request
-                  </div>
-                  <Input
-                    type="text"
-                    placeholder={data.description}
-                    className="text-sm text-gray-700"
-                  />
+          <div className="bg-[#F8F9FA] p-6 rounded-xl border border-gray-100 mx-4 mb-4">
+            {/* User */}
+            <div className="flex items-center gap-3 mb-4">
+              <img
+                src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
+                  data.userName || 'User'
+                )}&background=E5E7EB&color=374151&size=40`}
+                alt={data.userName || 'User'}
+                className="w-10 h-10 rounded-full object-cover border border-white shadow-sm"
+              />
+              <span className="font-semibold text-[15px] text-[#374151]">
+                {data.userName || 'Client'}
+              </span>
+            </div>
+
+            {/* Request Description Box */}
+            <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-5">
+              <div className="text-[11px] font-bold text-gray-800 uppercase tracking-wider mb-2">
+                Request
+              </div>
+              <p className="text-[14px] text-gray-500 leading-relaxed">
+                {data.description ||
+                  editRequest?.description ||
+                  'No description provided.'}
+              </p>
+            </div>
+
+            {/* Attached Files */}
+            <div className="space-y-3 mb-6 px-2">
+              {files.map((file: any, index: number) => (
+                <div key={file.id || index} className="flex items-center gap-3">
+                  <PdfIcon size="sm" className="text-[#E57E7E]" />
+                  <span className="text-[13px] text-gray-500 font-medium">
+                    {file.fileName || `File ${index + 1}`}
+                  </span>
+                  <span className="text-[13px] text-gray-400 font-medium ml-1">
+                    5.7MB
+                  </span>
                 </div>
-              )}
-              {data.pdfs && data.pdfs.length > 0 && (
-                <div className="space-y-2">
-                  {data.pdfs.map((pdf, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center gap-2 text-sm"
-                    >
-                      <PdfIcon size="sm" />
-                      <span className="text-gray-700 flex-1">
-                        {pdf.name || `PDF ${index + 1}`}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
+              ))}
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex justify-end gap-3 pt-2">
+              <Button
+                variant="outline"
+                className="px-10 py-5 rounded-xl border-gray-200 text-gray-400 font-bold text-[15px] bg-white hover:bg-gray-50"
+                onClick={() => {
+                  console.log('Reject clicked', editRequest?.id);
+                }}
+              >
+                Reject
+              </Button>
+              <Button
+                className="px-10 py-5 rounded-xl bg-[#2D2E32] hover:bg-[#1A1B1E] text-white font-bold text-[15px] shadow-sm"
+                onClick={() => {
+                  console.log('Approve clicked', editRequest?.id);
+                }}
+              >
+                Approve
+              </Button>
             </div>
           </div>
         );
