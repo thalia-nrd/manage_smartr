@@ -182,4 +182,15 @@ export class OrderController {
       res.status(400).json({ error: (err as Error).message });
     }
   }
+
+  async confirmEditRequest(req: Request, res: Response) {
+    const { editRequestId } = req.params;
+
+    try {
+      const editRequest = await orderService.confirmEditRequest(editRequestId);
+      res.status(200).json(editRequest);
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
+    }
+  }
 }

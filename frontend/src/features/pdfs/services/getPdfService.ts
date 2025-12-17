@@ -14,6 +14,7 @@ export interface PdfDocument {
   orderId: string | null;
   name: string;
   createdAt: Date;
+  editRequestId?: string;
 }
 
 const BASE_URL = '/api/pdf';

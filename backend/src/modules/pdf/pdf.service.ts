@@ -47,6 +47,7 @@ export class PdfService {
       include: {
         editRequests: {
           select: {
+            id: true,
             status: true,
             previousPdfDocumentId: true,
             nextPdfDocumentId: true,
@@ -54,6 +55,7 @@ export class PdfService {
         },
         nextRequests: {
           select: {
+            id: true,
             status: true,
             previousPdfDocumentId: true,
             nextPdfDocumentId: true,
@@ -75,11 +77,12 @@ export class PdfService {
     );
 
     // 3️⃣ Prepare result categories
+    type PdfWithEditRequestId = PdfDocument & { editRequestId?: string };
     const result = {
-      ready: [] as PdfDocument[],
-      request: [] as PdfDocument[],
-      changed: [] as PdfDocument[],
-      ordered: [] as PdfDocument[],
+      ready: [] as PdfWithEditRequestId[],
+      request: [] as PdfWithEditRequestId[],
+      changed: [] as PdfWithEditRequestId[],
+      ordered: [] as PdfWithEditRequestId[],
     };
 
     // 4️⃣ Evaluate each pdfNumber group
@@ -113,7 +116,13 @@ export class PdfService {
       if (hasOrder) {
         result.ordered.push(latest);
       } else if (hasChanged) {
-        result.changed.push(latest);
+        // Find the editRequestId for the changed status
+        const changedEditRequest = [...latest.editRequests, ...latest.nextRequests]
+          .find((r) => r.status === 'changed');
+        result.changed.push({
+          ...latest,
+          editRequestId: changedEditRequest?.id,
+        });
       } else if (hasRequested) {
         result.request.push(latest);
       } else {

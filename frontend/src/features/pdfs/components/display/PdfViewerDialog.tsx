@@ -11,10 +11,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { EditIcon } from 'lucide-react';
+import { EditIcon, CheckCircle, RefreshCw } from 'lucide-react';
 import { useStore } from '@/store';
 import { toast } from 'sonner';
 import PdfEditRequestDialog from '../edit/PdfEditRequestDialog';
+import { confirmEditRequest } from '@/features/orders/services/orderService';
+import { useQueryClient } from '@tanstack/react-query';
 
 // lazy load
 const PdfViewer = dynamic(() => import('./PdfViewer'), {
@@ -26,19 +28,26 @@ interface PdfViewerDialogProps {
   file?: File | string;
   name?: string;
   pdfId?: string;
+  editRequestId?: string;
   buttons?: React.ReactNode;
   children?: React.ReactNode;
+  hideActions?: boolean;
 }
 
 const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
   file,
   name,
   pdfId,
+  editRequestId,
   buttons,
   children,
+  hideActions = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
   const { addToCart, isInCart } = useStore((state) => state.cart);
+  const queryClient = useQueryClient();
+  const isEditCompleted = !!editRequestId;
 
   const pdfFile = file || '/dummy.pdf';
   // todo: replace the dummy URL with real PDF from backend
@@ -60,6 +69,25 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
     }
     addToCart(pdfId);
     toast.success('Added to Next Delivery');
+  };
+
+  const handleConfirmChange = async () => {
+    if (!editRequestId) {
+      toast.error('Edit request ID is missing');
+      return;
+    }
+    setIsConfirming(true);
+    try {
+      await confirmEditRequest(editRequestId);
+      await queryClient.invalidateQueries({ queryKey: ['pdfs'] });
+      toast.success('Change confirmed. PDF is now ready to order.');
+      setIsOpen(false);
+    } catch (error) {
+      toast.error('Failed to confirm change');
+      console.error(error);
+    } finally {
+      setIsConfirming(false);
+    }
   };
 
   return (
@@ -89,23 +117,47 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
               </Button>
             </DialogClose>
 
-            <PdfEditRequestDialog pdfId={pdfId} pdfName={displayName} onClose={() => setIsOpen(false)}>
-              <Button variant="outline" size="xl" className="flex-1">
-                <EditIcon className="mr-2 h-4 w-4" />
-                Edit Request
-              </Button>
-            </PdfEditRequestDialog>
+            {isEditCompleted ? (
+              <>
+                <PdfEditRequestDialog pdfId={pdfId} pdfName={displayName} onClose={() => setIsOpen(false)}>
+                  <Button variant="outline" size="xl" className="flex-1">
+                    <RefreshCw className="mr-2 h-4 w-4" />
+                    Request Another Change
+                  </Button>
+                </PdfEditRequestDialog>
 
-            <DialogClose asChild>
-              <Button
-                variant="default"
-                className="flex-1"
-                size="xl"
-                onClick={handleAddToCart}
-              >
-                + Add to Next Delivery
-              </Button>
-            </DialogClose>
+                <Button
+                  variant="default"
+                  className="flex-1"
+                  size="xl"
+                  onClick={handleConfirmChange}
+                  disabled={isConfirming}
+                >
+                  <CheckCircle className="mr-2 h-4 w-4" />
+                  {isConfirming ? 'Confirming...' : 'Confirm the Change and Ready to Order'}
+                </Button>
+              </>
+            ) : !hideActions && (
+              <>
+                <PdfEditRequestDialog pdfId={pdfId} pdfName={displayName} onClose={() => setIsOpen(false)}>
+                  <Button variant="outline" size="xl" className="flex-1">
+                    <EditIcon className="mr-2 h-4 w-4" />
+                    Edit Request
+                  </Button>
+                </PdfEditRequestDialog>
+
+                <DialogClose asChild>
+                  <Button
+                    variant="default"
+                    className="flex-1"
+                    size="xl"
+                    onClick={handleAddToCart}
+                  >
+                    + Add to Next Delivery
+                  </Button>
+                </DialogClose>
+              </>
+            )}
           </div>
         )}
       </DialogContent>

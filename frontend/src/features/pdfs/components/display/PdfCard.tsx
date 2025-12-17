@@ -17,6 +17,7 @@ interface PdfCardProps {
   isSelected?: boolean;
   onClick?: () => void;
   onRemove?: () => void;
+  hideActions?: boolean;
 }
 
 export const PdfCard = ({
@@ -25,6 +26,7 @@ export const PdfCard = ({
   onClick,
   variant = 'default',
   onRemove,
+  hideActions = false,
 }: PdfCardProps) => {
   const [isDragging, setIsDragging] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -76,7 +78,7 @@ export const PdfCard = ({
 
   return (
     <>
-      <PdfViewerDialog name={pdf.name} file={pdfUrls?.[pdf.id] ?? ''} pdfId={pdf.id}>
+      <PdfViewerDialog name={pdf.name} file={pdfUrls?.[pdf.id] ?? ''} pdfId={pdf.id} editRequestId={pdf.editRequestId} hideActions={hideActions}>
         <button
           ref={dialogTriggerRef}
           className="hidden"

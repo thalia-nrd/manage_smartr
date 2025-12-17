@@ -182,3 +182,9 @@ export async function createEditRequest(data: {
     body: formData,
   });
 }
+
+export async function confirmEditRequest(editRequestId: string): Promise<void> {
+  await fetchApi<void>(`${BASE_URL}/edit-request/${editRequestId}/confirm`, {
+    method: 'POST',
+  });
+}

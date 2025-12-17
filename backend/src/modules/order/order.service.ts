@@ -370,4 +370,13 @@ export class OrderService {
       where: { id: editRequestId },
     });
   }
+
+  async confirmEditRequest(editRequestId: string) {
+    return await prisma.editRequest.update({
+      data: {
+        status: EditRequestStatusType.approved,
+      },
+      where: { id: editRequestId },
+    });
+  }
 }
