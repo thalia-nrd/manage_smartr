@@ -32,7 +32,17 @@ export class OrderService {
       (args) =>
         prisma.order.findMany({
           ...args,
-          include: { pdfs: true, invoice: true },
+          include: {
+            // Exclude Invoice PDFs from the list (legacy data cleanup)
+            pdfs: {
+              where: {
+                NOT: {
+                  name: { startsWith: 'Invoice #' }
+                }
+              }
+            },
+            invoice: true
+          },
         }),
       () => prisma.order.count(),
       pagination
@@ -49,7 +59,17 @@ export class OrderService {
         prisma.order.findMany({
           ...args,
           where,
-          include: { pdfs: true, invoice: true },
+          include: {
+            // Exclude Invoice PDFs from the list (legacy data cleanup)
+            pdfs: {
+              where: {
+                NOT: {
+                  name: { startsWith: 'Invoice #' }
+                }
+              }
+            },
+            invoice: true
+          },
         }),
       () => prisma.order.count({ where }),
       pagination
@@ -57,12 +77,19 @@ export class OrderService {
   }
 
   async getAllByStatus(status: OrderStatusType) {
+    const includePdfs = status === OrderStatusType.manufacturing ||
+      status === OrderStatusType.delivery;
     const orders = await prisma.order.findMany({
       where: { status },
       include: {
-        pdfs:
-          status === OrderStatusType.manufacturing ||
-          status === OrderStatusType.delivery,
+        // Exclude Invoice PDFs from the list (legacy data cleanup)
+        pdfs: includePdfs ? {
+          where: {
+            NOT: {
+              name: { startsWith: 'Invoice #' }
+            }
+          }
+        } : false,
         project: {
           include: {
             user: true,
@@ -89,7 +116,14 @@ export class OrderService {
             user: true,
           },
         },
-        pdfs: true,
+        // Exclude Invoice PDFs from the list (legacy data cleanup)
+        pdfs: {
+          where: {
+            NOT: {
+              name: { startsWith: 'Invoice #' }
+            }
+          }
+        },
       },
     });
 
