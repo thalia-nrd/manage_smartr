@@ -19,8 +19,15 @@ export class InvoiceService {
           ...args,
           where: { order: { project: { userId: userId } } },
           include: { order: {
-            include: { 
-              pdfs: true 
+            include: {
+              // Exclude Invoice PDFs from the list (legacy data cleanup)
+              pdfs: {
+                where: {
+                  NOT: {
+                    name: { startsWith: 'Invoice #' }
+                  }
+                }
+              }
             }
           } },
         }),
@@ -99,7 +106,14 @@ export class InvoiceService {
                 salesPerson: true,
               },
             },
-            pdfs: true,
+            // Exclude Invoice PDFs from the list (legacy data cleanup)
+            pdfs: {
+              where: {
+                NOT: {
+                  name: { startsWith: 'Invoice #' }
+                }
+              }
+            },
           },
         },
       },
@@ -220,19 +234,7 @@ export class InvoiceService {
       .from('invoices')
       .getPublicUrl(fileName);
 
-    // 5. Create PDF document record in database
-    const pdfDocument = await prisma.pdfDocument.create({
-      data: {
-        id: invoiceData.id,
-        pdfNumber: invoice.invoiceNumber,
-        projectId: project.id,
-        orderId: invoice.order.id,
-        name: `Invoice #${invoiceNumber}`,
-      },
-    });
-
     return {
-      pdfDocument,
       url: urlData.publicUrl,
     };
   }
