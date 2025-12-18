@@ -37,7 +37,7 @@ const adminMenu = [
     href: '/admin/orders',
   },
   {
-    label: 'Emplooyees',
+    label: 'Employees',
     icon: <IdCardIcon strokeWidth={2.5} />,
     href: '/admin/employee',
   },
