@@ -220,8 +220,52 @@ export class PdfService {
 
   async paginationByProject(
     projectId: string,
-    pagination: PaginationParams
+    pagination: PaginationParams,
+    statusFilter?: string
   ) {
+    // If statusFilter is provided, we need to filter by status first
+    // Get all pdfNumbers and their statuses, then filter and paginate
+    if (statusFilter) {
+      // Get all unique pdfNumbers for this project
+      const allPdfs = await prisma.pdfDocument.findMany({
+        select: {
+          pdfNumber: true,
+          createdAt: true,
+        },
+        where: { projectId },
+        distinct: ['pdfNumber'],
+      });
+
+      // Calculate status for each pdfNumber
+      const allData: any[] = [];
+      const promises: Promise<void>[] = [];
+      for (const pdf of allPdfs) {
+        promises.push(this.getAllFilesFromEditRequests(pdf, allData));
+      }
+      await Promise.all(promises);
+
+      // Filter by status
+      const filteredData = allData.filter(item => item.status === statusFilter);
+
+      // Apply pagination manually
+      const page = pagination.page ?? 1;
+      const limit = pagination.limit ?? 10;
+      const startIndex = (page - 1) * limit;
+      const endIndex = startIndex + limit;
+      const paginatedData = filteredData.slice(startIndex, endIndex);
+
+      return {
+        data: paginatedData,
+        pagination: {
+          page,
+          limit,
+          total: filteredData.length,
+          totalPages: Math.ceil(filteredData.length / limit),
+        },
+      };
+    }
+
+    // Original logic without status filter
     return await paginate(
       async (args) => {
         const pdfs = await prisma.pdfDocument.findMany({
@@ -233,7 +277,6 @@ export class PdfService {
           where: { projectId },
           distinct: ['pdfNumber'],
         });
-        console.log("PDFs:", pdfs);
 
         const data: any[] = [];
         const promises: Promise<void>[] = [];

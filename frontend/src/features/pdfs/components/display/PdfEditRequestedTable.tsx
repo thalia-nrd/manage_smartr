@@ -15,8 +15,8 @@ import { PdfEditApproveDialog } from '../edit/PdfEditApproveDialog';
 const columnHelper = createColumnHelper<PdfEditRequestedType>();
 
 const PdfEditRequestedTable = () => {
-  const { editRequestPdf, isLoading, pagination, updatePage, updateLimit } =
-    useAllPdfsWithPagination();
+  const { pdfs, isLoading, pagination, updatePage, updateLimit } =
+    useAllPdfsWithPagination(1, 10, 'editRequested');
   const [activeRowId, setActiveRowId] = useState<string | null>(null);
 
   const columns = useMemo(
@@ -67,7 +67,7 @@ const PdfEditRequestedTable = () => {
     <DataTableAccordion<PdfEditRequestedType>
       columns={columns}
       data={
-        (editRequestPdf || []).map((p) => ({
+        (pdfs?.data || []).map((p) => ({
           ...p,
           description:
             (p as any).description ?? (p as any).editRequest?.description ?? '',

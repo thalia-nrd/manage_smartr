@@ -27,6 +27,7 @@ interface PdfEditRequestDialogProps {
   children: React.ReactNode;
   pdfId?: string;
   pdfName?: string;
+  pdfNumber?: string;
   onClose?: () => void;
 }
 
@@ -40,6 +41,7 @@ const PdfEditRequestDialog: React.FC<PdfEditRequestDialogProps> = ({
   children,
   pdfId,
   pdfName,
+  pdfNumber,
   onClose,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -105,7 +107,7 @@ const PdfEditRequestDialog: React.FC<PdfEditRequestDialogProps> = ({
   };
 
   const handleConfirm = async () => {
-    if (!pdfId || !pdfName) {
+    if (!pdfId || !pdfNumber) {
       toast.error('PDF information is missing');
       return;
     }
@@ -114,7 +116,7 @@ const PdfEditRequestDialog: React.FC<PdfEditRequestDialogProps> = ({
     try {
       await createEditRequest({
         pdfId,
-        pdfNumber: pdfName,
+        pdfNumber,
         description: requestText,
         files: attachedFiles.map((f) => f.file),
       });

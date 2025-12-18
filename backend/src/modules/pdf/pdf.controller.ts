@@ -73,8 +73,9 @@ export class PdfController {
       const { projectId } = req.params;
       const page = parseInt(req.query.page as string) || 1;
       const limit = parseInt(req.query.limit as string) || null;
+      const status = req.query.status as string | undefined;
 
-      var pagination = await pdfService.paginationByProject(projectId, { page, limit });
+      var pagination = await pdfService.paginationByProject(projectId, { page, limit }, status);
 
       res.status(201).json(pagination);
     } catch (err) {

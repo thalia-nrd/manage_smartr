@@ -41,7 +41,11 @@ export function usePdfs() {
   };
 }
 
-export function useAllPdfsWithPagination(initialPage = 1, initialLimit = 10) {
+export function useAllPdfsWithPagination(
+  initialPage = 1,
+  initialLimit = 10,
+  statusFilter?: string
+) {
   const { selectedProject } = useStore((state) => state.project);
 
   const [pagination, setPagination] = useState<PaginationParams>({
@@ -60,24 +64,19 @@ export function useAllPdfsWithPagination(initialPage = 1, initialLimit = 10) {
       selectedProject?.id,
       pagination.page ?? initialPage,
       pagination.limit ?? initialLimit,
+      statusFilter,
     ],
     queryFn: () =>
       fetchAllPdfsWithPagination(
         selectedProject?.id!,
         pagination.page ?? initialPage,
-        pagination.limit ?? initialLimit
+        pagination.limit ?? initialLimit,
+        statusFilter
       ),
     enabled: !!selectedProject?.id,
     staleTime: 1000 * 60 * 5,
     refetchOnMount: true,
     refetchOnWindowFocus: false,
-  });
-
-  // Keep only items whose status indicates an edit request
-  // Backend uses 'request' for edit-requested state; frontend also has PdfStatusType.editRequested.
-  const editRequestPdf = (pdfs?.data ?? []).filter((item) => {
-    const s = (item as any).status;
-    return s === 'request' || s === PdfStatusType.editRequested;
   });
 
   const updatePage = (page: number) => {
@@ -90,7 +89,6 @@ export function useAllPdfsWithPagination(initialPage = 1, initialLimit = 10) {
 
   return {
     pdfs,
-    editRequestPdf,
     isLoading,
     isError,
     refetch,

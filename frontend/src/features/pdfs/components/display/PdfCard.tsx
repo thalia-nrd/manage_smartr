@@ -78,7 +78,7 @@ export const PdfCard = ({
 
   return (
     <>
-      <PdfViewerDialog name={pdf.name} file={pdfUrls?.[pdf.id] ?? ''} pdfId={pdf.id} editRequestId={pdf.editRequestId} hideActions={hideActions}>
+      <PdfViewerDialog name={pdf.name} pdfNumber={pdf.pdfNumber} file={pdfUrls?.[pdf.id] ?? ''} pdfId={pdf.id} editRequestId={pdf.editRequestId} hideActions={hideActions}>
         <button
           ref={dialogTriggerRef}
           className="hidden"

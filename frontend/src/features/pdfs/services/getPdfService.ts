@@ -49,12 +49,17 @@ export async function fetchPdfUrl(
 export async function fetchAllPdfsWithPagination(
   projectId: string,
   page: number,
-  limit: number
+  limit: number,
+  status?: string
 ): Promise<ServerResponse<PdfManagementListType>> {
   const params = new URLSearchParams({
     page: page.toString(),
     limit: limit.toString(),
   });
+
+  if (status) {
+    params.append('status', status);
+  }
 
   return fetchApi<ServerResponse<PdfManagementListType>>(
     `${BASE_URL}/management/${projectId}?${params.toString()}`
