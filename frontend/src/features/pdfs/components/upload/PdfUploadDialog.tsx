@@ -76,7 +76,6 @@ const PdfUploadDialog = ({
   }, [isOpen]);
 
   if (!selectedProject) {
-    console.error('No project selected');
     return (
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
         <DialogContent className="bg-background max-w-2xl w-full">
