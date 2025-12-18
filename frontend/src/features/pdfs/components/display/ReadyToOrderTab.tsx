@@ -78,9 +78,15 @@ const ReadyToOrderTab = ({ pdfs }: { pdfs: DisplayPdfType[] }) => {
     setTimeout(() => {
       setDialogStep('calendar');
       setSelectedDate(undefined);
-      if (dialogStep === 'success') {
-        clearCart();
-      }
+    }, 200);
+  };
+
+  const handleSuccessClose = () => {
+    clearCart();
+    setIsDialogOpen(false);
+    setTimeout(() => {
+      setDialogStep('calendar');
+      setSelectedDate(undefined);
     }, 200);
   };
 
@@ -208,7 +214,7 @@ const ReadyToOrderTab = ({ pdfs }: { pdfs: DisplayPdfType[] }) => {
                   title={'We received your order request.'}
                   showCancel={false}
                   confirmMsg={'Go Back'}
-                  onConfirm={() => setIsDialogOpen(false)}
+                  onConfirm={handleSuccessClose}
                   className="w-auto max-w-fit"
                 />
               )}

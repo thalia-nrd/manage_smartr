@@ -199,6 +199,7 @@ export function useOrderMutations() {
     mutationFn: createOrder,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['orders'] });
+      queryClient.invalidateQueries({ queryKey: ['pdfs'] });
     },
   });
 
