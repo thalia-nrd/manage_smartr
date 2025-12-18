@@ -28,6 +28,7 @@ const PdfViewer = dynamic(() => import('./PdfViewer'), {
 interface PdfViewerDialogProps {
   file?: File | string;
   name?: string;
+  pdfNumber?: string;
   pdfId?: string;
   editRequestId?: string;
   buttons?: React.ReactNode;
@@ -38,6 +39,7 @@ interface PdfViewerDialogProps {
 const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
   file,
   name,
+  pdfNumber,
   pdfId,
   editRequestId,
   buttons,
@@ -145,6 +147,7 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
                 <PdfEditRequestDialog
                   pdfId={pdfId}
                   pdfName={displayName}
+                  pdfNumber={pdfNumber}
                   onClose={() => setIsOpen(false)}
                 >
                   <Button variant="outline" size="xl" className="flex-1">
@@ -172,6 +175,7 @@ const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
                   <PdfEditRequestDialog
                     pdfId={pdfId}
                     pdfName={displayName}
+                    pdfNumber={pdfNumber}
                     onClose={() => setIsOpen(false)}
                   >
                     <Button variant="outline" size="xl" className="flex-1">
