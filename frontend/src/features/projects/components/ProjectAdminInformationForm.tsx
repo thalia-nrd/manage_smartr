@@ -1,3 +1,5 @@
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -65,17 +67,19 @@ const ProjectAdminInformationForm = ({
           Onboard Project
         </CardTitle>
       </CardHeader>
+
       <CardContent className="space-y-6 px-8 pb-8">
         {validationError && (
           <div className="bg-red-500/10 p-3 text-sm text-red-500 rounded-lg">
             {validationError}
           </div>
         )}
+
+        {/* Client Select */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Client
           </label>
-
           <Select
             value={formData.clientId || ''}
             onValueChange={(value) => onSelectChange('client', value)}
@@ -87,11 +91,7 @@ const ProjectAdminInformationForm = ({
               ) : (
                 <SelectValue
                   placeholder="Select a client"
-                  className={
-                    formData.clientId
-                      ? 'font-extrabold text-xl text-primary'
-                      : ''
-                  }
+                  className={formData.clientId ? 'font-extrabold text-xl text-primary' : ''}
                 />
               )}
             </SelectTrigger>
@@ -100,47 +100,30 @@ const ProjectAdminInformationForm = ({
               {clients.length === 0
                 ? 'No Client'
                 : clients.map((client) => (
-                  <SelectItem
-                    key={client.id}
-                    value={client.id}
-                    className="cursor-pointer border-b last:border-b-0"
-                  >
-                    <div className="flex flex-col">
-                      <span className="text-sm font-semibold">
-                        {client.name}
-                      </span>
-                    </div>
-                  </SelectItem>
-                ))}
+                    <SelectItem
+                      key={client.id}
+                      value={client.id}
+                      className="cursor-pointer border-b last:border-b-0"
+                    >
+                      <span className="text-sm font-semibold">{client.name}</span>
+                    </SelectItem>
+                  ))}
 
-              <Dialog
-                open={isClientDialogOpen}
-                onOpenChange={onClientDialogChange}
-              >
-                <DialogTrigger asChild>
-                  <Button
-                    variant={'ghost'}
-                    className="w-full hover:scale-100 active:scale-100 justify-start"
-                  >
-                    <Plus />
-                    Add new Client
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="bg-white max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col gap-6">
-                  <DialogHeader className="shrink-0">
-                    <DialogTitle className="text-left text-3xl font-extrabold">
-                      Client information
-                    </DialogTitle>
-                  </DialogHeader>
-                  <div className="flex w-full flex-1 justify-center overflow-y-auto px-6">
-                    <CreateClientForm />
-                  </div>
-                </DialogContent>
-              </Dialog>
+              {/* Add new Client button visually inside dropdown */}
+              <div className="px-2 py-1 border-t mt-1">
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start"
+                  onClick={() => onClientDialogChange(true)}
+                >
+                  <Plus /> Add new Client
+                </Button>
+              </div>
             </SelectContent>
           </Select>
         </div>
 
+        {/* Project Select */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Project
@@ -155,11 +138,7 @@ const ProjectAdminInformationForm = ({
               ) : (
                 <SelectValue
                   placeholder="Select a project"
-                  className={
-                    formData.projectId
-                      ? 'font-extrabold text-xl text-primary'
-                      : ''
-                  }
+                  className={formData.projectId ? 'font-extrabold text-xl text-primary' : ''}
                 />
               )}
             </SelectTrigger>
@@ -168,73 +147,75 @@ const ProjectAdminInformationForm = ({
               {projects.length === 0
                 ? 'No Project'
                 : projects.map((project) => (
-                  <SelectItem
-                    key={project.id}
-                    value={project.id}
-                    className="cursor-pointer border-b last:border-b-0"
-                  >
-                    <div className="flex flex-col">
-                      <span className="text-sm font-semibold">
-                        {project.name}
-                      </span>
-                    </div>
-                  </SelectItem>
-                ))}
+                    <SelectItem
+                      key={project.id}
+                      value={project.id}
+                      className="cursor-pointer border-b last:border-b-0"
+                    >
+                      <span className="text-sm font-semibold">{project.name}</span>
+                    </SelectItem>
+                  ))}
 
-              <Dialog
-                open={isProjectDialogOpen}
-                onOpenChange={onProjectDialogChange}
-              >
-                <DialogTrigger asChild>
-                  <Button
-                    variant={'ghost'}
-                    className="w-full hover:scale-100 active:scale-100 justify-start"
-                  >
-                    <Plus />
-                    Add new Project
-                  </Button>
-                </DialogTrigger>
-                <DialogContent
-                  onKeyDown={(e) => {
-                    if (
-                      e.key === 's' ||
-                      e.key === 't' ||
-                      e.key === 'S' ||
-                      e.key === 'T'
-                    ) {
-                      e.stopPropagation();
-                    }
-                  }}
-                  className="bg-white max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col"
+              {/* Add new Project button visually inside dropdown */}
+              <div className="px-2 py-1 border-t mt-1">
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start"
+                  onClick={() => onProjectDialogChange(true)}
                 >
-                  <DialogHeader className="shrink-0">
-                    <DialogTitle className="text-left text-3xl font-extrabold">
-                      Project information
-                    </DialogTitle>
-                  </DialogHeader>
-                  <div className="flex w-full flex-1 justify-center overflow-y-auto px-6">
-                    <ProjectForm
-                      onCancel={() => onProjectDialogChange(false)}
-                      onSuccess={(project) => {
-                        selectProject(project);
-                        onProjectDialogChange(false);
-                      }}
-                    />
-                  </div>
-                </DialogContent>
-              </Dialog>
+                  <Plus /> Add new Project
+                </Button>
+              </div>
             </SelectContent>
           </Select>
         </div>
 
+        {/* Buttons */}
         <div className="flex gap-4 pt-4">
-          <Button onClick={onBack} variant={'ghost'} size={'lg'}>
+          <Button onClick={onBack} variant="ghost" size="lg">
             Go Back
           </Button>
-          <Button onClick={onNext} size={'lg'} className="flex-1 w-full">
+          <Button onClick={onNext} size="lg" className="flex-1 w-full">
             Next
           </Button>
         </div>
+
+        {/* Client Dialog (mounted outside dropdown) */}
+        <Dialog open={isClientDialogOpen} onOpenChange={onClientDialogChange}>
+          <DialogContent className="bg-white max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col gap-6">
+            <DialogHeader>
+              <DialogTitle className="text-left text-3xl font-extrabold">
+                Client Information
+              </DialogTitle>
+            </DialogHeader>
+            <div className="flex w-full flex-1 justify-center overflow-y-auto px-6">
+              <CreateClientForm />
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Project Dialog (mounted outside dropdown) */}
+        <Dialog open={isProjectDialogOpen} onOpenChange={onProjectDialogChange}>
+          <DialogContent
+            forceMount
+            className="bg-white max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col"
+          >
+            <DialogHeader>
+              <DialogTitle className="text-left text-3xl font-extrabold">
+                Project Information
+              </DialogTitle>
+            </DialogHeader>
+            <div className="flex w-full flex-1 justify-center overflow-y-auto px-6">
+              <ProjectForm
+                onCancel={() => onProjectDialogChange(false)}
+                onSuccess={(project) => {
+                  selectProject(project);
+                  onProjectDialogChange(false);
+                }}
+              />
+            </div>
+          </DialogContent>
+        </Dialog>
       </CardContent>
     </Card>
   );
