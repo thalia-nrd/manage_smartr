@@ -93,6 +93,7 @@ export function useUpdateClient() {
     onSuccess: (updatedClient) => {
       queryClient.setQueryData(["clients", updatedClient.id], updatedClient);
       queryClient.invalidateQueries({ queryKey: ['clients'] });
+      queryClient.invalidateQueries({ queryKey: ['all-clients'] });
     },
   });
 }
@@ -104,6 +105,7 @@ export function useCreateClient() {
     mutationFn: (data: ClientFormType) => createClient(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['clients'] });
+      queryClient.invalidateQueries({ queryKey: ['all-clients'] });
     },
   });
 }
@@ -114,6 +116,7 @@ export function useDeleteClient() {
     mutationFn: (id: string) => deleteClient(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['clients'] });
+      queryClient.invalidateQueries({ queryKey: ['all-clients'] });
     },
   });
 }
